@@ -47,9 +47,9 @@
     <button type="button" id="pisz-schowaj" aria-label="Schowaj pisanie"><span class="ik" data-ik="zamknij"></span></button>
   </form>
 
-  <button id="pisz" type="button" aria-expanded="false" aria-controls="pisanie" hidden><span class="ik" data-ik="pisz"></span><span>Napisz</span></button>
-  <button id="zabawy" type="button" aria-expanded="false" aria-controls="polka" hidden><span class="ik" data-ik="klocki"></span><span>Zabawy</span></button>
-  <div id="polka" hidden><h2>Co robimy?</h2><div class="rzeczy"></div><button type="button" class="schowaj" aria-label="Schowaj półkę"><span class="ik" data-ik="zamknij"></span></button></div>
+  <button id="pisz" type="button" aria-expanded="false" aria-controls="pisanie" hidden><span class="obr">✏️</span><span>Napisz</span></button>
+  <button id="zabawy" type="button" aria-expanded="false" aria-controls="polka" hidden><span class="obr">🧸</span><span>Zabawy</span></button>
+  <section id="polka" aria-label="Co robimy?" hidden><button type="button" class="schowaj" aria-label="Schowaj półkę"><span class="ik" data-ik="zamknij"></span></button><div class="rzeczy"></div></section>
 
   <div id="cisza" hidden><button type="button" id="obudz">Obudź Pandziczka</button><p id="spi-opis"></p></div>
   <p id="wstazka" hidden></p>
@@ -69,14 +69,14 @@
     <h2>Zabawa z Pandziczkiem</h2>
     <p id="dor-wazne" role="alert" hidden></p>
     <div id="dor-kto"></div>
-    <div class="rzad drobne" id="dor-profil"><button type="button" id="dor-zmien">Zmień profil</button><button type="button" id="dor-dni">Ważne dni</button><button type="button" id="dor-dodaj">Dodaj dziecko</button></div>
     <fieldset id="dor-czas"><legend>Czas zabawy</legend></fieldset>
     <div class="rzad"><button type="button" id="dor-start" class="glowny">Zacznij zabawę</button><button type="button" id="dor-koniec">Zakończ zabawę</button></div>
     <div class="rzad"><button type="button" id="dor-ucho" hidden></button></div>
     <p id="dor-info"></p>
+    <button type="button" id="dor-postepy" hidden><span class="obr">🧮</span><span><b id="dor-postepy-kto"></b><small id="dor-postepy-opis"></small></span></button>
     <fieldset id="dor-dzien" hidden><legend>Najwięcej w ciągu dnia</legend></fieldset>
     <fieldset id="dor-wariant"><legend>Pandziczek</legend></fieldset>
-    <div class="rzad drobne"><a id="dor-wiecej" href="rodzic.html#tablet">Wszystkie ustawienia</a><button type="button" id="dor-glos" hidden>Sprawdź głos</button><button type="button" id="dor-sluch" hidden>Rozmowa głosem</button><button type="button" id="dor-opinia">Opinia testera</button><button type="button" id="dor-zrodla">Skąd Pandziczek to wie</button><button type="button" id="dor-zmien-pin" hidden>Zmień PIN</button><button type="button" id="dor-zainstaluj" hidden>Dodaj do ekranu głównego</button><button type="button" id="dor-wyczysc" hidden>Wyczyść dane</button></div>
+    <div class="lista"><div id="dor-profil"><button type="button" id="dor-zmien">Zmień profil</button><button type="button" id="dor-dni">Ważne dni</button><button type="button" id="dor-dodaj">Dodaj dziecko</button></div><a id="dor-wiecej" href="rodzic.html#tablet">Wszystkie ustawienia</a><button type="button" id="dor-glos" hidden>Sprawdź głos</button><button type="button" id="dor-sluch" hidden>Rozmowa głosem</button><button type="button" id="dor-opinia">Opinia testera</button><button type="button" id="dor-zrodla">Skąd Pandziczek to wie</button><button type="button" id="dor-zmien-pin" hidden>Zmień PIN</button><button type="button" id="dor-zainstaluj" hidden>Dodaj do ekranu głównego</button><button type="button" id="dor-wyczysc" hidden>Wyczyść dane</button></div>
   </div>
   <div id="dor-dziecko" hidden></div>
 </dialog>

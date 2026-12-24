@@ -7,7 +7,7 @@ import { sprawdzWejscie, politykaPytan, wylicza, ZASTEPCZE, WAZNA_SPRAWA } from 
 import { czujka } from './czujka.js';
 import { ostroznieO, podobne } from './uslyszane.js';
 import { grupa, czysteImie, wolacz } from './dzieci.js';
-import { DZIAL, KOLEJ, W_DOL, W_GORE, poziomZadan, krok, nowaSeria } from './poziom.js';
+import { DZIAL, KOLEJ, W_DOL, W_GORE, poziomZadan, krok, nowaSeria, kluczDnia } from './poziom.js';
 import { kalendarz, kalendarzWToku, pokazKalendarz, przypomnienie } from './notesik.js';
 import { przeterminowane } from './kalendarz.js';
 import { czas } from './czas.js';
@@ -155,7 +155,7 @@ export class Mozg {
     if (poziomZadan(this.wiek, 'auto', n) === przed) return false; this.umie[dzial] = n; if (this.dziecko) this.dzieci.ustawUmie(this.dziecko.id, this.umie); return true;
   }
   #postep(c, dobrze) {
-    const d = DZIAL[c.co]; this.awans = false; if (!d) return; const o = krok((this.serie[d] ||= nowaSeria()), { dobrze, odRazu: !c.proby || !!c.raz, zgadywanka: c.wybor?.length === 2, sprawdzian: !!this.sprawdza });
+    const d = DZIAL[c.co]; this.awans = false; if (!d) return; if (this.dziecko) this.dzieci?.cwiczenie?.(this.dziecko.id, d, dobrze, kluczDnia(this.teraz())); const o = krok((this.serie[d] ||= nowaSeria()), { dobrze, odRazu: !c.proby || !!c.raz, zgadywanka: c.wybor?.length === 2, sprawdzian: !!this.sprawdza });
     if (o) this.awans = this.zmienPoziom(d, o) && o > 0 && !this.sprawdza;
   }
   /** Worek na dany poziom: po awansie dochodzą trudniejsze rzeczy, a to, co już było, wraca dopiero na końcu. */

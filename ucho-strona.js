@@ -20,7 +20,7 @@ export function sluchDlaDoroslego({ S, el, mikrofon, glos, strona, naPanelu, naz
   async function pobierz() {
     klopot = slyszane = ''; try { await ucho().pobierz(); } catch (e) { klopot = e.kod === 'przerwane' ? '' : e.kod; return rysuj(); }
     await S.pol.ustaw({ mikrofon: true });
-    if (!globalThis.crossOriginIsolated && navigator.serviceWorker?.controller) { if (widac()) return odNowa(); S.nowaWersja = true; }        // kilka wątków naraz przeglądarka daje dopiero po ponownym otwarciu strony
+    if (!ucho().wbudowane && !globalThis.crossOriginIsolated && navigator.serviceWorker?.controller) { if (widac()) return odNowa(); S.nowaWersja = true; }        // kilka wątków naraz przeglądarka daje dopiero po ponownym otwarciu strony
     obudz();
   }
   function odNowa() { try { sessionStorage.setItem(WROC, String(Date.now())); } catch { /* wróci ekran startowy */ } location.reload(); }
@@ -41,13 +41,13 @@ export function sluchDlaDoroslego({ S, el, mikrofon, glos, strona, naPanelu, naz
     else if (u.stan === 'pobiera') {
       const pasek = el('progress', { max: 1, value: u.postep }); pasek.setAttribute('aria-label', APK ? 'Rozpakowywanie słuchu' : 'Pobieranie słuchu'); l.push(el('p', { className: 'procent', textContent: opisPostepu() }), pasek, p('Możesz wrócić do zabawy. ' + (APK ? 'Rozpakowywanie' : 'Pobieranie') + ' idzie dalej, dopóki Pandziczek jest otwarty.', 'drobny'), rzad(guzik('Przerwij', () => u.przerwijPobieranie())));
     } else if (u.stan === 'brak') {
-      l.push(p(`Pandziczek może słuchać dziecka ${gdzie}. Nagranie nie wychodzi z urządzenia i znika od razu po wysłuchaniu.`), p(APK ? `Słuch jest już w aplikacji. Trzeba go raz rozpakować, zajmie ${u.mb} MB. Internet nie jest potrzebny.` : `Słuch pobiera się raz: ${u.mb} MB, najlepiej przez Wi-Fi. Potem działa bez internetu.` + (navigator.connection?.type === 'cellular' ? ' Teraz to urządzenie korzysta z danych komórkowych.' : '')), ...(blad ? [p(KLOPOT[blad], 'blad')] : []), rzad(guzik(APK ? 'Włącz słuch' : `Pobierz słuch (${u.mb} MB)`, pobierz, 'glowny')));
+      l.push(p(`Pandziczek może słuchać dziecka ${gdzie}. Nagranie nie wychodzi z urządzenia i znika od razu po wysłuchaniu.`), p(u.wbudowane ? 'Słuch jest już w aplikacji. Internet nie jest potrzebny.' : APK ? `Słuch jest już w aplikacji. Trzeba go raz rozpakować, zajmie ${u.mb} MB. Internet nie jest potrzebny.` : `Słuch pobiera się raz: ${u.mb} MB, najlepiej przez Wi-Fi. Potem działa bez internetu.` + (navigator.connection?.type === 'cellular' ? ' Teraz to urządzenie korzysta z danych komórkowych.' : '')), ...(blad ? [p(KLOPOT[blad], 'blad')] : []), rzad(guzik(APK ? 'Włącz słuch' : `Pobierz słuch (${u.mb} MB)`, pobierz, 'glowny')));
     } else {
       l.push(...(blad ? [p(KLOPOT[blad], 'blad'), rzad(guzik('Spróbuj jeszcze raz', () => { klopot = ''; u.odNowa().catch((e) => { if (e.kod !== 'przerwane') klopot = e.kod; }).then(rysuj); rysuj(); }, 'glowny'))]
         : [p(u.stan === 'budzi' ? 'Chwileczkę, uszka się budzą i sprawdzają, jak szybko tu słychać.' : `Pandziczek słyszy ${gdzie}, bez internetu.`), rzad(guzik(zajete ? 'Skończ mówić' : 'Sprawdź słuch', sprawdz, 'glowny'))]));
       const wynik = p(slyszane, 'slyszane'); wynik.setAttribute('role', 'status'); wynik.hidden = !slyszane; l.push(wynik);
       if (!blad) l.push(p('Dziecko może poprosić na przykład: „Pokaż mi Japonię”, „Jaki jest najwyższy most?”, „Opowiedz bajkę”, „Ile to siedem razy osiem?”.', 'droga'), przelacznik('Mikrofon w zabawie', 'mikrofon', 'Włączony', 'Wyłączony'), przelacznik('Po odpowiedzi Pandziczek', 'sluchaDalej', 'słucha dalej', 'czeka na dotknięcie'), p('Mówcie z bliska, jedno zdanie naraz. Pandziczek czasem się przesłyszy, a bez domowego komputera zna tylko to, czego go nauczyliśmy.', 'drobny'));
-      l.push(zPotwierdzeniem(`Usuń słuch (${u.mb} MB)`, 'Na pewno usunąć?', () => { klopot = slyszane = ''; S.pol.ustaw({ mikrofon: false }); u.usun().then(rysuj); }, 'link'));
+      l.push(zPotwierdzeniem(u.wbudowane ? 'Wyłącz słuch' : `Usuń słuch (${u.mb} MB)`, u.wbudowane ? 'Na pewno wyłączyć?' : 'Na pewno usunąć?', () => { klopot = slyszane = ''; S.pol.ustaw({ mikrofon: false }); u.usun().then(rysuj); }, 'link'));
     }
     calosc.replaceChildren(...l); naPanelu();
   }

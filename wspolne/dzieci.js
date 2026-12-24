@@ -2,7 +2,7 @@
 // Ten sam kod działa na domowym komputerze (dane w pliku) i na samym tablecie (dane w tej przeglądarce).
 // Nigdy nie trafiają tu wypowiedzi dziecka. Imię wstawia program, a model AI go nie dostaje.
 import { sprawdzWpis } from './kalendarz.js';
-import { TRUDNOSC, czysteUmie } from './poziom.js';
+import { DZIALY, TRUDNOSC, czysteUmie, czysteCwiczenia } from './poziom.js';
 
 /** 3-5 lat: male, 6-8 lat: srednie, 9-12 lat: duze. Od grupy zależą zabawy, trudność i sposób mówienia. */
 export const grupa = (wiek) => (wiek <= 5 ? 'male' : wiek <= 8 ? 'srednie' : 'duze');
@@ -45,7 +45,7 @@ const losowyZnak = () => Array.from(globalThis.crypto.getRandomValues(new Uint8A
 /** Przyjmuje tylko znane pola i tylko poprawne wartości; reszta znika. */
 function popraw(d, stary = {}) {
   const x = { ...stary, ...d }, imie = czysteImie(x.imie), w = Math.round(Number(x.wiek)), daty = (Array.isArray(x.daty) ? x.daty : []).map(sprawdzWpis).filter(Boolean).slice(0, MAKS_DAT);
-  return { id: /^[a-f0-9]{12}$/.test(x.id) ? x.id : losowyZnak(), imie, wolacz: imie ? czysteImie(x.wolacz) || wolacz(imie) : '', wiek: Number.isFinite(w) ? Math.min(WIEK_DO, Math.max(WIEK_OD, w)) : 6, znak: ZNAKI.includes(x.znak) ? x.znak : ZNAKI[0], jezyk: x.jezyk === 'de' ? 'de' : 'pl', trudnosc: Object.hasOwn(TRUDNOSC, x.trudnosc) ? x.trudnosc : 'auto', umie: x.pamiec === true ? czysteUmie(x.umie) : {},
+  return { id: /^[a-f0-9]{12}$/.test(x.id) ? x.id : losowyZnak(), imie, wolacz: imie ? czysteImie(x.wolacz) || wolacz(imie) : '', wiek: Number.isFinite(w) ? Math.min(WIEK_DO, Math.max(WIEK_OD, w)) : 6, znak: ZNAKI.includes(x.znak) ? x.znak : ZNAKI[0], jezyk: x.jezyk === 'de' ? 'de' : 'pl', trudnosc: Object.hasOwn(TRUDNOSC, x.trudnosc) ? x.trudnosc : 'auto', umie: x.pamiec === true ? czysteUmie(x.umie) : {}, cwiczyl: x.pamiec === true ? czysteCwiczenia(x.cwiczyl) : {},
     pamiec: x.pamiec === true, poznane: x.poznane === true, daty: x.pamiec === true ? daty : [], misje: x.pamiec === true ? Object.fromEntries(Object.entries(x.misje || {}).filter(([k, v]) => /^[a-z-]{2,24}$/.test(k) && /^\d{4}-\d\d-\d\d$/.test(v)).slice(0, 60)) : {} };
 }
 
@@ -84,5 +84,7 @@ export class Dzieci {
   usunDate(id, idw) { const d = this.wez(id), i = d ? d.daty.findIndex((x) => x.id === idw) : -1; if (i < 0) return false; d.daty.splice(i, 1); this.#zmiana(); return true; }
   /** O ile lat zadania różnią się od wieku. Zapisuje się tylko wtedy, gdy dorosły włączył pamięć. */
   ustawUmie(id, umie) { const d = this.wez(id); if (!d?.pamiec) return false; d.umie = czysteUmie(umie); this.#zmiana(); return true; }
+  /** Jedno skończone zadanie: tylko dział i czy wyszło. */
+  cwiczenie(id, dzial, dobrze, dzis) { const d = this.wez(id); if (!d?.pamiec || !Object.hasOwn(DZIALY, dzial)) return false; const [i, o] = d.cwiczyl[dzis]?.[dzial] || [0, 0]; d.cwiczyl = czysteCwiczenia({ ...d.cwiczyl, [dzis]: { ...d.cwiczyl[dzis], [dzial]: [i + 1, o + (dobrze ? 1 : 0)] } }); this.#zmiana(); return true; }
   misja(id, nazwa, dzis) { const d = this.wez(id); if (!d?.pamiec || d.misje[nazwa]) return false; d.misje[nazwa] = dzis; this.#zmiana(); return true; }
 }

@@ -68,9 +68,9 @@ async function skrotPinu(pin, sol) {
 const losowaSol = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, '0')).join('');
 const USTAWIENIA = { wiek: 6, jezyk: 'pl', limitMin: 10, dziennieMin: 30, wariant: 'auto', napisy: true, spokojnie: false, mikrofon: false, sluchaDalej: false, ton: 1.16, tempo: 1 };
 export class Sam extends EventTarget {
-  /** wolnoBezPinu: tylko strona testowa z linku, gdzie dorosły może świadomie pominąć PIN. ucho: słuch w samym telefonie (ucho.js), tylko w wydaniu dla rodzin. */
-  constructor({ wolnoBezPinu = false, ucho = null } = {}) {
-    super(); this.rodzaj = 'sam'; this.wolnoBezPinu = wolnoBezPinu; this.jest = true; this.z = magazyn.wez(); this.koniecO = 0; this.pinNaChwile = '';
+  /** wolnoBezPinu: tylko strona testowa z linku, gdzie dorosły może świadomie pominąć PIN. ucho: słuch w samym telefonie (ucho.js), tylko w wydaniu dla rodzin. glos: własny głos w aplikacji na Androida (glos-telefon.js). */
+  constructor({ wolnoBezPinu = false, ucho = null, glos = null } = {}) {
+    super(); this.rodzaj = 'sam'; this.wolnoBezPinu = wolnoBezPinu; this.jest = true; this.z = magazyn.wez(); this.koniecO = 0; this.pinNaChwile = ''; this.wlasny = glos;
     this.dzieci = new Dzieci(this.z.dzieci, (d) => { this.z = { ...this.z, dzieci: d }; magazyn.daj(this.z); });
     const u = { ...USTAWIENIA, ...this.z.ust, ...this.#zProfilu() };
     this.stan = { stan: 'spi', zostaloS: 0, dlugoscS: 0, wariant: this.#wariant(u), maPin: !!this.z.pin, dzieci: this.dzieci.lista.length, znaDom: !!this.z.dom, ust: u, mozliwosci: { sluch: 'brak', glos: 'tablet', model: false } };
@@ -93,7 +93,8 @@ export class Sam extends EventTarget {
   #usnij(powod) { if (this.stan.stan !== 'aktywna') return; const p = powod === 'pozegnanie' ? null : this.mozg.pozegnanie(); this.stan.stan = 'spi'; this.mozg = null; this.#drzemka(); magazyn.daj(this.z); this.#nadaj('stan', { ...this.stan, powod, ...(p ? { odp: this.#porcje(p) } : {}) }); }
   /** Gdy nikt się nie bawi, słuch po chwili oddaje pamięć telefonu. */
   #drzemka() { if (!this.ucho) return; clearTimeout(this.drzemie); this.drzemie = setTimeout(() => { if (this.stan.stan !== 'aktywna') this.ucho.uspij(); }, 20000); }
-  #porcje(o) { return o && { ...o, porcje: porcje(o.tekst).map((t) => ({ t })), ...(o.ekran?.mow ? { ekran: { ...o.ekran, mow: o.ekran.mow.map((t) => ({ t })) } } : {}), ...(o.potem ? { potem: this.#porcje(o.potem) } : {}) }; }
+  #p(t, jezyk = '') { return this.wlasny?.dziala ? { t, g: { t, jezyk } } : { t }; }
+  #porcje(o) { return o && { ...o, porcje: porcje(o.tekst).map((t) => this.#p(t)), ...(o.ekran?.mow ? { ekran: { ...o.ekran, mow: o.ekran.mow.map((t) => this.#p(t)) } } : {}), ...(this.wlasny && o.powazne && o.tlum ? { tlum: { ...o.tlum, porcje: porcje(o.tlum.t).map((t) => this.#p(t, o.tlum.j)) } } : {}), ...(o.potem ? { potem: this.#porcje(o.potem) } : {}) }; }
   async tura(d, odbierz) {
     if (this.stan.stan !== 'aktywna') return odbierz({ typ: 'spi' }); const m = this.mozg, moze = d.tekst ? this.moze : null; this.moze = null;
     const o = d.co === 'start' ? m.przywitanie() : d.co === 'zabawa' ? m.zacznij(d.nazwa) : d.co === 'cisza' ? m.nieSlysze() : d.co === 'minuta' ? m.zarazKoniec() : Number.isInteger(d.wybor) ? m.wybierz(d.wybor) : m.odpowiedz(d.tekst || '', moze) || m.awaryjnie(d.tekst || '');
@@ -106,7 +107,7 @@ export class Sam extends EventTarget {
   /** Nagranie zostaje w telefonie: słucha go nasz własny program w osobnym wątku. moze: zdanie, o które trzeba dopytać („Dobrze słyszę…?”). */
   async sluch(wav) { this.moze = null; if (!this.maSluch()) return ''; const c = this.mozg?.czeka, w = await this.ucho.rozpoznaj(wav, { drugi: this.stan.ust.jezyk === 'de' ? 'de' : '', teraz: coTeraz(c) }); this.moze = w.moze || null; return w.tekst.slice(0, 400); }
   maSluch() { return !!this.ucho?.gotowe && this.stan.ust.mikrofon; }
-  async glos() { return null; } przerwij() {} async koniec() { this.#usnij('dziecko'); } pomiar() {}
+  async glos(g) { return (g && this.wlasny?.daj(g.t, { jezyk: g.jezyk, tempo: this.stan.ust.tempo })) || null; } cisza() { this.wlasny?.przerwij(); } przerwij() {} async koniec() { this.#usnij('dziecko'); } pomiar() {}
 
   async wejdz(pin) {
     const t = Date.now(), { bledy = 0, blokada = 0 } = this.z, czekaj = (doo) => { throw new BladApi('pin-czekaj', 403, { czekajS: Math.ceil((doo - t) / 1000) }); }; if (t < blokada) czekaj(blokada);

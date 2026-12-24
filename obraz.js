@@ -1,4 +1,5 @@
 // To, co Pandziczek pokazuje w dymku: globus, flaga albo porównanie w skali. Wczytuje się dopiero, gdy jest potrzebne.
+import { ozdob } from './obrazki3d.js';
 import { Globus } from './globus.js';
 import { MAPA } from './swiat/mapa.js';
 import { FLAGI } from './swiat/flagi.js';
@@ -17,7 +18,7 @@ export class Obraz {
   pokaz(e, { spokoj = false, znaczek = '' } = {}) {
     this.e = e; this.bylo = ''; if (e.typ !== 'globus') { this.stop(); return this.ramka.replaceChildren(...(e.typ === 'flaga' ? [flagaObr(e.kraj, 'flaga')].filter(Boolean) : [])); }
     if (!this.globus) { this.plotno = zrob('canvas', { tabIndex: 0 }); this.plotno.setAttribute('role', 'application'); this.globus = new Globus(this.plotno, { dotyk: (kod, gdzie) => this.#dotyk(kod, gdzie) }); }
-    this.globus.spokoj = spokoj; this.plotno.setAttribute('aria-label', e.opis || 'Globus'); const rog = znaczek ? zrob('span', { className: 'rog znaczek', textContent: znaczek }) : e.flaga && flagaObr(e.flaga, 'rog');
+    this.globus.spokoj = spokoj; this.plotno.setAttribute('aria-label', e.opis || 'Globus'); const rog = znaczek ? ozdob(zrob('span', { className: 'rog znaczek', textContent: znaczek })) : e.flaga && flagaObr(e.flaga, 'rog');
     this.ramka.replaceChildren(this.plotno, ...(rog ? [rog] : [])); if (e.zostan) this.globus.wybierz(e); else this.globus.pokaz({ ...e, stolica: Array.isArray(e.znak) ? e.znak : MAPA.stolice[e.znak], odRazu: !this.globus.bok });
   }
   #dotyk(kod, [lon, lat]) { const s = this.e?.szukaj; if (s && this.globus.trafia(s, lon, lat)) kod = s; if (kod) this.zabawa('kraj:' + kod); }

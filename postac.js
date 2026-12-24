@@ -444,7 +444,7 @@ export class Pandziczek {
     const dol = k.dol - (k.dol - k.gora) * przyciecie;
     const s = Math.min(wolneW / (k.szer * (poziom ? 1.02 : .985)), wolneH / (dol - k.gora + 10));
     this.widok = { s, x: r.lewo + wolneW / 2 - k.os * s, y: h - r.dol - dol * s }; this.widok.czubek = this.widok.y + k.gora * s; this.widok.bezPodlogi = w > h;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2) * this.skalaRenderu;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3) * this.skalaRenderu;
     const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
     const nowe = this.plotno.width !== pw || this.plotno.height !== ph; if (nowe) { this.plotno.width = pw; this.plotno.height = ph; }
     this.dpr = pw / w; if (nowe) this.rysuj();                               // zmiana rozmiaru czyści płótno na czarno, więc rysujemy od razu, a nie dopiero w następnej klatce

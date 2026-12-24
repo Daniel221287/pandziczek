@@ -1,4 +1,5 @@
 // Profil dziecka: formularz i lista ważnych dni. Te same części ma okno na tablecie i panel rodzica.
+import { ozdob } from './obrazki3d.js';
 import { ZNAKI, WIEK_OD, WIEK_DO, czysteImie, wolacz, lat } from './wspolne/dzieci.js';
 import { DZIALY, poziomZadan } from './wspolne/poziom.js';
 import { kartka, kiedyNastepnie, ics } from './wspolne/kalendarz.js';
@@ -10,7 +11,7 @@ let nr = 0;
 /** Przyciski „jeden z wielu”. Wybrana wartość jest w polu .wartosc, na początku może nie być żadnej. */
 export function wybierak(opis, klasa, lista, wart, zmiana = () => {}) {
   const n = 'wybierak-' + ++nr, f = el('fieldset', { className: 'wybierak ' + klasa }, el('legend', { textContent: opis }));
-  for (const [w, t, czyt] of lista) { const i = el('input', { type: 'radio', name: n, value: String(w), checked: String(w) === String(wart) }); if (czyt) i.setAttribute('aria-label', czyt); i.addEventListener('change', () => zmiana(w)); f.append(el('label', {}, i, el('span', { textContent: t }))); }
+  for (const [w, t, czyt] of lista) { const i = el('input', { type: 'radio', name: n, value: String(w), checked: String(w) === String(wart) }); if (czyt) i.setAttribute('aria-label', czyt); i.addEventListener('change', () => zmiana(w)); f.append(el('label', {}, i, ozdob(el('span', { textContent: t })))); }
   Object.defineProperty(f, 'wartosc', { get: () => f.querySelector('input:checked')?.value ?? null }); return f;
 }
 /** Przycisk, który przy pierwszym dotknięciu tylko pyta. */
@@ -27,7 +28,7 @@ export function formularz({ dziecko: d = null, dom = false, zapisz, wroc = null,
   const imie = el('input', { value: d?.imie || '', maxLength: 24, placeholder: 'np. Zosia', autocomplete: 'off', spellcheck: false, enterKeyHint: 'next' }), wola = el('input', { value: d?.wolacz || '', maxLength: 24, placeholder: 'np. Zosiu', autocomplete: 'off', spellcheck: false, enterKeyHint: 'done' }), blad = el('p', { className: 'blad' }); blad.setAttribute('role', 'alert');
   for (const p of [imie, wola]) p.setAttribute('autocapitalize', 'words');
   let reczny = !!d?.imie && d.wolacz !== wolacz(d.imie), pewne = false; imie.addEventListener('input', () => { if (!reczny) wola.value = wolacz(imie.value); }); wola.addEventListener('input', () => { reczny = !!wola.value.trim(); });
-  const wiek = wybierak('Wiek', 'wiek', Array.from({ length: WIEK_DO - WIEK_OD + 1 }, (_, i) => [i + WIEK_OD, i + WIEK_OD, lat(i + WIEK_OD)]), d?.wiek), znak = wybierak('Znaczek', 'znaki', ZNAKI.map((z) => [z, z]), d?.znak || ''), pamiec = wybierak('Czy Pandziczek ma pamiętać ważne dni i pieczątki za zadania?', 'pamiec', [['tak', 'Tak, pamiętaj'], ['nie', 'Nie pamiętaj']], d ? (d.pamiec ? 'tak' : 'nie') : '');
+  const wiek = wybierak('Wiek', 'wiek', Array.from({ length: WIEK_DO - WIEK_OD + 1 }, (_, i) => [i + WIEK_OD, i + WIEK_OD, lat(i + WIEK_OD)]), d?.wiek), znak = wybierak('Znaczek', 'znaki', ZNAKI.map((z) => [z, z]), d?.znak || ''), pamiec = wybierak('Czy Pandziczek ma pamiętać ważne dni i postępy w nauce?', 'pamiec', [['tak', 'Tak, pamiętaj'], ['nie', 'Nie pamiętaj']], d ? (d.pamiec ? 'tak' : 'nie') : '');
   const oJezyku = el('p', { className: 'drobny', textContent: 'Pandziczek dalej mówi po polsku, a pod spodem pokazuje niemiecką podpowiedź. Na półce pojawią się rozmówki i słówka, które zachęcają do mówienia.', hidden: d?.jezyk !== 'de' }), jezyk = wybierak('W którym języku dziecku łatwiej mówić?', 'jezyk', [['pl', 'Po polsku'], ['de', 'Po niemiecku']], d?.jezyk || 'pl', (w) => { oJezyku.hidden = w !== 'de'; });
   const umie = Object.entries(d?.umie || {}), oTrudnosci = el('p', { className: 'drobny', textContent: umie.length && (d.trudnosc || 'auto') === 'auto' ? `Teraz zadania są na poziomie: ${Object.entries(DZIALY).map(([k, n]) => `${n} ${lat(poziomZadan(d.wiek, 'auto', d.umie[k]))}`).join(', ')}.` : 'Pandziczek zaczyna od wieku i sam dobiera trudność po odpowiedziach. Zapamięta ją na później, gdy pamięć jest włączona.' });
   const trudnosc = wybierak('Jak trudne mają być zadania?', 'trudnosc', [['auto', 'Dopasuj'], ['latwiej', 'Łatwiejsze'], ['wiek', 'Według wieku'], ['trudniej', 'Trudniejsze']], d?.trudnosc || 'auto');

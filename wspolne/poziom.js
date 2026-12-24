@@ -2,6 +2,12 @@
 // Od poziomu zależą TYLKO zadania. Sposób mówienia, tematy i ochrona zawsze zostają przy prawdziwym wieku.
 export const DZIALY = { liczenie: 'liczenie', literki: 'literki', glowka: 'łamigłówki' };
 export const DZIAL = { liczymy: 'liczenie', literki: 'literki', zagadka: 'glowka', lamiglowka: 'glowka', szyfr: 'glowka', pamiec: 'glowka' };
+/** Ile zadań z którego działu było danego dnia: { '2026-12-24': { liczenie: [ile, dobrze] } }. Tylko liczby, najwyżej z dwóch tygodni. */
+export function czysteCwiczenia(x) {
+  const n = (y) => (Number.isInteger(y) && y > 0 ? Math.min(y, 999) : 0);
+  return Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([d]) => /^\d{4}-\d\d-\d\d$/.test(d)).sort(([a], [b]) => (a < b ? 1 : -1)).slice(0, 14)
+    .map(([d, w]) => [d, Object.fromEntries(Object.keys(DZIALY).map((k) => [k, [n(w?.[k]?.[0]), n(w?.[k]?.[1])]]).filter(([, y]) => y[0]).map(([k, [i, o]]) => [k, [i, Math.min(i, o)]]))]));
+}
 /** Trudność ustawia dorosły: „auto” idzie za dzieckiem, reszta stoi w miejscu. */
 export const TRUDNOSC = { auto: 0, latwiej: -2, wiek: 0, trudniej: 2 };
 export const W_DOL = -3, W_GORE = 4, POZIOM_OD = 3, POZIOM_DO = 14;
@@ -24,3 +30,6 @@ export function krok(s, { dobrze, odRazu, zgadywanka = false, sprawdzian = false
 export const nowaSeria = () => ({ ok: 0, zle: 0, potkniecie: false });
 /** „Sprawdź, co umiem”: krótko, na zmianę i bez ocen. */
 export const KOLEJ = { male: ['liczymy', 'zagadka', 'literki', 'liczymy', 'zagadka'], srednie: ['liczymy', 'zagadka', 'literki', 'liczymy', 'zagadka', 'literki', 'liczymy'], duze: ['liczymy', 'lamiglowka', 'literki', 'liczymy', 'lamiglowka', 'literki', 'liczymy'] };
+
+/** Dzień jako klucz: „2026-12-24”, według zegara urządzenia. */
+export const kluczDnia = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

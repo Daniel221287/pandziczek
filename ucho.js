@@ -3,6 +3,7 @@ import { OPIS } from './ucho-opis.js';
 import { Mikrofon } from './mikrofon.js';
 import { drugieSluchanie, przygotuj } from './wspolne/domysl.js';
 import { bezDuchow } from './wspolne/uslyszane.js';
+import { RobotnikTelefonu, wbudowane } from './ucho-telefon.js';
 
 /** Osobna pamięć podręczna. Nazwa nie zaczyna się od „pandziczek-”, więc aktualizacja aplikacji (sw.js) jej nie kasuje i słuch pobiera się tylko raz. */
 export const SCHOWEK = 'ucho-pandziczka';
@@ -10,6 +11,8 @@ const NOTATKA = 'pandziczek-ucho', PODPOWIEDZ = 'Pandziczek, Pandziczku.', LIMIT
 // Najmniejszy program WebAssembly z instrukcjami SIMD (iPhone od iOS 16.4, Chrome od 91). Bez nich słuch byłby kilka razy wolniejszy, więc go nie proponujemy.
 export const SIMD = Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11);
 const notatka = { wez() { try { return JSON.parse(localStorage.getItem(NOTATKA)) || {}; } catch { return {}; } }, daj(d) { try { localStorage.setItem(NOTATKA, JSON.stringify({ ...this.wez(), ...d })); } catch { /* okno prywatne */ } }, czysc() { try { localStorage.removeItem(NOTATKA); } catch { /* nic */ } } };
+/** W aplikacji na Androida słuch jest od razu na miejscu, więc zapamiętujemy tylko, że dorosły go włączył. */
+const zgoda = { jest() { try { return localStorage.getItem('pandziczek-ucho-wlaczone') === 'tak'; } catch { return false; } }, daj(w) { try { w ? localStorage.setItem('pandziczek-ucho-wlaczone', 'tak') : localStorage.removeItem('pandziczek-ucho-wlaczone'); } catch { /* okno prywatne */ } } };
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const RODZAJ = { js: 'text/javascript', wasm: 'application/wasm', bin: 'application/octet-stream' };
 export class BladUcha extends Error { constructor(kod) { super(kod); this.kod = kod; } }
@@ -17,12 +20,12 @@ export class BladUcha extends Error { constructor(kod) { super(kod); this.kod = 
 export class Ucho extends EventTarget {
   /** stan: brak ➜ pobiera ➜ jest (śpi na dysku) ➜ budzi ➜ dziala; blad, gdy telefon nie daje rady */
   constructor(opis = OPIS) {
-    super(); this.opis = opis; this.stan = 'brak'; this.postep = 0; this.czekaja = new Map(); this.nr = 0; this.watki = 0; this.czasy = [];
+    super(); this.opis = opis; this.wbudowane = wbudowane(); this.stan = 'brak'; this.postep = 0; this.czekaja = new Map(); this.nr = 0; this.watki = 0; this.czasy = [];
     globalThis.addEventListener?.('pagehide', () => { if (this.stan === 'budzi') notatka.daj({ budzenia: 0 }); });      // ktoś po prostu zamknął stronę: to nie jest słaby telefon
   }
   /** Powód, dla którego to urządzenie na pewno nie będzie słuchać samo, albo null. */
   static przeszkoda() {
-    if (!Mikrofon.mozliwy()) return 'mikrofon'; if (!globalThis.Worker || !globalThis.caches || !globalThis.crypto?.subtle || !globalThis.WebAssembly) return 'stary';
+    if (!Mikrofon.mozliwy()) return 'mikrofon'; if (wbudowane()) return null; if (!globalThis.Worker || !globalThis.caches || !globalThis.crypto?.subtle || !globalThis.WebAssembly) return 'stary';
     try { return WebAssembly.validate(SIMD) ? null : 'stary'; } catch { return null; }                 // strona może nie mieć prawa pytać; robotnik sprawdzi to jeszcze raz przed pobraniem
   }
   get pliki() { return this.opis ? [...this.opis.silnik, ...this.opis.model] : []; }
@@ -37,13 +40,13 @@ export class Ucho extends EventTarget {
   /** Czy słuch jest już pobrany? Po aktualizacji aplikacji może brakować samego silnika: to mało, więc dociąga się po cichu. */
   sprawdz() {
     return (this.sprawdzone ||= (async () => {
-      if (!this.opis || Ucho.przeszkoda()) return; const b = await this.#brakuje(); if (this.stan !== 'brak') return;
+      if (!this.opis || Ucho.przeszkoda()) return; if (this.wbudowane) { if (this.stan === 'brak' && zgoda.jest()) this.#zmien('jest'); return; } const b = await this.#brakuje(); if (this.stan !== 'brak') return;
       if (!b.length) this.#zmien('jest'); else if (b.length < this.pliki.length && b.reduce((a, x) => a + x[1], 0) < 6e6) await this.pobierz();
     })().catch(() => {}));
   }
   /** Pobiera kawałek po kawałku i sprawdza sumę każdego. Przerwane pobieranie zaczyna potem od tego, czego brakuje. */
   async pobierz() {
-    if (this.stan === 'pobiera') return; this.uspij(); this.abort = new AbortController(); this.postep = 0; this.#zmien('pobiera'); const razem = this.pliki.reduce((a, x) => a + x[1], 0);
+    if (this.stan === 'pobiera') return; if (this.wbudowane) { zgoda.daj(true); notatka.czysc(); this.postep = 1; return this.#zmien('jest'); } this.uspij(); this.abort = new AbortController(); this.postep = 0; this.#zmien('pobiera'); const razem = this.pliki.reduce((a, x) => a + x[1], 0);
     try {
       await this.#umie(); const b = await this.#brakuje(), p = await caches.open(SCHOWEK); let jest = razem - b.reduce((a, x) => a + x[1], 0); this.#dalej(jest / razem);
       const o = await navigator.storage?.estimate?.().catch(() => null); if (o?.quota && o.quota - o.usage < (razem - jest) * 1.1) throw new BladUcha('brak-miejsca');
@@ -60,11 +63,11 @@ export class Ucho extends EventTarget {
     const o = await fetch(adres, { signal: this.abort.signal, cache: 'no-store' }); if (!o.ok) throw new BladUcha('siec'); if (!o.body?.getReader) return o.blob();
     const cz = o.body.getReader(), k = []; let n = 0; for (;;) { const { done, value } = await cz.read(); if (done) return new Blob(k); k.push(value); postep(n += value.length); }
   }
-  async usun() { this.przerwijPobieranie(); this.uspij(); notatka.czysc(); await caches.delete(SCHOWEK).catch(() => {}); this.#zmien('brak'); }
+  async usun() { this.przerwijPobieranie(); this.uspij(); notatka.czysc(); if (this.wbudowane) zgoda.daj(false); else await caches.delete(SCHOWEK).catch(() => {}); this.#zmien('brak'); }
 
   // ---- praca
   #robotnik() {
-    const r = (this.r = new Worker('ucho-robotnik.js')); r.onerror = (e) => { e.preventDefault?.(); if (this.r === r) { this.#padlo('uszy'); if (this.gotowe) this.#zmien('blad'); } };
+    const r = (this.r = this.wbudowane ? new RobotnikTelefonu() : new Worker('ucho-robotnik.js')); r.onerror = (e) => { e.preventDefault?.(); if (this.r === r) { this.#padlo('uszy'); if (this.gotowe) this.#zmien('blad'); } };
     r.onmessage = ({ data: d }) => { const c = this.czekaja.get(d.nr); this.czekaja.delete(d.nr); if (c) d.blad ? c.nie(new Error(d.blad)) : c.tak(d.wynik); }; return r;
   }
   #prosba(co, dane = {}, przekaz = []) { return new Promise((tak, nie) => { const nr = ++this.nr; this.czekaja.set(nr, { tak, nie }); this.r.postMessage({ co, nr, ...dane }, przekaz); }); }
@@ -75,7 +78,7 @@ export class Ucho extends EventTarget {
   obudz() { return (this.budzenie ||= this.#obudz().catch((e) => { const kod = e.kod || 'uszy'; this.#padlo(kod); if (kod !== 'przerwane') this.#zmien('blad'); throw new BladUcha(kod); })); }
   async #obudz() {
     if (!this.gotowe) throw new BladUcha('przerwane'); const z = notatka.wez(), proby = (z.budzenia || 0) + 1; if (proby > 3) throw new BladUcha('za-slaby'); notatka.daj({ budzenia: proby }); this.#zmien('budzi'); this.#robotnik();
-    const adresy = Object.fromEntries(this.opis.silnik.map((x) => [x[0].split('/').pop(), this.adres(x)])), w = await this.#prosba('wczytaj', { adresy, model: this.opis.model.map((x) => this.adres(x)), schowek: SCHOWEK, ile: z.watki || 0 });
+    const pliki = this.wbudowane ? {} : { adresy: Object.fromEntries(this.opis.silnik.map((x) => [x[0].split('/').pop(), this.adres(x)])), model: this.opis.model.map((x) => this.adres(x)), schowek: SCHOWEK }, w = await this.#prosba('wczytaj', { ...pliki, ile: z.watki || 0 });
     this.watki = w.watki; this.pamiecMB = w.pamiecMB;
     if (w.watki > 1 && !z.watki) { const rdzenie = Math.max(2, navigator.hardwareConcurrency || 4), m = await this.#prosba('zmierz', { proby: [2, 3, 4].filter((n) => n <= rdzenie) }); this.watki = m.watki; notatka.daj({ watki: m.watki }); }
     notatka.daj({ budzenia: 0 }); this.#zmien('dziala'); setTimeout(przygotuj, 50);                     // spis zdań do drugiego słuchania, zanim ktoś coś powie

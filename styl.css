@@ -15,7 +15,7 @@ button, input { font: inherit; color: inherit; } button { border: 0; background:
 :focus-visible { outline: 4px solid var(--lapka); outline-offset: 3px; box-shadow: 0 0 0 3px var(--futro); }
 
 #scena { position: fixed; inset: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-#postac { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#postac { filter: saturate(1.13) contrast(1.045); position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #obrazek-zapas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 11%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) intersect, linear-gradient(transparent, #000 11%); }
 
 /* ---- góra: bambusowy zegar i wejście dla dorosłego */
@@ -83,19 +83,34 @@ body:not(.poziom) #wybor.zdania { flex-direction: column; } body:not(.poziom) #w
 .poziom #wybor.trzy { flex-direction: column; flex-wrap: nowrap; } .poziom #wybor.trzy button { flex: none; max-width: none; width: 100%; }
 .ciasno #wybor.trzy { flex-direction: row; align-items: stretch; gap: 7px; } .ciasno #wybor.trzy button { flex: 1 1 0; width: auto; min-width: 0; flex-direction: column; gap: 0; padding: 4px 5px; font-size: 16px; } .ciasno #wybor .znak { font-size: 1.25em; }
 
-/* ---- półka z zabawami */
-#zabawy { position: absolute; left: var(--brzeg); bottom: var(--dolny); display: flex; flex-direction: column; align-items: center; gap: 0; width: var(--kafel); padding: calc(var(--kafel) * .1) 6px calc(var(--kafel) * .06); border-radius: 22px; background: rgba(251, 244, 236, .9); font-size: calc(var(--kafel) * .203); line-height: 1.3; font-weight: 700; } #zabawy .ik { width: 52%; aspect-ratio: 1; }
-#polka { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px max(18px, env(safe-area-inset-right)) calc(var(--dolny) + 8px) max(18px, env(safe-area-inset-left)); background: linear-gradient(#f6e3c6, #efd3a9); border-radius: 26px 26px 0 0; box-shadow: 0 -6px 26px rgba(43, 35, 32, .28); max-height: 84%; overflow-y: auto; animation: wjazd .28s cubic-bezier(.2, .8, .25, 1); z-index: 3; }
-@keyframes wjazd { from { transform: translateY(60%); } }
-#polka .rzeczy { display: grid; grid-template-columns: repeat(var(--pk, 5), 1fr); row-gap: 10px; max-width: clamp(980px, 80vw, 1320px); margin: 0 auto; padding-right: 44px; }
-#polka .rzeczy button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 6px 2px 0; font-size: clamp(16px, 2.4vmin, 26px); font-weight: 700; } #polka .rzeczy .ik { width: clamp(50px, 11vmin, 116px); height: clamp(50px, 11vmin, 116px); margin-bottom: -3px; transition: transform .16s; } #polka .rzeczy button:active .ik { transform: translateY(-8px) rotate(-4deg); }
-#polka .rzeczy span:last-child { width: 100%; padding: 2px 0 3px; background: linear-gradient(#d9a865, var(--drewno-cien)); color: #fffaf2; text-shadow: 0 1px 2px rgba(70, 38, 10, .75); border-top: 3px solid #f0cd97; }
-#polka .rzeczy small, #zabawy small, #pisz small { display: block; font-size: max(12.5px, .72em); font-weight: 600; line-height: 1.15; }
-#polka h2 { display: none; font-size: 23px; line-height: 48px; margin: -8px 56px 0 0; }
-@media (max-width: 559px) { #polka h2 { display: block; } #polka .rzeczy { padding-right: 0; } }
-.schowaj { position: absolute; right: max(12px, env(safe-area-inset-right)); top: 12px; width: 48px; height: 48px; padding: 14px; color: #6b4a24; }
+/* ---- trójwymiarowe obrazki: stoją w tekście tam, gdzie znak */
+.zn { width: 1.22em; height: 1.22em; vertical-align: -.24em; object-fit: contain; -webkit-user-drag: none; pointer-events: none; }
+#rysunek .zn { margin: 0 .03em; } .karty .zn { width: 1.3em; height: 1.3em; vertical-align: middle; }
 
-#pisz { position: absolute; right: var(--brzeg); bottom: var(--dolny); display: flex; flex-direction: column; align-items: center; width: var(--kafel); padding: calc(var(--kafel) * .1) 6px calc(var(--kafel) * .06); border-radius: 22px; background: rgba(251, 244, 236, .9); font-size: calc(var(--kafel) * .203); line-height: 1.3; font-weight: 700; } #pisz .ik { width: 52%; aspect-ratio: 1; }
+/* ---- półka z zabawami: działy jak kolorowe przekładki, a na nich zabawki */
+#zabawy, #pisz { position: absolute; bottom: var(--dolny); display: flex; flex-direction: column; align-items: center; width: var(--kafel); padding: calc(var(--kafel) * .07) 4px calc(var(--kafel) * .05); border-radius: 24px; font-size: calc(var(--kafel) * .2); line-height: 1.25; font-weight: 700; box-shadow: 0 6px 16px rgba(43, 35, 32, .24); transition: transform .14s; }
+#zabawy { left: var(--brzeg); background: #ffd479; } #pisz { right: var(--brzeg); background: #a9d8ef; } #zabawy:active, #pisz:active { transform: scale(.95); }
+.obr { display: block; font-size: calc(var(--kafel) * .5); line-height: 1.16; filter: drop-shadow(0 3px 3px rgba(43, 35, 32, .26)); } .obr .zn { display: block; width: 1.08em; height: 1.08em; }
+#zabawy small, #pisz small { display: block; font-size: max(12.5px, .72em); font-weight: 600; line-height: 1.15; }
+#postac { transition: transform .34s cubic-bezier(.2, .8, .25, 1); }
+#polka { position: absolute; inset: auto 0 0; z-index: 3; max-height: 84%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 30px 30px 0 0; box-shadow: 0 -8px 30px rgba(43, 35, 32, .34); animation: wjazd .34s cubic-bezier(.2, .8, .25, 1); } #polka::-webkit-scrollbar { display: none; }
+@keyframes wjazd { from { transform: translateY(100%); } }
+.dzial { position: relative; padding: 11px max(12px, env(safe-area-inset-right)) 36px max(12px, env(safe-area-inset-left)); margin-top: -26px; border-radius: 30px 30px 0 0; background: var(--kolor); box-shadow: 0 -3px 10px rgba(43, 35, 32, .13); }
+.dzial:first-child { margin-top: 0; box-shadow: none; } .dzial:last-child { padding-bottom: calc(var(--dolny) + 10px); }
+.rozmowa { --kolor: #f8b4ca; } .glowa { --kolor: #ffd479; } .nauka { --kolor: #a9d8ef; } .swiat { --kolor: #b9dfa4; } .dzien { --kolor: #cfc2f1; } .polski { --kolor: #ffb899; }
+.dzial h2 { padding: 0 10px; font-size: clamp(19px, 2.7vmin, 27px); line-height: 1.3; font-weight: 800; } .dzial h2 small { margin-left: .5em; font-size: .72em; font-weight: 600; }
+.rzad-zabaw { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.rzad-zabaw.duze { grid-template-columns: repeat(3, minmax(0, 1fr)); --rz: clamp(66px, 12.5vmin, 124px); }
+.rzad-zabaw button { display: flex; flex-direction: column; align-items: center; padding: 3px 0 2px; font-size: clamp(13px, 3.9vmin, max(15.5px, 2.3vmin)); line-height: 1.15; font-weight: 700; border-radius: 18px; }
+.rzad-zabaw small { display: block; font-size: max(12px, .74em); font-weight: 600; }
+.przedmiot { display: block; width: var(--rz, clamp(62px, 11.5vmin, 118px)); height: var(--rz, clamp(62px, 11.5vmin, 118px)); font-size: calc(var(--rz, clamp(62px, 11.5vmin, 118px)) * .78); line-height: 1.2; filter: drop-shadow(0 6px 5px rgba(43, 35, 32, .28)); transition: transform .18s cubic-bezier(.2, .8, .3, 1.4); }
+.rzad-zabaw button:active .przedmiot { transform: translateY(-7px) scale(1.07); }
+.schowaj { position: absolute; z-index: 2; right: max(8px, env(safe-area-inset-right)); top: 4px; width: 48px; height: 48px; padding: 14px; color: #5a2238; }
+.poziom #polka { inset: 0 0 0 auto; width: min(64%, 900px); max-height: none; border-radius: 30px 0 0 30px; animation-name: zboku; } @keyframes zboku { from { transform: translateX(100%); } }
+.z-polka #brzuch, .z-polka #podpis, .z-polka #pisz, .z-polka #dymek, .z-polka #wybor { visibility: hidden; }
+.poziom .rzad-zabaw { --rz: clamp(50px, calc(20vh - 84px), 112px); } .poziom .rzad-zabaw.duze { --rz: clamp(52px, calc(20vh - 80px), 118px); } .poziom .dzial { padding-top: 7px; padding-bottom: 30px; }
+.poziom .rzeczy { min-height: 100%; display: flex; flex-direction: column; } .poziom .dzial { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; } .poziom .dzial:first-child { border-radius: 30px 0 0 0; }
+
 .poziom #pisz { right: auto; left: var(--brzeg); bottom: calc(var(--dolny) + var(--kafel) * 1.12); }
 
 /* ---- pisanie */
@@ -115,23 +130,32 @@ body:not(.poziom) #wstazka { top: calc(var(--gorny) + 52px); max-width: 92%; wid
 .poznaje #brzuch, .poznaje #zabawy, .poznaje #pisz, .poznaje #podpis { display: none; }
 
 /* ---- okna dla dorosłych */
-dialog { border: 0; padding: 24px; border-radius: 26px; background: #fffdf9; color: var(--lapka); width: min(430px, calc(100% - 24px)); max-height: calc(100% - 24px); margin: auto; box-shadow: 0 20px 60px rgba(20, 15, 12, .45); font-size: 18px; } dialog::backdrop { background: rgba(28, 24, 34, .58); }
-dialog h2 { font-size: 25px; font-weight: 700; line-height: 1.15; margin: 0 48px 8px 0; } #okno-zgody h2, #okno-laczenia h2 { margin-right: 0; } dialog p { margin-bottom: 10px; }
+dialog { border: 0; padding: 24px; border-radius: 28px; background: #fff; color: var(--lapka); width: min(430px, calc(100% - 24px)); max-height: calc(100% - 24px); margin: auto; box-shadow: 0 20px 60px rgba(20, 15, 12, .45); font-size: 18px; } dialog::backdrop { background: rgba(28, 24, 34, .58); }
+dialog h2 { font-size: 25px; font-weight: 800; line-height: 1.15; margin: 0 48px 8px 0; } #okno-zgody h2, #okno-laczenia h2 { margin-right: 0; } dialog p { margin-bottom: 10px; }
 .x { position: absolute; right: 12px; top: 12px; width: 48px; height: 48px; padding: 14px; color: #6b5a52; }
 #pin-kropki { height: 26px; display: flex; gap: 14px; justify-content: center; align-items: center; margin: 8px 0 12px; } #pin-kropki i { width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--lapka); } #pin-kropki i.jest { background: var(--lapka); } #pin-kropki b { font-size: 25px; }
-#pin-klawisze { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; } #pin-klawisze button { min-height: 58px; border-radius: 18px; background: #f1e7dc; font-size: 25px; font-weight: 700; } #pin-klawisze button:active { background: #e4d3c2; } #pin-klawisze .ok { background: var(--roz-gleb); color: #fff; font-size: 20px; }
+#pin-klawisze { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; } #pin-klawisze button { min-height: 58px; border-radius: 18px; background: #e9f1ea; font-size: 25px; font-weight: 700; } #pin-klawisze button:active { background: #d3e2d6; } #pin-klawisze .ok { background: var(--roz-gleb); color: #fff; font-size: 20px; }
 #pin-blad, #lacz-blad { color: #9c1c25; font-weight: 700; min-height: 1.4em; margin: 10px 0 0; text-align: center; }
 fieldset { border: 0; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 8px; } legend { font-weight: 700; margin-bottom: 5px; padding: 0; }
 #dor-czas, #dor-dzien, #dor-wariant { display: grid; } #dor-czas, #dor-dzien { grid-template-columns: repeat(4, 1fr); } #dor-wariant { grid-template-columns: 1.25fr 1fr 1.15fr; } fieldset legend { grid-column: 1 / -1; }
-#pin-opcje { display: flex; justify-content: center; } #dor-profil { margin: 2px 0 12px; gap: 4px 16px; } #dor-dziecko h2 { margin-bottom: 12px; } #dor-dziecko > .rzad { margin: 14px 0; } #dor-info { margin-top: 12px; } #dor-ucho { margin-top: 10px; }
-fieldset label { position: relative; } fieldset input { position: absolute; opacity: 0; } fieldset span { display: grid; place-items: center; min-width: 38px; min-height: 48px; padding: 0 5px; text-align: center; line-height: 1.1; border-radius: 16px; background: #f1e7dc; font-weight: 700; } fieldset input:checked + span { background: var(--lapka); color: #fff; } fieldset input:focus-visible + span { outline: 4px solid var(--roz-cien); outline-offset: 2px; }
-#dor-wazne { border: 3px solid #9c1c25; border-radius: 16px; padding: 10px 14px; margin: 0 0 12px; font-weight: 600; } .rzad { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .rzad > button { flex: 1; min-height: 52px; border-radius: 18px; background: #f1e7dc; font-weight: 700; padding: 0 16px; } .rzad > .glowny { background: var(--roz-gleb); color: #fff; } .rzad.drobne { margin-top: 14px; } .drobne a, .drobne button, .link { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; background: none; color: #7a2b4c; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+#pin-opcje { display: flex; justify-content: center; } #dor-dziecko h2 { margin-bottom: 12px; } #dor-dziecko > .rzad { margin: 14px 0; } #dor-info { margin-top: 12px; } #dor-czas { margin-top: 14px; } #dor-ucho { margin-top: 10px; }
+fieldset label { position: relative; } fieldset input { position: absolute; opacity: 0; } fieldset span { display: grid; place-items: center; min-width: 38px; min-height: 48px; padding: 0 5px; text-align: center; line-height: 1.1; border-radius: 16px; background: #e9f1ea; font-weight: 700; } fieldset input:checked + span { background: var(--bambus-cien); color: #fff; } fieldset input:focus-visible + span { outline: 4px solid var(--roz-cien); outline-offset: 2px; }
+#dor-wazne { border: 3px solid #9c1c25; border-radius: 16px; padding: 10px 14px; margin: 0 0 12px; font-weight: 600; } .rzad { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .rzad > button { flex: 1; min-height: 52px; border-radius: 18px; background: #e9f1ea; font-weight: 700; padding: 0 16px; } .rzad > .glowny { background: var(--roz-gleb); color: #fff; } .rzad.drobne { margin-top: 14px; } .drobne a, .drobne button, .link { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; background: none; color: #7a2b4c; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* ustawienia jako zwykła lista, a nie podkreślone linki */
+.lista { margin: 18px -24px -24px; padding: 6px 0 14px; background: #f2f7f2; border-radius: 0 0 28px 28px; } .lista a, .lista button { position: relative; display: block; width: 100%; min-height: 50px; padding: 12px 50px 10px 24px; text-align: left; text-decoration: none; color: var(--lapka); font-weight: 600; line-height: 1.3; }
+.lista a::after, .lista button::after { content: ''; position: absolute; right: 28px; top: 50%; width: 9px; height: 9px; border: solid #6b7d6c; border-width: 2.5px 2.5px 0 0; transform: translateY(-50%) rotate(45deg); } .lista a:active, .lista button:active { background: #dfeadf; }
+#dor-postepy { display: flex; align-items: center; gap: 14px; width: calc(100% + 48px); margin: 14px -24px 16px; padding: 12px 24px; background: #a9d8ef; text-align: left; line-height: 1.2; } #dor-postepy .obr { font-size: 46px; } #dor-postepy b { display: block; font-size: 20px; font-weight: 800; } #dor-postepy small { font-size: 16px; font-weight: 600; }
+/* „Czego uczy się dziecko” */
+.postepy { margin: 0 -24px -24px; } .postepy .dzial { display: flex; gap: 14px; padding: 16px 24px 42px; } .postepy .przedmiot { flex: none; --rz: 58px; margin-top: 2px; } .postepy .dzial > div { flex: 1; min-width: 0; }
+.postepy h3 { font-size: 17px; font-weight: 600; line-height: 1.3; } .postepy p { margin: 0 0 5px; font-size: 16px; line-height: 1.35; } .postepy p.teraz { font-size: 21px; font-weight: 800; line-height: 1.18; margin-bottom: 9px; } .postepy .razem { margin-top: 9px; }
+.kroki { list-style: none; display: flex; gap: 5px; padding: 0; margin: 0 0 9px; } .kroki li { flex: 1; height: 11px; border-radius: 6px; background: rgba(255, 255, 255, .62); } .kroki .bylo { background: rgba(43, 35, 32, .42); } .kroki .teraz { flex: 1.7; background: var(--lapka); }
+.poza { list-style: none; padding: 0; margin: 6px 0 8px; } .poza li { display: flex; align-items: center; gap: 12px; padding: 5px 0; font-size: 17px; font-weight: 600; line-height: 1.25; } .poza .obr { flex: none; font-size: 32px; } .postepy > .drobny { position: relative; margin: -24px 0 0; padding: 16px 24px 24px; border-radius: 28px; background: #fff; }
 #zg-tak { flex: 1 1 100%; position: relative; overflow: hidden; } #zg-tak::before { content: ''; position: absolute; inset: 0; background: rgba(255, 255, 255, .3); transform: scaleX(0); transform-origin: 0 50%; } #zg-tak.trzymane::before { transform: scaleX(1); transition: transform 1.2s linear; }
 blockquote { margin: 0 0 14px; padding: 12px 16px; border-radius: 16px; background: var(--mieta); font-size: 20px; font-weight: 600; line-height: 1.35; user-select: text; } #zg-pytanie { color: #6b5a52; }
 #lacz-kod { display: flex; gap: 8px; } #lacz-kod input { flex: 1; min-width: 0; height: 54px; border: 3px solid #d9c8b8; border-radius: 16px; font-size: 26px; font-weight: 700; text-align: center; letter-spacing: .08em; background: #fff; }
 
 @media (max-width: 699px) and (orientation: portrait) { .ma-wybor #zabawy, .ma-wybor #pisz { display: none; } }
 @media (max-width: 383px) { #rysunek.pieczatki { --pie: 44px; } }
-@media (max-height: 460px) { #zabawy, #pisz { font-size: 15px; } #polka .rzeczy .ik { width: 46px; height: 46px; } :root { --pismo: clamp(17px, 5vh, 21px); --kafel: 66px; } #wybor button { min-height: 46px; font-size: 17px; } #wybor.znaki button { min-height: 58px; } #wybor.znaki .znak { font-size: 1.7em; } #rysunek { font-size: 27px; } #rysunek.wielki { font-size: 56px; } #rysunek.kartki { font-size: 15px; } #rysunek.tablica { font-size: 15px; } #rysunek.pieczatki { --pie: 44px; gap: 6px; max-width: none; } dialog { padding: 16px; } #pin-klawisze button { min-height: 44px; } }
+@media (max-height: 460px) { #zabawy, #pisz { font-size: 14px; padding: 3px 4px 2px; } .poziom #pisz { bottom: calc(var(--dolny) + var(--kafel) * 1.34); } :root { --pismo: clamp(17px, 5vh, 21px); --kafel: 66px; } #wybor button { min-height: 46px; font-size: 17px; } #wybor.znaki button { min-height: 58px; } #wybor.znaki .znak { font-size: 1.7em; } #rysunek { font-size: 27px; } #rysunek.wielki { font-size: 56px; } #rysunek.kartki { font-size: 15px; } #rysunek.tablica { font-size: 15px; } #rysunek.pieczatki { --pie: 44px; gap: 6px; max-width: none; } dialog { padding: 16px; } #pin-klawisze button { min-height: 44px; } }
 @media (max-width: 339px) { #zegar svg { height: 34px; } #rysunek.pieczatki { --pie: 36px; } }
 @media (prefers-reduced-motion: reduce) { #polka { animation: none; } #brzuch, #wybor button { transition: none; } [data-stan='mysli'] #brzuch circle { animation: none; } }

@@ -1,4 +1,6 @@
 // Wejście dla dorosłego na ekranie dziecka: PIN, czas zabawy, zgoda na odpowiedź i łączenie z komputerem.
+import { postepy, tydzien, ileZadan } from './postepy.js';
+import { ozdob } from './obrazki3d.js';
 import { api } from './polaczenie.js';
 import { formularz, listaDni, wybierak, nazwaDziecka } from './profil.js';
 import { opinia, urzadzenie } from './opinia.js';
@@ -63,21 +65,22 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
   }
   $('dor-dodaj').addEventListener('click', () => profil()); $('dor-zmien').addEventListener('click', () => profil(kto())); $('dor-dni').addEventListener('click', wazneDni);
   const strona = (tytul, ...tresc) => { widok('dor-dziecko'); const wroc = el('button', { type: 'button', textContent: 'Wróć' }); wroc.addEventListener('click', () => { glos.stop(); sluch.schowaj(); panel(); }); $('dor-dziecko').replaceChildren(el('h2', { textContent: tytul }), el('div', { className: 'rzad' }, wroc), ...tresc); wroc.focus(); };
+  $('dor-postepy').addEventListener('click', () => { const d = kto(); if (d) strona(d.imie ? `Czego uczy się ${d.imie}` : 'Czego uczy się dziecko', postepy({ dziecko: d, minuty: S.pol.minutyDzis?.() ?? null })); });
   $('dor-zrodla').addEventListener('click', () => strona('Skąd Pandziczek to wie', listaZrodel()));
   const sluch = sluchDlaDoroslego({ S, el, mikrofon, glos, strona, nazwa: nazwaUrzadzenia, naPanelu: () => { if (okno.open && !$('dor-panel').hidden) oSluchu(); } }); for (const b of ['dor-ucho', 'dor-sluch']) $(b).addEventListener('click', () => sluch.otworz());
 
   // ---- głos urządzenia i opinia testera
   $('dor-glos').addEventListener('click', () => {
     const jest = glos.opis().pl, { droga, inaczej } = jakDodacGlos({ ua: navigator.userAgent, jezyk: navigator.language, dotyk: navigator.maxTouchPoints }), akapit = (textContent) => el('p', { textContent }), powiedz = el('button', { type: 'button', className: 'glowny', textContent: 'Powiedz coś' });
-    powiedz.addEventListener('click', () => { glos.odblokuj(); glos.powiedz('Dzień dobry! Tu Pandziczek. Czy dobrze mnie słychać?', null, { ton: S.pol.stan.ust.ton }); });
-    strona('Głos Pandziczka', ...(jest ? [akapit(`Pandziczek mówi głosem z tego urządzenia: ${jest}.`), el('div', { className: 'rzad' }, powiedz), akapit('Nie słychać? Podgłośnij i wyłącz tryb cichy. iPhone ma go z boku albo w Centrum sterowania.')]
+    powiedz.addEventListener('click', () => { glos.odblokuj(); const t = 'Dzień dobry! Tu Pandziczek. Czy dobrze mnie słychać?', moj = S.pol.wlasny?.dziala; (moj ? S.pol.glos({ t }) : Promise.resolve(null)).then((d) => glos.powiedz(t, d, { ton: S.pol.stan.ust.ton })); });
+    strona('Głos Pandziczka', ...(S.pol.wlasny?.dziala ? [akapit('Pandziczek mówi własnym głosem. Tworzy go ten telefon, bez internetu.'), el('div', { className: 'rzad' }, powiedz), akapit('Nie słychać? Podgłośnij i sprawdź, czy telefon nie jest wyciszony.')] : jest ? [akapit(`Pandziczek mówi głosem z tego urządzenia: ${jest}.`), el('div', { className: 'rzad' }, powiedz), akapit('Nie słychać? Podgłośnij i wyłącz tryb cichy. iPhone ma go z boku albo w Centrum sterowania.')]
       : [akapit('Na tym urządzeniu nie ma polskiego głosu, więc Pandziczek pokazuje same napisy.'), akapit('Polski głos dodasz za darmo w ustawieniach:'), el('p', { className: 'droga', textContent: droga }), akapit(inaczej + ' Potem otwórz Pandziczka jeszcze raz.')]));
   });
   let model = '';
   const oUrzadzeniu = () => {
     const p = S.postac.plynnosc?.(), g = glos.opis(), dom = S.pol.rodzaj === 'dom', ulamek = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
     return { urzadzenie: urzadzenie(navigator.userAgent, { dotyk: navigator.maxTouchPoints, model }), ekran: `${innerWidth}×${innerHeight}, gęstość ${ulamek(devicePixelRatio || 1)}`, ikonka: zIkonki(), postac: !p ? 'obrazek, bez 3D' : p.klatek ? `3D, ${p.klatek} klatek na sekundę, ostrość ${p.ostrosc}%` : '3D, płynność jeszcze niezmierzona',
-      glos: (dom && S.pol.stan.mozliwosci.glos === 'dziala' ? 'z domowego komputera' : g.pl || 'brak polskiego głosu') + (g.nieme ? `, nie ruszył: ${g.nieme}` : ''), jezyk: kto()?.jezyk, minuty: S.pol.minutyDzis?.(), zabawy: S.zabawy, bezOdp: S.bezOdp, bledy: S.bledy, imiona: dzieci().flatMap((d) => [d.imie, d.wolacz]), sluch: dom ? null : sluch.raport() };
+      glos: (dom && S.pol.stan.mozliwosci.glos === 'dziala' ? 'z domowego komputera' : S.pol.wlasny?.dziala ? `własny, w telefonie${S.pol.wlasny.ost ? ` (${S.pol.wlasny.ost.ms} ms na ${S.pol.wlasny.ost.dzwiek} ms mowy)` : ''}` : g.pl || 'brak polskiego głosu') + (g.nieme ? `, nie ruszył: ${g.nieme}` : ''), jezyk: kto()?.jezyk, minuty: S.pol.minutyDzis?.(), zabawy: S.zabawy, bezOdp: S.bezOdp, bledy: S.bledy, imiona: dzieci().flatMap((d) => [d.imie, d.wolacz]), sluch: dom ? null : sluch.raport() };
   };
   $('dor-opinia').addEventListener('click', async () => { try { model ||= (await navigator.userAgentData?.getHighEntropyValues?.(['model']))?.model || ''; } catch { /* przeglądarka nie podaje */ } strona('Jak poszło?', opinia({ dane: oUrzadzeniu, wiek: kto()?.wiek, jezyk: kto()?.jezyk, sluchal: !!sluch.raport()?.ile })); });
   $('dor-zmien-pin').addEventListener('click', () => { widok('dor-pin'); $('pin-blad').textContent = ''; $('pin-klawisze').hidden = $('pin-kropki').hidden = false; nowy = { krok: 1 }; krok('Nowy PIN', 'Od 4 do 8 cyfr.'); opcje(link('Wróć', () => { nowy = null; panel(); })); });
@@ -87,11 +90,11 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
   const ustaw = (u) => S.pol.ustaw(u).catch((e) => { $('dor-info').textContent = opisz(e); });
   /** Słuch w telefonie: przycisk, link i zdanie w panelu. Zmieniają się same, gdy pobieranie idzie w tle. */
   function oSluchu() { const s = sluch.panel(), trwa = S.pol.stan.stan === 'aktywna'; $('dor-ucho').hidden = !s.duzy; $('dor-ucho').textContent = s.duzy; $('dor-sluch').hidden = !s.link; if (s.info && !trwa) $('dor-info').textContent = s.info + bezGlosu(); }
-  const bezGlosu = () => (S.pol.rodzaj === 'sam' && !S.pol.zapas && !glos.opis().pl ? ' Nie widzę tu polskiego głosu: dotknij „Sprawdź głos”.' : '');
+  const bezGlosu = () => (S.pol.rodzaj === 'sam' && !S.pol.zapas && !S.pol.wlasny?.dziala && !glos.opis().pl ? ' Nie widzę tu polskiego głosu: dotknij „Sprawdź głos”.' : '');
   function panel(odswiezony = false) {
     odswiezony = odswiezony === true; widok('dor-panel'); const jest = dzieci(), d = kto(), bez = S.pol.zapas; const u = S.pol.stan.ust, trwa = S.pol.stan.stan === 'aktywna', dom = S.pol.rodzaj === 'dom', sam = !dom && !bez; if (!odswiezony) minuty = [5, 10, 15, 20].includes(u.limitMin) ? u.limitMin : 10;
     pola('dor-czas', 'czas', [[5, '5 min'], [10, '10 min'], [15, '15 min'], [20, '20 min']], minuty, (m) => { minuty = m; });
-    $('dor-kto').replaceChildren(...(jest.length && !trwa ? [wybierak('Kto się bawi?', 'kto', jest.map((x) => [x.id, nazwaDziecka(x)]), d?.id, (id) => S.pol.dziecko('wybierz', { id }).then(panel).catch((e) => { $('dor-info').textContent = opisz(e); }))] : [])); $('dor-profil').hidden = bez || trwa; $('dor-zmien').hidden = $('dor-dni').hidden = !d;
+    $('dor-kto').replaceChildren(...(jest.length && !trwa ? [wybierak('Kto się bawi?', 'kto', jest.map((x) => [x.id, nazwaDziecka(x)]), d?.id, (id) => S.pol.dziecko('wybierz', { id }).then(panel).catch((e) => { $('dor-info').textContent = opisz(e); }))] : [])); $('dor-profil').hidden = bez || trwa; $('dor-postepy').hidden = bez || !d; if (d) { const w = Object.values(tydzien(d.cwiczyl)).reduce((a, [i]) => a + i, 0); $('dor-postepy-opis').textContent = d.pamiec && w ? `W tym tygodniu ${ileZadan(w)}` : 'Umiejętności krok po kroku'; $('dor-postepy-kto').textContent = d.imie ? `Czego uczy się ${d.imie}` : 'Czego uczy się dziecko'; } $('dor-zmien').hidden = $('dor-dni').hidden = !d;
     pola('dor-wariant', 'wariant', [['auto', 'Sam wybiera'], ['zwykly', 'Zwykły'], ['swiateczny', 'Świąteczny']], S.pol.stan.wariantUst || u.wariant || 'auto', (w) => ustaw({ wariant: w }));
     if (sam) pola('dor-dzien', 'dzien', [[30, '30 min'], [45, '45 min'], [60, '60 min'], [90, '90 min']], u.dziennieMin, (m) => ustaw({ dziennieMin: Number(m) })); $('dor-dzien').hidden = !sam || trwa; $('dor-glos').hidden = !sam; $('dor-zmien-pin').hidden = !sam || S.pol.stan.znaDom; $('dor-zmien-pin').textContent = S.pol.stan.maPin ? 'Zmień PIN' : 'Ustaw PIN';
     $('dor-czas').hidden = trwa; $('dor-start').textContent = trwa ? 'Jeszcze 5 minut' : 'Zacznij zabawę'; $('dor-koniec').hidden = !trwa; $('dor-wiecej').hidden = !dom; $('dor-wyczysc').hidden = dom || bez; delete $('dor-wyczysc').dataset.pewne; $('dor-wyczysc').textContent = 'Wyczyść dane'; $('dor-zainstaluj').hidden = !zaproszenie;

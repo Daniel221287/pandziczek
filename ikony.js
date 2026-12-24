@@ -38,12 +38,29 @@ export const IKONY = {
   klodka: rys(`<rect x="11" y="21" width="26" height="20" rx="5" fill="currentColor"/><path d="M16 21v-5a8 8 0 0 1 16 0v5" fill="none" stroke="currentColor" stroke-width="4"/>`),
   zamknij: rys(`<path d="M13 13l22 22M35 13L13 35" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>`),
 };
-/** Półka zależy od wieku. Nazwy zabaw rozumie też mózg Pandziczka, więc można o nie po prostu poprosić. */
+/** Obrazek i nazwa każdej zabawy. Nazwy rozumie też mózg Pandziczka, więc o zabawę można po prostu poprosić. */
+const ZABAWY = {
+  pogaduchy: ['💬', 'Pogaduchy'], bajka: ['📖', 'Bajka'], zart: ['😂', 'Żarty'], odcinki: ['🎬', 'Odcinki'],
+  zagadka: ['❓', 'Zagadka'], lamiglowka: ['🧩', 'Łamigłówka'], prawda: ['⚖️', 'Prawda?'], szyfr: ['🔐', 'Szyfr'], pamiec: ['🃏', 'Pamięć'], coumiem: ['🌟', 'Co umiem?'],
+  liczymy: ['🧮', 'Liczymy'], literki: ['🔤', 'Literki'], angielski: ['🇬🇧', 'Angielski'], misje: ['🤖', 'Szkoła AI'],
+  globus: ['🌍', 'Globus'], odglosy: ['🦁', 'Zwierzątka'], rekordy: ['🏆', 'Rekordy'], ciekawostka: ['💡', 'Ciekawostka'],
+  wyzwanie: ['🎯', 'Zadanie'], oddech: ['🍃', 'Oddech'], uczucia: ['😊', 'Minki'], kalendarz: ['📅', 'Kalendarz'],
+  rozmowki: ['👋', 'Po polsku!'], slowka: ['🍎', 'Słówka'],
+};
+const INACZEJ = { duze: { liczymy: 'Matma', literki: 'Ortografia' } };
+/** Półka zależy od wieku i ma działy. Najwyżej cztery zabawy w dziale, żeby na telefonie stały w jednym rzędzie. */
+const DZIALY = { rozmowa: 'Pogadajmy', glowa: 'Główkujemy', nauka: 'Uczymy się', swiat: 'Poznajemy świat', dzien: 'Mój dzień', polski: 'Mówimy po polsku' };
 const POLKI = {
-  male: [['pogaduchy', 'Pogaduchy'], ['bajka', 'Bajka'], ['globus', 'Globus'], ['rekordy', 'Rekordy'], ['zagadka', 'Zagadka'], ['odglosy', 'Zwierzątka'], ['liczymy', 'Liczymy'], ['coumiem', 'Co umiem?'], ['literki', 'Literki'], ['uczucia', 'Minki'], ['pamiec', 'Pamięć'], ['ciekawostka', 'Ciekawostka'], ['angielski', 'Angielski'], ['wyzwanie', 'Zadanie'], ['zart', 'Żarty'], ['oddech', 'Oddech'], ['odcinki', 'Odcinki'], ['kalendarz', 'Kalendarz']],
-  srednie: [['pogaduchy', 'Pogaduchy'], ['misje', 'Szkoła AI'], ['globus', 'Globus'], ['rekordy', 'Rekordy'], ['zagadka', 'Zagadka'], ['prawda', 'Prawda?'], ['bajka', 'Bajka'], ['liczymy', 'Liczymy'], ['coumiem', 'Co umiem?'], ['literki', 'Literki'], ['angielski', 'Angielski'], ['ciekawostka', 'Ciekawostka'], ['pamiec', 'Pamięć'], ['wyzwanie', 'Zadanie'], ['zart', 'Żarty'], ['oddech', 'Oddech'], ['odcinki', 'Odcinki'], ['kalendarz', 'Kalendarz']],
-  duze: [['pogaduchy', 'Pogaduchy'], ['misje', 'Szkoła AI'], ['globus', 'Globus'], ['rekordy', 'Rekordy'], ['lamiglowka', 'Łamigłówka'], ['prawda', 'Prawda?'], ['szyfr', 'Szyfr'], ['liczymy', 'Matma'], ['coumiem', 'Co umiem?'], ['literki', 'Ortografia'], ['angielski', 'Angielski'], ['ciekawostka', 'Ciekawostka'], ['wyzwanie', 'Zadanie'], ['pamiec', 'Pamięć'], ['zart', 'Żarty'], ['oddech', 'Oddech'], ['odcinki', 'Odcinki'], ['kalendarz', 'Kalendarz']],
+  male: { rozmowa: 'pogaduchy bajka zart odcinki', glowa: 'zagadka pamiec coumiem', nauka: 'liczymy literki angielski', swiat: 'globus odglosy rekordy ciekawostka', dzien: 'uczucia oddech wyzwanie kalendarz' },
+  srednie: { rozmowa: 'pogaduchy bajka zart odcinki', glowa: 'zagadka prawda pamiec coumiem', nauka: 'liczymy literki angielski misje', swiat: 'globus rekordy ciekawostka', dzien: 'oddech wyzwanie kalendarz' },
+  duze: { rozmowa: 'pogaduchy zart odcinki', glowa: 'lamiglowka szyfr prawda pamiec', nauka: 'liczymy literki angielski misje', swiat: 'globus rekordy ciekawostka', dzien: 'coumiem oddech wyzwanie kalendarz' },
 };
 /** Dziecko, któremu łatwiej mówić po niemiecku, ma na początku rozmówki i słówka. O to, co ustąpiło im miejsca, dalej można poprosić słowami. */
-const PO_POLSKU = [['rozmowki', 'Po polsku!'], ['slowka', 'Słówka']], USTAPI = { male: ['literki', 'wyzwanie'], srednie: ['literki', 'pamiec'], duze: ['literki', 'szyfr'] };
-export function zabawyDla(grupa, jezyk = 'pl') { const g = POLKI[grupa] ? grupa : 'male'; return jezyk === 'de' ? [...PO_POLSKU, ...POLKI[g].filter(([id]) => !USTAPI[g].includes(id))] : POLKI[g]; }
+const USTAPI = { male: ['literki', 'wyzwanie'], srednie: ['literki', 'pamiec'], duze: ['literki', 'szyfr'] };
+/** Działy półki: [{ id, nazwa, zabawy: [[id, nazwa, obrazek], …] }, …]. */
+export function dzialyDla(grupa, jezyk = 'pl') {
+  const g = POLKI[grupa] ? grupa : 'male', de = jezyk === 'de', p = de ? { polski: 'rozmowki slowka', ...POLKI[g] } : POLKI[g];
+  return Object.entries(p).map(([id, l]) => ({ id, nazwa: DZIALY[id], zabawy: l.split(' ').filter((x) => !de || !USTAPI[g].includes(x)).map((x) => [x, INACZEJ[g]?.[x] || ZABAWY[x][1], ZABAWY[x][0]]) }));
+}
+/** To samo jako jedna lista: [[id, nazwa], …]. */
+export const zabawyDla = (grupa, jezyk = 'pl') => dzialyDla(grupa, jezyk).flatMap((d) => d.zabawy.map(([id, n]) => [id, n]));
