@@ -1,0 +1,133 @@
+// Wejście dla dorosłego na ekranie dziecka: PIN, czas zabawy, zgoda na odpowiedź i łączenie z komputerem.
+import { api } from './polaczenie.js';
+import { formularz, listaDni, wybierak, nazwaDziecka } from './profil.js';
+import { opinia, urzadzenie } from './opinia.js';
+import { jakDodacGlos } from './glos.js';
+import { listaZrodel } from './zrodla.js';
+import { sluchDlaDoroslego } from './ucho-strona.js';
+
+const $ = (id) => document.getElementById(id);
+export const pinSlaby = (p) => !/^\d{4,8}$/.test(p) || /^(\d)\1+$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p);
+const KOMUNIKAT = {
+  'pin-zly': (d) => `To nie ten PIN. ${d.zostalo ? `Zostało prób: ${d.zostalo}.` : ''}`, 'pin-czekaj': (d) => `Za dużo pomyłek. Spróbuj za ${d.czekajS > 90 ? Math.ceil(d.czekajS / 60) + ' min' : (d.czekajS || 60) + ' s'}.`,
+  'limit-dzienny': () => 'Dzisiejszy limit zabawy już się skończył. Możesz go zmienić w ustawieniach.', 'niesparowane': () => 'To urządzenie nie jest już połączone z komputerem.', 'zly-kod': () => 'Ten kod nie pasuje albo już wygasł. Pokaż na komputerze nowy.', 'za-szybko': () => 'Za dużo prób naraz. Odczekaj minutę.',
+  'pierwszy-pin-na-komputerze': () => 'Pierwszy PIN ustaw na komputerze, w panelu rodzica.', 'brak-pinu': () => 'To urządzenie nie potrafi bezpiecznie zapisać PIN-u.',
+  'za-duzo-dzieci': () => 'Zmieści się najwyżej ośmioro dzieci. Usuń profil, którego już nie potrzebujecie.', 'zle-imie': () => 'Wpisz samo imię, bez cyfr i znaków.', 'nie-ma-dziecka': () => 'Tego profilu już nie ma.',
+};
+const opisz = (e) => KOMUNIKAT[e.kod]?.(e.dane || {}) || (e.kod ? `Nie udało się (${e.kod}).` : 'Brak połączenia z domowym komputerem.');
+
+export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasnij, schowajPowazne, zamkniete, wstazka, glos, zegar, WYDANIE, IOS, zIkonki, Sam, start }) {
+  const okno = $('okno-dorosly'), zgoda = $('okno-zgody'), lacz = $('okno-laczenia'); let pin = '', nowy = null, zaproszenie = null, minuty = 10;
+
+  const WIDOKI = ['dor-pin', 'dor-panel', 'dor-dziecko'], widok = (x) => { for (const w of WIDOKI) $(w).hidden = w !== x; okno.scrollTop = 0; };
+
+  // ---- PIN
+  const kropki = () => $('pin-kropki').replaceChildren(...(nowy?.krok === 'bramka' ? [el('b', { textContent: pin || '?' })] : Array.from({ length: Math.max(4, pin.length) }, (_, i) => el('i', { className: i < pin.length ? 'jest' : '' }))));
+  const krok = (tytul, opis) => { $('dor-tytul').textContent = tytul; $('pin-opis').textContent = opis; $('pin-opis').hidden = !opis; pin = ''; kropki(); };
+  const link = (opis, zrob) => { const b = el('button', { type: 'button', className: 'link', textContent: opis }); b.addEventListener('click', zrob); return b; }, opcje = (...p) => $('pin-opcje').replaceChildren(...p.filter(Boolean));
+  /** Bez domowego komputera nie ma skąd odzyskać PIN-u. Można zacząć od nowa, ale małe rączki nie zrobią tego przypadkiem. */
+  const bramka = () => { const a = 12 + Math.floor(Math.random() * 8), b = 6 + Math.floor(Math.random() * 4); nowy = { krok: 'bramka', wynik: a * b }; krok('Zacznij od nowa', `Znikną PIN, profile i ważne dni. Żeby to potwierdzić, wpisz wynik: ${a} × ${b}.`); opcje(link('Wróć', pokazPin)); };
+  const odNowa = (d) => { S.pol.wyczysc(d); zamknij(); zasnij(); wstazka('Wszystko wyczyszczone. Zaczynamy od nowa.', 5000); };
+  function pokazPin() {
+    widok('dor-pin'); $('pin-blad').textContent = ''; nowy = null; const ma = S.pol.stan.maPin, sam = S.pol.rodzaj === 'sam', tutaj = sam && !S.pol.zapas && !S.pol.stan.znaDom;
+    $('pin-klawisze').hidden = $('pin-kropki').hidden = !ma && !sam; opcje(tutaj && ma && link('Nie pamiętam PIN-u', bramka), tutaj && !ma && S.pol.wolnoBezPinu && link('Na razie bez PIN-u', () => { S.pol.pominPin(); poWejsciu(); }));
+    if (ma) krok('PIN rodzica', ''); else if (sam) { nowy = { krok: 1 }; krok('Ustaw PIN rodzica', 'Od 4 do 8 cyfr. Tylko z nim można zacząć zabawę i zmienić ustawienia.' + (WYDANIE === 'lekka' && IOS && !zIkonki() ? ' Najpierw dodaj ikonkę (Udostępnij ➜ Do ekranu początkowego), bo może mieć osobną pamięć.' : '')); } else { krok('Najpierw PIN na komputerze', 'Otwórz panel rodzica na domowym komputerze i ustaw tam PIN. Potem wróć tutaj.'); }
+  }
+  async function zatwierdz() {
+    const p = pin; $('pin-blad').textContent = '';
+    if (nowy) {
+      if (nowy.krok === 'bramka') { if (Number(p) === nowy.wynik) return odNowa({ zostawCzas: true }); bramka(); $('pin-blad').textContent = 'To nie ten wynik.'; return; }
+      if (nowy.krok === 1) { if (pinSlaby(p)) { pin = ''; kropki(); $('pin-blad').textContent = 'Ten PIN łatwo zgadnąć. Wybierz inny, od 4 do 8 cyfr.'; return; } nowy = { krok: 2, p }; return krok('Powtórz PIN', ''); }
+      if (p !== nowy.p) { nowy = { krok: 1 }; krok('Ustaw PIN rodzica', 'Od 4 do 8 cyfr.'); $('pin-blad').textContent = 'PIN-y się różnią. Zacznijmy od nowa.'; return; }
+      try { await S.pol.nowyPin(p); await S.pol.wejdz(p); return poWejsciu(); } catch (e) { $('pin-blad').textContent = opisz(e); return; }
+    }
+    if (p.length < 4) return void ($('pin-blad').textContent = 'PIN ma co najmniej 4 cyfry.');
+    try { await S.pol.wejdz(p); if (S.pol.rodzaj === 'dom') Sam.tenSamPin(p); poWejsciu(); } catch (e) { pin = ''; kropki(); $('pin-blad').textContent = opisz(e); }
+  }
+  function cyfra(c) { $('pin-blad').textContent = ''; if (c === '⌫') pin = pin.slice(0, -1); else if (pin.length < 8) pin += c; kropki(); }
+  $('pin-klawisze').append(...[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, 'OK'].map((c) => { const b = el('button', { type: 'button', textContent: c, className: c === 'OK' ? 'ok' : '' }); if (c === '⌫') b.setAttribute('aria-label', 'Usuń ostatnią cyfrę'); b.addEventListener('click', () => (c === 'OK' ? zatwierdz() : cyfra(String(c)))); return b; }));
+  okno.addEventListener('keydown', (e) => { if ($('dor-pin').hidden) return; if (/^\d$/.test(e.key)) cyfra(e.key); else if (e.key === 'Backspace') cyfra('⌫'); else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); zatwierdz(); } });
+
+  // ---- profile dzieci
+  const dzieci = () => S.pol.profile?.lista || [], kto = () => dzieci().find((d) => d.id === S.pol.profile.ktory) || null, zRodzica = () => S.pol.rodzaj === 'dom';
+  /** Po PIN-ie: pierwszy raz od razu pytamy o dziecko, potem wystarczy szybki panel. */
+  const poWejsciu = () => (dzieci().length || S.pol.zapas || S.pol.stan.znaDom ? panel() : profil());
+  function profil(d = null) {
+    const pierwszy = !dzieci().length; widok('dor-dziecko');
+    $('dor-dziecko').replaceChildren(el('h2', { textContent: d ? 'Profil dziecka' : pierwszy ? 'Z kim będę się bawić?' : 'Nowe dziecko' }), formularz({ dziecko: d, dom: zRodzica(), opisz, wroc: pierwszy ? null : panel,
+      zapisz: async (dane) => { await (d ? S.pol.dziecko('zmien', { id: d.id, dziecko: dane }) : S.pol.dziecko('dodaj', { dziecko: dane })); panel(); }, usun: d ? async () => { await S.pol.dziecko('usun', { id: d.id }); poWejsciu(); } : null }));
+  }
+  function wazneDni() {
+    const d = kto(); if (!d) return panel(); widok('dor-dziecko'); const wroc = el('button', { type: 'button', textContent: 'Wróć' }); wroc.addEventListener('click', panel);
+    $('dor-dziecko').replaceChildren(el('h2', { textContent: `Ważne dni: ${nazwaDziecka(d)}` }), listaDni({ dziecko: d, opisz, plik: zRodzica() ? 'api/rodzic/kalendarz?id=' + d.id : null, usun: async (wpis) => { await S.pol.dziecko('usun-date', { id: d.id, wpis }); wazneDni(); } }), el('div', { className: 'rzad' }, wroc));
+  }
+  $('dor-dodaj').addEventListener('click', () => profil()); $('dor-zmien').addEventListener('click', () => profil(kto())); $('dor-dni').addEventListener('click', wazneDni);
+  const strona = (tytul, ...tresc) => { widok('dor-dziecko'); const wroc = el('button', { type: 'button', textContent: 'Wróć' }); wroc.addEventListener('click', () => { glos.stop(); sluch.schowaj(); panel(); }); $('dor-dziecko').replaceChildren(el('h2', { textContent: tytul }), el('div', { className: 'rzad' }, wroc), ...tresc); wroc.focus(); };
+  $('dor-zrodla').addEventListener('click', () => strona('Skąd Pandziczek to wie', listaZrodel()));
+  const sluch = sluchDlaDoroslego({ S, el, mikrofon, glos, strona, nazwa: nazwaUrzadzenia, naPanelu: () => { if (okno.open && !$('dor-panel').hidden) oSluchu(); } }); for (const b of ['dor-ucho', 'dor-sluch']) $(b).addEventListener('click', () => sluch.otworz());
+
+  // ---- głos urządzenia i opinia testera
+  $('dor-glos').addEventListener('click', () => {
+    const jest = glos.opis().pl, { droga, inaczej } = jakDodacGlos({ ua: navigator.userAgent, jezyk: navigator.language, dotyk: navigator.maxTouchPoints }), akapit = (textContent) => el('p', { textContent }), powiedz = el('button', { type: 'button', className: 'glowny', textContent: 'Powiedz coś' });
+    powiedz.addEventListener('click', () => { glos.odblokuj(); glos.powiedz('Dzień dobry! Tu Pandziczek. Czy dobrze mnie słychać?', null, { ton: S.pol.stan.ust.ton }); });
+    strona('Głos Pandziczka', ...(jest ? [akapit(`Pandziczek mówi głosem z tego urządzenia: ${jest}.`), el('div', { className: 'rzad' }, powiedz), akapit('Nie słychać? Podgłośnij i wyłącz tryb cichy. iPhone ma go z boku albo w Centrum sterowania.')]
+      : [akapit('Na tym urządzeniu nie ma polskiego głosu, więc Pandziczek pokazuje same napisy.'), akapit('Polski głos dodasz za darmo w ustawieniach:'), el('p', { className: 'droga', textContent: droga }), akapit(inaczej + ' Potem otwórz Pandziczka jeszcze raz.')]));
+  });
+  let model = '';
+  const oUrzadzeniu = () => {
+    const p = S.postac.plynnosc?.(), g = glos.opis(), dom = S.pol.rodzaj === 'dom', ulamek = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
+    return { urzadzenie: urzadzenie(navigator.userAgent, { dotyk: navigator.maxTouchPoints, model }), ekran: `${innerWidth}×${innerHeight}, gęstość ${ulamek(devicePixelRatio || 1)}`, ikonka: zIkonki(), postac: !p ? 'obrazek, bez 3D' : p.klatek ? `3D, ${p.klatek} klatek na sekundę, ostrość ${p.ostrosc}%` : '3D, płynność jeszcze niezmierzona',
+      glos: (dom && S.pol.stan.mozliwosci.glos === 'dziala' ? 'z domowego komputera' : g.pl || 'brak polskiego głosu') + (g.nieme ? `, nie ruszył: ${g.nieme}` : ''), jezyk: kto()?.jezyk, minuty: S.pol.minutyDzis?.(), zabawy: S.zabawy, bezOdp: S.bezOdp, bledy: S.bledy, imiona: dzieci().flatMap((d) => [d.imie, d.wolacz]), sluch: dom ? null : sluch.raport() };
+  };
+  $('dor-opinia').addEventListener('click', async () => { try { model ||= (await navigator.userAgentData?.getHighEntropyValues?.(['model']))?.model || ''; } catch { /* przeglądarka nie podaje */ } strona('Jak poszło?', opinia({ dane: oUrzadzeniu, wiek: kto()?.wiek, jezyk: kto()?.jezyk, sluchal: !!sluch.raport()?.ile })); });
+  $('dor-zmien-pin').addEventListener('click', () => { widok('dor-pin'); $('pin-blad').textContent = ''; $('pin-klawisze').hidden = $('pin-kropki').hidden = false; nowy = { krok: 1 }; krok('Nowy PIN', 'Od 4 do 8 cyfr.'); opcje(link('Wróć', () => { nowy = null; panel(); })); });
+
+  // ---- szybki panel
+  const pola = (id, nazwa, lista, wart, zmiana) => { const f = $(id); f.querySelectorAll('label').forEach((x) => x.remove()); f.append(...lista.map(([w, t]) => { const i = el('input', { type: 'radio', name: nazwa, value: w, checked: String(w) === String(wart) }); i.addEventListener('change', () => zmiana(w)); return el('label', {}, i, el('span', { textContent: t })); })); };
+  const ustaw = (u) => S.pol.ustaw(u).catch((e) => { $('dor-info').textContent = opisz(e); });
+  /** Słuch w telefonie: przycisk, link i zdanie w panelu. Zmieniają się same, gdy pobieranie idzie w tle. */
+  function oSluchu() { const s = sluch.panel(), trwa = S.pol.stan.stan === 'aktywna'; $('dor-ucho').hidden = !s.duzy; $('dor-ucho').textContent = s.duzy; $('dor-sluch').hidden = !s.link; if (s.info && !trwa) $('dor-info').textContent = s.info + bezGlosu(); }
+  const bezGlosu = () => (S.pol.rodzaj === 'sam' && !S.pol.zapas && !glos.opis().pl ? ' Nie widzę tu polskiego głosu: dotknij „Sprawdź głos”.' : '');
+  function panel(odswiezony = false) {
+    odswiezony = odswiezony === true; widok('dor-panel'); const jest = dzieci(), d = kto(), bez = S.pol.zapas; const u = S.pol.stan.ust, trwa = S.pol.stan.stan === 'aktywna', dom = S.pol.rodzaj === 'dom', sam = !dom && !bez; if (!odswiezony) minuty = [5, 10, 15, 20].includes(u.limitMin) ? u.limitMin : 10;
+    pola('dor-czas', 'czas', [[5, '5 min'], [10, '10 min'], [15, '15 min'], [20, '20 min']], minuty, (m) => { minuty = m; });
+    $('dor-kto').replaceChildren(...(jest.length && !trwa ? [wybierak('Kto się bawi?', 'kto', jest.map((x) => [x.id, nazwaDziecka(x)]), d?.id, (id) => S.pol.dziecko('wybierz', { id }).then(panel).catch((e) => { $('dor-info').textContent = opisz(e); }))] : [])); $('dor-profil').hidden = bez || trwa; $('dor-zmien').hidden = $('dor-dni').hidden = !d;
+    pola('dor-wariant', 'wariant', [['auto', 'Sam wybiera'], ['zwykly', 'Zwykły'], ['swiateczny', 'Świąteczny']], S.pol.stan.wariantUst || u.wariant || 'auto', (w) => ustaw({ wariant: w }));
+    if (sam) pola('dor-dzien', 'dzien', [[30, '30 min'], [45, '45 min'], [60, '60 min'], [90, '90 min']], u.dziennieMin, (m) => ustaw({ dziennieMin: Number(m) })); $('dor-dzien').hidden = !sam || trwa; $('dor-glos').hidden = !sam; $('dor-zmien-pin').hidden = !sam || S.pol.stan.znaDom; $('dor-zmien-pin').textContent = S.pol.stan.maPin ? 'Zmień PIN' : 'Ustaw PIN';
+    $('dor-czas').hidden = trwa; $('dor-start').textContent = trwa ? 'Jeszcze 5 minut' : 'Zacznij zabawę'; $('dor-koniec').hidden = !trwa; $('dor-wiecej').hidden = !dom; $('dor-wyczysc').hidden = dom || bez; delete $('dor-wyczysc').dataset.pewne; $('dor-wyczysc').textContent = 'Wyczyść dane'; $('dor-zainstaluj').hidden = !zaproszenie;
+    const min = Math.ceil(S.pol.zostaloS() / 60); $('dor-info').textContent = trwa ? `Do końca zostało około ${min} min.` : dom ? (S.pol.stan.mozliwosci.model ? 'Bądźcie blisko: to wersja testowa.' : 'Model AI teraz nie odpowiada, więc Pandziczek zna tylko gotowe odpowiedzi.') : 'Bez domowego komputera Pandziczek nie słucha i nie rozmawia o wszystkim. Działają zabawy, bajki i pisanie.' + bezGlosu(); oSluchu();
+    $('dor-wazne').hidden = !S.pol.wazne; $('dor-wazne').textContent = S.pol.wazne?.tekst || '';
+    if (!odswiezony) $('dor-start').focus();
+  }
+  const zamknij = () => { if (okno.open) okno.close(); };
+  $('dor-start').addEventListener('click', async () => {
+    glos.odblokuj(); const trwa = S.pol.stan.stan === 'aktywna';
+    try { if (!trwa && S.pol.rodzaj === 'sam' && !S.pol.zapas) await S.pol.ustaw({ limitMin: Number(minuty) }); await S.pol.sesja(trwa ? 'przedluz' : 'start', trwa ? 5 : minuty); zamknij(); zegar(); if (matchMedia('(pointer: coarse)').matches && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && WYDANIE !== 'link') document.documentElement.requestFullscreen?.().catch(() => {}); if (!S.obudzony) obudz(); } catch (e) { $('dor-info').textContent = opisz(e); }
+  });
+  $('dor-koniec').addEventListener('click', async () => { try { await S.pol.sesja('koniec'); } catch (e) { $('dor-info').textContent = opisz(e); return; } zamknij(); });
+  $('dor-wyczysc').addEventListener('click', () => { if ($('dor-wyczysc').dataset.pewne) return odNowa(); $('dor-wyczysc').dataset.pewne = 1; $('dor-wyczysc').textContent = 'Na pewno? Usunie PIN, profile i ważne dni'; });
+  okno.addEventListener('close', async () => { if (!$('dor-wazne').hidden) { $('dor-wazne').hidden = true; await S.pol.przeczytane(); } sluch.schowaj(); S.pol.wyjdz(); zamkniete(); });
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); zaproszenie = e; }); $('dor-zainstaluj').addEventListener('click', async () => { await zaproszenie?.prompt(); zaproszenie = null; $('dor-zainstaluj').hidden = true; });
+
+  function otworz() { if (okno.open) return; schowajPowazne(); if (S.pol.bezPinu) { okno.showModal(); return poWejsciu(); } pokazPin(); okno.showModal(); }
+  const przycisk = $('dorosly'); let t = 0;
+  const pusc = () => { clearTimeout(t); przycisk.classList.remove('trzymane'); };
+  przycisk.addEventListener('pointerdown', () => { przycisk.classList.add('trzymane'); t = setTimeout(() => { pusc(); otworz(); }, 1000); }); for (const z of ['pointerup', 'pointerleave', 'pointercancel']) przycisk.addEventListener(z, pusc);
+  przycisk.addEventListener('click', (e) => { if (e.detail === 0) return otworz(); if (!okno.open) { const n = przycisk.lastElementChild; n.textContent = 'Przytrzymaj'; setTimeout(() => { n.textContent = 'Dla rodzica'; }, 1600); } });
+
+  // ---- zgoda na odpowiedź modelu, gdy rodzic siedzi obok (opcja)
+  let teraz = null, tz = 0;
+  function pokazZgode(z) { if (!z) { teraz = null; if (zgoda.open) zgoda.close(); return; } teraz = z; $('zg-pytanie').textContent = `Dziecko: „${z.pytanie}”`; $('zg-odpowiedz').textContent = z.odpowiedz; if (!zgoda.open) zgoda.showModal(); }
+  const decyduj = async (co) => { const z = teraz; if (!z) return; for (const b of zgoda.querySelectorAll('button')) b.disabled = true; try { const w = await S.pol.decyzja(z.id, co); if (co === 'inaczej') { if (w.odpowiedz) $('zg-odpowiedz').textContent = w.odpowiedz; } else pokazZgode(null); } catch { pokazZgode(null); } for (const b of zgoda.querySelectorAll('button')) b.disabled = false; };
+  $('zg-tak').addEventListener('pointerdown', () => { $('zg-tak').classList.add('trzymane'); tz = setTimeout(() => { $('zg-tak').classList.remove('trzymane'); decyduj('powiedz'); }, 1200); }); for (const z of ['pointerup', 'pointerleave', 'pointercancel']) $('zg-tak').addEventListener(z, () => { clearTimeout(tz); $('zg-tak').classList.remove('trzymane'); });
+  $('zg-tak').addEventListener('click', (e) => { if (e.detail === 0) decyduj('powiedz'); }); $('zg-inaczej').addEventListener('click', () => decyduj('inaczej')); $('zg-nie').addEventListener('click', () => decyduj('pomin')); zgoda.addEventListener('cancel', (e) => e.preventDefault());
+
+  // ---- łączenie z domowym komputerem
+  $('lacz-kod').addEventListener('submit', async (e) => {
+    e.preventDefault(); const kod = $('kod').value.replace(/\D/g, ''); if (kod.length !== 6) return void ($('lacz-blad').textContent = 'Kod ma sześć cyfr.');
+    try { await api('api/paruj', { kod, nazwa: 'Tablet' }); lacz.close(); await start(); wstazka('Połączone z domowym komputerem.', 5000); if (S.stan === 'spi') zasnij(); } catch (b) { $('lacz-blad').textContent = opisz(b); $('kod').select(); }
+  });
+  $('lacz-bez').addEventListener('click', () => { lacz.close(); if (S.stan === 'spi') zasnij(); });
+
+  return { otworz, wroc: () => sluch.wroc(() => { if (!okno.open) okno.showModal(); }), zgoda: pokazZgode, odswiez() { if (okno.open && !$('dor-panel').hidden) panel(true); }, laczenie(blad = '') { $('lacz-blad').textContent = blad; if (!lacz.open) lacz.showModal(); } };
+}

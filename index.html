@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pl" data-wydanie="lekka">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Pandziczek AI</title>
+<meta name="description" content="Pandziczek, bajkowa postać AI, z którą dziecko rozmawia pod opieką dorosłego.">
+<meta name="theme-color" content="#cfe3d0">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pandziczek">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikony/ikona-192.png">
+<link rel="apple-touch-icon" href="ikony/ikona-180.png">
+<link rel="preload" href="czcionki/baloo-2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styl.css">
+<link rel="stylesheet" href="profil.css">
+<script type="module" src="aplikacja.js"></script>
+</head>
+<body data-stan="laduje">
+<main id="scena">
+  <canvas id="postac" aria-hidden="true"></canvas>
+  <img id="obrazek-zapas" alt="" hidden>
+
+  <div id="zegar" role="img" aria-label="" hidden></div>
+  <button id="dorosly" type="button"><span class="ik" data-ik="klodka"></span><span>Dla rodzica</span></button>
+
+  <section id="dymek" hidden>
+    <p id="uslyszane" hidden></p>
+    <div id="rysunek" hidden></div>
+    <p id="tekst"></p>
+    <p id="tlum" hidden></p>
+  </section>
+  <p id="czytnik" class="ukryte" aria-live="polite"></p>
+
+  <div id="wybor" role="group" aria-label="Odpowiedzi do wyboru" hidden></div>
+
+  <button id="brzuch" type="button" hidden><span class="kolko"></span><span class="ik"></span><span class="ukryte" id="brzuch-opis"></span></button>
+  <p id="podpis" aria-hidden="true"></p>
+
+  <form id="pisanie" hidden autocomplete="off">
+    <input id="pole" type="text" maxlength="200" aria-label="Napisz do Pandziczka" placeholder="Pisz tutaj" enterkeyhint="send">
+    <button type="submit">Wyślij</button>
+    <button type="button" id="pisz-schowaj" aria-label="Schowaj pisanie"><span class="ik" data-ik="zamknij"></span></button>
+  </form>
+
+  <button id="pisz" type="button" aria-expanded="false" aria-controls="pisanie" hidden><span class="ik" data-ik="pisz"></span><span>Napisz</span></button>
+  <button id="zabawy" type="button" aria-expanded="false" aria-controls="polka" hidden><span class="ik" data-ik="klocki"></span><span>Zabawy</span></button>
+  <div id="polka" hidden><h2>Co robimy?</h2><div class="rzeczy"></div><button type="button" class="schowaj" aria-label="Schowaj półkę"><span class="ik" data-ik="zamknij"></span></button></div>
+
+  <div id="cisza" hidden><button type="button" id="obudz">Obudź Pandziczka</button><p id="spi-opis"></p></div>
+  <p id="wstazka" hidden></p>
+</main>
+
+<dialog id="okno-dorosly" aria-label="Dla dorosłego">
+  <form method="dialog"><button class="x" aria-label="Zamknij"><span class="ik" data-ik="zamknij"></span></button></form>
+  <div id="dor-pin">
+    <h2 id="dor-tytul">PIN rodzica</h2>
+    <p id="pin-opis"></p>
+    <div id="pin-kropki" aria-hidden="true"></div>
+    <div id="pin-klawisze"></div>
+    <p id="pin-blad" role="alert"></p>
+    <div id="pin-opcje"></div>
+  </div>
+  <div id="dor-panel" hidden>
+    <h2>Zabawa z Pandziczkiem</h2>
+    <p id="dor-wazne" role="alert" hidden></p>
+    <div id="dor-kto"></div>
+    <div class="rzad drobne" id="dor-profil"><button type="button" id="dor-zmien">Zmień profil</button><button type="button" id="dor-dni">Ważne dni</button><button type="button" id="dor-dodaj">Dodaj dziecko</button></div>
+    <fieldset id="dor-czas"><legend>Czas zabawy</legend></fieldset>
+    <div class="rzad"><button type="button" id="dor-start" class="glowny">Zacznij zabawę</button><button type="button" id="dor-koniec">Zakończ zabawę</button></div>
+    <div class="rzad"><button type="button" id="dor-ucho" hidden></button></div>
+    <p id="dor-info"></p>
+    <fieldset id="dor-dzien" hidden><legend>Najwięcej w ciągu dnia</legend></fieldset>
+    <fieldset id="dor-wariant"><legend>Pandziczek</legend></fieldset>
+    <div class="rzad drobne"><a id="dor-wiecej" href="rodzic.html#tablet">Wszystkie ustawienia</a><button type="button" id="dor-glos" hidden>Sprawdź głos</button><button type="button" id="dor-sluch" hidden>Rozmowa głosem</button><button type="button" id="dor-opinia">Opinia testera</button><button type="button" id="dor-zrodla">Skąd Pandziczek to wie</button><button type="button" id="dor-zmien-pin" hidden>Zmień PIN</button><button type="button" id="dor-zainstaluj" hidden>Dodaj do ekranu głównego</button><button type="button" id="dor-wyczysc" hidden>Wyczyść dane</button></div>
+  </div>
+  <div id="dor-dziecko" hidden></div>
+</dialog>
+
+<dialog id="okno-zgody" aria-labelledby="zg-tytul">
+  <h2 id="zg-tytul">Dla dorosłego: czy Pandziczek może tak odpowiedzieć?</h2>
+  <p id="zg-pytanie"></p>
+  <blockquote id="zg-odpowiedz"></blockquote>
+  <div class="rzad"><button type="button" id="zg-tak" class="glowny">Przytrzymaj: powiedz</button><button type="button" id="zg-inaczej">Inaczej</button><button type="button" id="zg-nie">Pomiń</button></div>
+</dialog>
+
+<dialog id="okno-laczenia" aria-labelledby="lacz-tytul">
+  <h2 id="lacz-tytul">Połącz tablet z domowym komputerem</h2>
+  <p>Na komputerze otwórz panel rodzica i kliknij „Połącz tablet”. Zeskanuj kod QR albo przepisz sześć cyfr.</p>
+  <form id="lacz-kod"><input id="kod" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" aria-label="Kod z komputera" placeholder="000 000" required><button type="submit" class="glowny">Połącz</button></form>
+  <p id="lacz-blad" role="alert"></p>
+  <button type="button" id="lacz-bez" class="link">Baw się bez komputera</button>
+</dialog>
+<noscript>Pandziczek potrzebuje włączonego JavaScriptu.</noscript>
+</body>
+</html>

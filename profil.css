@@ -1,0 +1,30 @@
+/* Profil dziecka i ważne dni: wspólne dla okna na tablecie i panelu rodzica. */
+.wybierak { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 7px; grid-template-columns: repeat(var(--kol, 4), minmax(0, 1fr)); }
+.wybierak legend { padding: 0; margin-bottom: 5px; font-weight: 700; line-height: 1.25; }
+.wybierak label { position: relative; min-width: 0; cursor: pointer; } .wybierak input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.wybierak span { display: grid; place-items: center; min-width: 0; min-height: 46px; padding: 3px 6px; text-align: center; line-height: 1.12; border-radius: 15px; background: #f1e7dc; font-weight: 700; overflow-wrap: anywhere; }
+.wybierak input:checked + span { background: #2b2320; color: #fff; } .wybierak input:focus-visible + span { outline: 4px solid #c9527b; outline-offset: 2px; }
+.wybierak.wiek { --kol: 5; } .wybierak.znaki { --kol: 8; } .wybierak.pamiec, .wybierak.jezyk { --kol: 2; } .wybierak.trzy { --kol: 3; } .wybierak.znaki span { font-size: 25px; padding: 0; } .wybierak.znaki input:checked + span { background: #fff; box-shadow: inset 0 0 0 4px #2b2320; }
+.wybierak.kto { grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); }
+
+.profil { display: grid; gap: 14px; } .profil .imiona { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; } .profil .pole { display: grid; gap: 4px; font-weight: 700; line-height: 1.25; }
+.profil .pole input { width: 100%; min-width: 0; height: 50px; padding: 0 13px; border: 2px solid #b9a595; border-radius: 14px; background: #fff; font-weight: 600; } .profil .pole input::placeholder { color: #85756b; opacity: 1; }
+.profil textarea { width: 100%; min-width: 0; padding: 10px 13px; border: 2px solid #b9a595; border-radius: 14px; background: #fff; color: inherit; font: inherit; font-weight: 500; line-height: 1.35; resize: vertical; } .profil .gotowe { background: #f6efe6; font-size: 16px; }
+.profil .blad { color: #9c1c25; font-weight: 700; margin: 0; } .profil .blad:empty { display: none; } .drobny { font-size: 16px; line-height: 1.4; color: #5f514a; margin: 0; } .profil .rzad { margin: 0; } .profil .link { justify-self: start; }
+
+.dni ul { list-style: none; margin: 0 0 12px; padding: 0; } .dni li { display: flex; align-items: center; gap: 12px; padding: 7px 0; } .dni .opis { flex: 1; min-width: 0; display: grid; line-height: 1.25; overflow-wrap: anywhere; } .dni small { font-size: 15px; color: #5f514a; }
+.dni li button { min-height: 44px; padding: 0 12px; border-radius: 13px; background: #f1e7dc; font-weight: 700; } .dni .blad:empty { display: none; }
+
+.zrodla { margin-top: 14px; } .zrodla p { margin: 0 0 10px; line-height: 1.4; } .zrodla h3 { margin: 14px 0 2px; font-size: 17px; line-height: 1.25; } .zrodla ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); column-gap: 18px; } .zrodla a { display: block; padding: 7px 0; color: #7a2b4c; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+
+/* kartka ze zdzieranego kalendarza */
+.kartka { display: inline-grid; justify-items: center; align-content: start; background: #fff; border: 2px solid #2b2320; border-radius: .42em; overflow: hidden; line-height: 1.1; text-align: center; }
+.kartka i { font-style: normal; width: 100%; background: #a63d63; color: #fff; font-weight: 700; font-size: .62em; letter-spacing: .03em; padding: .22em .3em .16em; } .kartka b { font-weight: 800; font-size: 1.35em; padding: .1em .3em .06em; }
+.kartka.mala { flex: none; width: 48px; font-size: 18px; }
+.droga { margin: 0; padding: .6em .8em; border-radius: 12px; background: #fff; border: 2px solid #cfe3d0; font-size: 17px; line-height: 1.5; font-weight: 700; color: #2f5128; }
+.drobny a { color: #7a2b4c; font-weight: 700; }
+@media (max-width: 460px) { .wybierak.znaki { --kol: 4; } }
+
+/* słuch w telefonie */
+progress { width: 100%; height: 22px; appearance: none; border: 0; border-radius: 11px; overflow: hidden; background: #f1e7dc; } progress::-webkit-progress-bar { background: #f1e7dc; } progress::-webkit-progress-value { background: #3f6b3a; border-radius: 11px; } progress::-moz-progress-bar { background: #3f6b3a; }
+.profil .procent { margin: 0; font-weight: 700; } .profil > p { margin: 0; } .slyszane { padding: .6em .8em; border-radius: 12px; background: #cfe3d0; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; } .slyszane[hidden] { display: none; }
