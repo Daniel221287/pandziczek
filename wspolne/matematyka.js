@@ -1,6 +1,7 @@
 // Matematyka liczona kodem, nie zgadywana przez model.
 import { uprosc, liczbyW, slownie, odmien, zdania } from './tekst.js';
 import { zadanieDuze } from './lamiglowki.js';
+import { zadanieSrednie } from './rachunki.js';
 
 export const RZECZY = [
   { r: 'm', f: ['pierożek', 'pierożki', 'pierożków'], znak: '🥟' },
@@ -68,12 +69,15 @@ export function wyjasnij({ a, d, b, wynik, kroki }, wiek = 6) {
 }
 export const wielka = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** Zadania dopasowane do wieku ustawionego przez rodzica. */
+/** Zadania na dany poziom (poziom.js): na początku to wiek dziecka, a potem tyle, ile naprawdę umie. */
 export function noweZadanie(wiek = 6, los = Math.random) {
+  for (let i = 0; ; i++) { const z = losowe(wiek, los); if (i > 20 || !z.h || !new RegExp(`(^|[^\\p{L}])${slownie(z.wynik)}(?=$|[^\\p{L}])`, 'iu').test(z.h)) return z; }   // podpowiedź nie może zdradzać wyniku
+}
+function losowe(wiek, los) {
   if (wiek >= 9) return zadanieDuze(wiek, los);
-  const L = (a, b) => a + Math.floor(los() * (b - a + 1));
+  const L = (a, b) => a + Math.floor(los() * (b - a + 1)); if (wiek === 8 || (wiek === 7 && L(1, 5) <= 2)) return zadanieSrednie(wiek, los);
   const x = RZECZY[L(0, RZECZY.length - 1)];
-  const typ = wiek <= 4 ? 'licz' : wiek <= 6 ? ['+', '+', '-', 'licz'][L(0, 3)] : ['+', '-', '*', ...(wiek >= 8 ? ['/'] : [])][L(0, wiek >= 8 ? 3 : 2)];
+  const typ = wiek <= 4 ? 'licz' : wiek <= 6 ? ['+', '+', '-', 'licz'][L(0, 3)] : ['+', '-', '*'][L(0, 2)];
   let a, b, d = typ, wynik, tekst, obrazek = null;
   if (typ === 'licz') {
     a = L(1, wiek <= 4 ? 5 : 9); b = 0; d = '+'; wynik = a; obrazek = x.znak.repeat(a);
@@ -90,13 +94,10 @@ export function noweZadanie(wiek = 6, los = Math.random) {
     if (a <= 10) obrazek = x.znak.repeat(a);
     tekst = `Mam ${biernik(a, x)}. Ojej, ${biernik(b, x)} gdzieś mi się ${b === 1 ? 'poturlał' + (x.r === 'k' ? 'a' : x.r === 'n' ? 'o' : '') : b % 10 >= 2 && b % 10 <= 4 && !(b % 100 >= 12 && b % 100 <= 14) ? 'poturlały' : 'poturlało'}! Ile mi zostało?`
       .replace(/Ojej, jedną (\S+)ę /, 'Ojej, jedna $1a ');
-  } else if (typ === '*') {
+  } else {
     a = L(2, 5); b = L(2, 5); wynik = a * b;
     if (a * b <= 20) obrazek = Array(a).fill(x.znak.repeat(b)).join('  ');
     tekst = `Stoi ${slownie(a)} ${odmien(a, ['talerzyk', 'talerzyki', 'talerzyków'])}, a na każdym ${byc(b)} ${mianownik(b, x)}. Ile to razem?`.replace(/^Stoi (dwa|trzy|cztery) /, 'Stoją $1 ');
-  } else {
-    b = L(2, 4); wynik = L(2, 5); a = b * wynik;
-    tekst = `Mam ${biernik(a, x)} i rozdaję po równo na ${slownie(b)} ${odmien(b, ['talerzyk', 'talerzyki', 'talerzyków'])}. Ile będzie na każdym?`;
   }
   return { rodzaj: 'matematyka', a, d, b, wynik, tekst, obrazek, wybor: wybor(wynik, los) };
 }

@@ -1,5 +1,6 @@
 // Profil dziecka: formularz i lista ważnych dni. Te same części ma okno na tablecie i panel rodzica.
 import { ZNAKI, WIEK_OD, WIEK_DO, czysteImie, wolacz, lat } from './wspolne/dzieci.js';
+import { DZIALY, poziomZadan } from './wspolne/poziom.js';
 import { kartka, kiedyNastepnie, ics } from './wspolne/kalendarz.js';
 
 const el = (t, w = {}, ...d) => { const e = Object.assign(document.createElement(t), w); e.append(...d); return e; };
@@ -28,14 +29,16 @@ export function formularz({ dziecko: d = null, dom = false, zapisz, wroc = null,
   let reczny = !!d?.imie && d.wolacz !== wolacz(d.imie), pewne = false; imie.addEventListener('input', () => { if (!reczny) wola.value = wolacz(imie.value); }); wola.addEventListener('input', () => { reczny = !!wola.value.trim(); });
   const wiek = wybierak('Wiek', 'wiek', Array.from({ length: WIEK_DO - WIEK_OD + 1 }, (_, i) => [i + WIEK_OD, i + WIEK_OD, lat(i + WIEK_OD)]), d?.wiek), znak = wybierak('Znaczek', 'znaki', ZNAKI.map((z) => [z, z]), d?.znak || ''), pamiec = wybierak('Czy Pandziczek ma pamiętać ważne dni i pieczątki za zadania?', 'pamiec', [['tak', 'Tak, pamiętaj'], ['nie', 'Nie pamiętaj']], d ? (d.pamiec ? 'tak' : 'nie') : '');
   const oJezyku = el('p', { className: 'drobny', textContent: 'Pandziczek dalej mówi po polsku, a pod spodem pokazuje niemiecką podpowiedź. Na półce pojawią się rozmówki i słówka, które zachęcają do mówienia.', hidden: d?.jezyk !== 'de' }), jezyk = wybierak('W którym języku dziecku łatwiej mówić?', 'jezyk', [['pl', 'Po polsku'], ['de', 'Po niemiecku']], d?.jezyk || 'pl', (w) => { oJezyku.hidden = w !== 'de'; });
-  const f = el('form', { className: 'profil', noValidate: true }, el('div', { className: 'imiona' }, el('label', { className: 'pole' }, 'Imię', imie), el('label', { className: 'pole' }, 'Jak wołać', wola)), wiek, jezyk, oJezyku, znak, pamiec,
+  const umie = Object.entries(d?.umie || {}), oTrudnosci = el('p', { className: 'drobny', textContent: umie.length && (d.trudnosc || 'auto') === 'auto' ? `Teraz zadania są na poziomie: ${Object.entries(DZIALY).map(([k, n]) => `${n} ${lat(poziomZadan(d.wiek, 'auto', d.umie[k]))}`).join(', ')}.` : 'Pandziczek zaczyna od wieku i sam dobiera trudność po odpowiedziach. Zapamięta ją na później, gdy pamięć jest włączona.' });
+  const trudnosc = wybierak('Jak trudne mają być zadania?', 'trudnosc', [['auto', 'Dopasuj'], ['latwiej', 'Łatwiejsze'], ['wiek', 'Według wieku'], ['trudniej', 'Trudniejsze']], d?.trudnosc || 'auto');
+  const f = el('form', { className: 'profil', noValidate: true }, el('div', { className: 'imiona' }, el('label', { className: 'pole' }, 'Imię', imie), el('label', { className: 'pole' }, 'Jak wołać', wola)), wiek, trudnosc, oTrudnosci, jezyk, oJezyku, znak, pamiec,
     el('p', { className: 'drobny', textContent: `Imię możesz pominąć. Imię i ważne dni zostają ${dom ? 'w domowym komputerze' : 'na tym urządzeniu'} i nie trafiają do modelu AI.` }), blad,
     el('div', { className: 'rzad' }, el('button', { type: 'submit', className: 'glowny', textContent: 'Zapisz' }), ...(wroc ? [Object.assign(el('button', { type: 'button', textContent: 'Wróć' }), { onclick: wroc })] : [])), ...(usun ? [zPotwierdzeniem('Usuń profil', 'Na pewno usunąć profil i ważne dni?', async () => { try { await usun(); } catch (e) { blad.textContent = opisz(e); } }, 'link')] : []));
   for (const z of ['input', 'change']) f.addEventListener(z, () => { blad.textContent = ''; pewne = false; });
   f.addEventListener('submit', async (e) => {
     e.preventDefault(); const zle = imie.value.trim() && !czysteImie(imie.value) ? 'Wpisz samo imię, bez cyfr i znaków.' : wola.value.trim() && !czysteImie(wola.value) ? 'Wołacz to też samo imię, na przykład Zosiu.' : !wiek.wartosc ? 'Wybierz wiek dziecka.' : !pamiec.wartosc ? 'Wybierz, czy Pandziczek ma pamiętać ważne dni.' : ''; blad.textContent = zle; if (zle) return;
     const p = pamiec.wartosc === 'tak'; if (d && d.pamiec && !p && !pewne && (d.daty.length || Object.keys(d.misje).length)) { pewne = true; blad.textContent = 'To usunie zapisane dni i pieczątki. Naciśnij „Zapisz” jeszcze raz, żeby potwierdzić.'; return; }
-    const b = f.querySelector('[type=submit]'); b.disabled = true; try { await zapisz({ imie: imie.value.trim(), wolacz: wola.value.trim(), wiek: Number(wiek.wartosc), jezyk: jezyk.wartosc, pamiec: p, ...(znak.wartosc ? { znak: znak.wartosc } : {}) }); } catch (x) { blad.textContent = opisz(x); } b.disabled = false;
+    const b = f.querySelector('[type=submit]'); b.disabled = true; try { await zapisz({ imie: imie.value.trim(), wolacz: wola.value.trim(), wiek: Number(wiek.wartosc), jezyk: jezyk.wartosc, trudnosc: trudnosc.wartosc, pamiec: p, ...(znak.wartosc ? { znak: znak.wartosc } : {}) }); } catch (x) { blad.textContent = opisz(x); } b.disabled = false;
   });
   return f;
 }

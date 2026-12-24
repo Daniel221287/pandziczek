@@ -2,6 +2,7 @@
 // Ten sam kod działa na domowym komputerze (dane w pliku) i na samym tablecie (dane w tej przeglądarce).
 // Nigdy nie trafiają tu wypowiedzi dziecka. Imię wstawia program, a model AI go nie dostaje.
 import { sprawdzWpis } from './kalendarz.js';
+import { TRUDNOSC, czysteUmie } from './poziom.js';
 
 /** 3-5 lat: male, 6-8 lat: srednie, 9-12 lat: duze. Od grupy zależą zabawy, trudność i sposób mówienia. */
 export const grupa = (wiek) => (wiek <= 5 ? 'male' : wiek <= 8 ? 'srednie' : 'duze');
@@ -44,7 +45,7 @@ const losowyZnak = () => Array.from(globalThis.crypto.getRandomValues(new Uint8A
 /** Przyjmuje tylko znane pola i tylko poprawne wartości; reszta znika. */
 function popraw(d, stary = {}) {
   const x = { ...stary, ...d }, imie = czysteImie(x.imie), w = Math.round(Number(x.wiek)), daty = (Array.isArray(x.daty) ? x.daty : []).map(sprawdzWpis).filter(Boolean).slice(0, MAKS_DAT);
-  return { id: /^[a-f0-9]{12}$/.test(x.id) ? x.id : losowyZnak(), imie, wolacz: imie ? czysteImie(x.wolacz) || wolacz(imie) : '', wiek: Number.isFinite(w) ? Math.min(WIEK_DO, Math.max(WIEK_OD, w)) : 6, znak: ZNAKI.includes(x.znak) ? x.znak : ZNAKI[0], jezyk: x.jezyk === 'de' ? 'de' : 'pl',
+  return { id: /^[a-f0-9]{12}$/.test(x.id) ? x.id : losowyZnak(), imie, wolacz: imie ? czysteImie(x.wolacz) || wolacz(imie) : '', wiek: Number.isFinite(w) ? Math.min(WIEK_DO, Math.max(WIEK_OD, w)) : 6, znak: ZNAKI.includes(x.znak) ? x.znak : ZNAKI[0], jezyk: x.jezyk === 'de' ? 'de' : 'pl', trudnosc: Object.hasOwn(TRUDNOSC, x.trudnosc) ? x.trudnosc : 'auto', umie: x.pamiec === true ? czysteUmie(x.umie) : {},
     pamiec: x.pamiec === true, poznane: x.poznane === true, daty: x.pamiec === true ? daty : [], misje: x.pamiec === true ? Object.fromEntries(Object.entries(x.misje || {}).filter(([k, v]) => /^[a-z-]{2,24}$/.test(k) && /^\d{4}-\d\d-\d\d$/.test(v)).slice(0, 60)) : {} };
 }
 
@@ -66,12 +67,13 @@ export class Dzieci {
   wybierz(id) { if (!this.wez(id)) return false; this.ktory = id; this.#zmiana(); return true; }
   dodaj(d = {}) {
     if (this.lista.length >= MAKS_DZIECI) return { ok: false, blad: 'za-duzo-dzieci' }; if (d.imie && !czysteImie(d.imie)) return { ok: false, blad: 'zle-imie' };
-    const n = popraw({ imie: d.imie, wolacz: d.wolacz, wiek: d.wiek, znak: d.znak || ZNAKI.find((x) => !this.lista.some((y) => y.znak === x)), pamiec: d.pamiec, jezyk: d.jezyk }); this.lista.push(n); this.ktory = n.id; this.#zmiana(); return { ok: true, dziecko: n };
+    const n = popraw({ imie: d.imie, wolacz: d.wolacz, wiek: d.wiek, znak: d.znak || ZNAKI.find((x) => !this.lista.some((y) => y.znak === x)), pamiec: d.pamiec, jezyk: d.jezyk, trudnosc: d.trudnosc }); this.lista.push(n); this.ktory = n.id; this.#zmiana(); return { ok: true, dziecko: n };
   }
   zmien(id, d = {}) {
     const i = this.lista.findIndex((x) => x.id === id); if (i < 0) return { ok: false, blad: 'nie-ma-dziecka' }; if (d.imie && !czysteImie(d.imie)) return { ok: false, blad: 'zle-imie' };
-    const s = this.lista[i], znane = Object.fromEntries(['imie', 'wolacz', 'wiek', 'znak', 'jezyk', 'pamiec', 'poznane'].filter((k) => d[k] !== undefined).map((k) => [k, d[k]]));
+    const s = this.lista[i], znane = Object.fromEntries(['imie', 'wolacz', 'wiek', 'znak', 'jezyk', 'trudnosc', 'pamiec', 'poznane'].filter((k) => d[k] !== undefined).map((k) => [k, d[k]]));
     if (znane.imie !== undefined && znane.wolacz === undefined && czysteImie(znane.imie) !== s.imie) znane.wolacz = '';                      // nowe imię, nowy wołacz
+    if (znane.wiek !== undefined && Number(znane.wiek) !== s.wiek) znane.umie = {};                                                         // inny wiek: poziom liczymy od nowa
     Object.assign(s, popraw(znane, s)); this.#zmiana(); return { ok: true, dziecko: s };                                                 // ten sam obiekt: trwająca zabawa widzi zmianę
   }
   usun(id) { const i = this.lista.findIndex((x) => x.id === id); if (i < 0) return false; this.lista.splice(i, 1); if (this.ktory === id) this.ktory = this.lista[0]?.id || null; this.#zmiana(); return true; }
@@ -80,5 +82,7 @@ export class Dzieci {
   // ---- pamięć dziecka: działa tylko wtedy, gdy dorosły ją włączył
   dopiszDate(id, w) { const d = this.wez(id), n = d?.pamiec && sprawdzWpis(w); if (!n) return { ok: false, blad: 'bez-pamieci' }; if (d.daty.length >= MAKS_DAT) return { ok: false, blad: 'pelny' }; d.daty.push(n); this.#zmiana(); return { ok: true, wpis: n }; }
   usunDate(id, idw) { const d = this.wez(id), i = d ? d.daty.findIndex((x) => x.id === idw) : -1; if (i < 0) return false; d.daty.splice(i, 1); this.#zmiana(); return true; }
+  /** O ile lat zadania różnią się od wieku. Zapisuje się tylko wtedy, gdy dorosły włączył pamięć. */
+  ustawUmie(id, umie) { const d = this.wez(id); if (!d?.pamiec) return false; d.umie = czysteUmie(umie); this.#zmiana(); return true; }
   misja(id, nazwa, dzis) { const d = this.wez(id); if (!d?.pamiec || d.misje[nazwa]) return false; d.misje[nazwa] = dzis; this.#zmiana(); return true; }
 }

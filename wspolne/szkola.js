@@ -101,17 +101,17 @@ export function prawdaWToku(m, c, tekst, dotyk) {
 // ------------------------------------------------------------------ łamigłówki, szyfry, wyzwania
 
 export function lamiglowka(m) {
-  if (m.wiek < 6) return m.zacznij('zagadka');
-  const n = (m.licz.lamig = (m.licz.lamig || 0) + 1);
-  if (n % 3 === 0) {
-    const c = ciag(m.wiek, m.los), w = trzyLiczby(c.wynik, m.los).map(String);
-    return m.pyta('lamiglowka', 'Jaka liczba powinna być następna? Spróbuj odkryć regułę.', w, String(c.wynik), { ekran: tablica([['duze', `${c.liczby.join('  ')}  ?`]]), po: `${wielka(slownie(c.wynik))}! ${c.po}`, ekranPo: tablica([['duze', `${c.liczby.join('  ')}  ${c.wynik}`]]), podpowiedz: c.h, gest: 'glowka', liczba: true });
-  }
-  const x = m.zWorka('lamiglowki', LAMIGLOWKI.filter((y) => y.od <= m.wiek && y.od > m.wiek - 6)), d = `${x.a} ${x.o}`;
+  const p = m.poziom('glowka'); if (p < 6) return m.zacznij('zagadka', null, !!m.sprawdza);
+  const n = (m.licz.lamig = (m.licz.lamig || 0) + 1); if (n % 3 === 0) return ciagLiczb(m, 'lamiglowka');
+  const x = m.zPoziomu('lamiglowki', LAMIGLOWKI.filter((y) => y.od <= p && y.od > p - 6), p), d = `${x.a} ${x.o}`;
   return m.pyta('lamiglowka', x.t, m.mieszaj([d, ...x.z]), d, { obrazek: '🧠', wzor: x.w, po: x.po || `To ${x.a.toLowerCase()}!`, podpowiedz: x.h, gest: 'glowka' });
 }
+export function ciagLiczb(m, co) {
+  const c = ciag(m.poziom('glowka'), m.los), w = trzyLiczby(c.wynik, m.los).map(String);
+  return m.pyta(co, 'Jaka liczba powinna być następna? Spróbuj odkryć regułę.', w, String(c.wynik), { ekran: tablica([['duze', `${c.liczby.join('  ')}  ?`]]), po: `${wielka(slownie(c.wynik))}! ${c.po}`, ekranPo: tablica([['duze', `${c.liczby.join('  ')}  ${c.wynik}`]]), podpowiedz: c.h, gest: 'glowka', liczba: true });
+}
 export function tajnySzyfr(m) {
-  const s = szyfr(m.wiek, m.los), t = tablica([['duze', s.zapis], ...(s.klucz ? [['klucz', s.klucz]] : [])]);
+  const s = szyfr(m.poziom('glowka'), m.los), t = tablica([['duze', s.zapis], ...(s.klucz ? [['klucz', s.klucz]] : [])]);
   return m.pyta('szyfr', s.opis, s.wybor, s.haslo, { ekran: t, wzor: '=' + uprosc(s.haslo), po: `Hasło to: ${s.haslo.toLowerCase()}!`, ekranPo: tablica([['duze', `${s.haslo} ${s.znak}`], ['male', s.zapis]]), podpowiedz: s.h, gest: 'glowka' });
 }
 export function wyzwanie(m) {

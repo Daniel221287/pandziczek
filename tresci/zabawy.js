@@ -81,6 +81,10 @@ export const NAZWY_LITER = { A: 'a', B: 'be', C: 'ce', D: 'de', E: 'e', F: 'ef',
 export const CZYTANIE = [['KOT', '🐱'], ['DOM', '🏠'], ['LIS', '🦊'], ['NOS', '👃'], ['OKO', '👁️'], ['RYBA', '🐟'], ['SOWA', '🦉'], ['MAMA', '👩'], ['LODY', '🍦'], ['AUTO', '🚗'],
   ['PANDA', '🐼'], ['BANAN', '🍌'], ['RAKIETA', '🚀'], ['MOTYL', '🦋'], ['KSIĄŻKA', '📖'], ['TRAKTOR', '🚜']];
 
+/** Rozsypane litery: [słowo, obrazek]. */
+export const ROZSYPANKA = [['KOT', '🐱'], ['LIS', '🦊'], ['DOM', '🏠'], ['NOS', '👃'], ['RYBA', '🐟'], ['SOWA', '🦉'], ['LODY', '🍦'], ['AUTO', '🚗'], ['MAPA', '🗺️'], ['FOKA', '🦭'], ['KOZA', '🐐'], ['PANDA', '🐼'], ['BANAN', '🍌'], ['MOTYL', '🦋'], ['ROBOT', '🤖'], ['ZAMEK', '🏰'], ['ZEGAR', '⏰'], ['ROWER', '🚲'],
+  ['BAMBUS', '🎋'], ['DELFIN', '🐬'], ['TYGRYS', '🐯'], ['WULKAN', '🌋'], ['BALON', '🎈'], ['RAKIETA', '🚀'], ['GWIAZDA', '⭐'], ['PINGWIN', '🐧'], ['TRAKTOR', '🚜'], ['PLANETA', '🪐'], ['SAMOLOT', '✈️'], ['KROKODYL', '🐊'], ['PARASOL', '☂️'], ['BIEDRONKA', '🐞'], ['TRUSKAWKA', '🍓']];
+
 // Pisownia dla starszych: [wzór, dobrze, źle, słowo, obrazek, dlaczego]
 export const PISOWNIA = [
   ['kr_l', 'ó', 'u', 'król', '👑', 'Król pisze się przez ó kreskowane, a z króla jest królowa.'],
@@ -93,7 +97,23 @@ export const PISOWNIA = [
   ['_leb', 'ch', 'h', 'chleb', '🍞', 'Chleb pisze się przez ce ha.'],
   ['_erbata', 'h', 'ch', 'herbata', '🍵', 'Herbata pisze się przez samo ha.'],
   ['_elikopter', 'h', 'ch', 'helikopter', '🚁', 'Helikopter pisze się przez samo ha.'],
-  ['ż_raf', 'ó', 'u', 'żółw', '🐢', ''],
+  ['_ółw', 'ż', 'rz', 'żółw', '🐢', 'Żółw ma na początku ż z kropką, a potem ó kreskowane.'],
+  ['w_z', 'ó', 'u', 'wóz', '🛒', 'Wóz pisze się przez ó kreskowane, bo mówimy: dwa wozy.'],
+  ['l_d', 'ó', 'u', 'lód', '🧊', 'Lód pisze się przez ó kreskowane, bo mówimy: lody.'],
+  ['kr_lik', 'ó', 'u', 'królik', '🐇', 'Królik pisze się przez ó kreskowane, tak jak król.'],
+  ['ż_raw', 'u', 'ó', 'żuraw', '🏗️', 'Żuraw pisze się przez zwykłe u.'],
+  ['k_ra', 'u', 'ó', 'kura', '🐔', 'Kura pisze się przez zwykłe u.'],
+  ['bi_ko', 'ur', 'ór', 'biurko', '🖥️', 'Biurko pisze się przez zwykłe u, tak jak biuro.'],
+  ['pi_ko', 'ór', 'ur', 'piórko', '🪶', 'Piórko pisze się przez ó kreskowane.'],
+  ['d_ewo', 'rz', 'ż', 'drzewo', '🌳', 'Po literze de piszemy tu er zet.'],
+  ['g_yb', 'rz', 'ż', 'grzyb', '🍄', 'Po literze gie piszemy tu er zet.'],
+  ['_yrafa', 'ż', 'rz', 'żyrafa', '🦒', 'Żyrafa ma na początku ż z kropką.'],
+  ['je_', 'ż', 'rz', 'jeż', '🦔', 'Jeż pisze się przez ż z kropką.'],
+  ['leka_', 'rz', 'ż', 'lekarz', '🩺', 'Lekarz ma na końcu er zet, tak jak piłkarz i malarz.'],
+  ['_mura', 'ch', 'h', 'chmura', '☁️', 'Chmura zaczyna się od ce ha.'],
+  ['du_', 'ch', 'h', 'duch', '👻', 'Duch ma na końcu ce ha.'],
+  ['_uśtawka', 'h', 'ch', 'huśtawka', '🛝', 'Huśtawka pisze się przez samo ha.'],
+  ['_amak', 'h', 'ch', 'hamak', '🏝️', 'Hamak pisze się przez samo ha.'],
   ['w_rek', 'o', 'ó', 'worek', '🎒', 'Tu słychać zwykłe o, a pisze się tak, jak słychać.'],
 ].filter((x) => x[5]);
 
@@ -217,6 +237,8 @@ export const POWITANIA_DUZE = {
 export const POZEGNANIA_DUZE = ['Dobrze się z tobą gadało, {i}! Zrób teraz przerwę od ekranu, napij się wody i rozprostuj nogi. Cześć!', 'Pora na przerwę, {i}. Opowiedz komuś w domu, co dziś było najciekawsze. Cześć!'];
 export const ZARAZ_KONIEC_DUZE = ['Bambusowy zegar pokazuje, że zaraz przerwa. Dokończmy to, co zaczęliśmy.', 'Jeszcze chwila i kończymy. Ostatnia rzecz na dziś!'];
 export const POCHWALY_DUZE = ['Dokładnie tak!', 'Trafione!', 'Dobra robota!', 'Zgadza się! Przybijam łapkę.', 'Tak jest! To nie było takie łatwe.'];
+/** Po kilku dobrych odpowiedziach z rzędu poziom idzie w górę. */
+export const AWANS = ['Idzie ci świetnie! Chcesz coś trudniejszego?', 'Ale tempo! Mam trudniejsze. Bierzemy?', 'To dla ciebie już pestka. Spróbujemy trudniejszego?'];
 export const JESZCZE_DUZE = ['Jeszcze jedno?', 'Kolejne?', 'Gramy dalej?', 'Następne?'];
 export const W_CO_SIE_BAWIMY_DUZE = ['Mam łamigłówki, szyfry, prawdę i fałsz albo misje w Szkole AI. Na co masz ochotę?', 'Możemy złamać szyfr, poćwiczyć matmę albo sprawdzić, czy dasz się nabrać w prawdę i fałsz. Co wybierasz?'];
 export const ZARTY_DUZE = [
@@ -295,6 +317,8 @@ export const ODZYWKI = {
   koniecZabawy: ['Dobrze, kończymy tę zabawę. Fajnie było!'],
   odpoczynek: ['Dobrze, nie ma sprawy! Możemy pogadać o czymś innym albo chwilę odpocząć.'],
   skoroLatwe: ['Skoro łatwe, to mów odpowiedź! Hihihi!'],
+  juzTrudniej: ['Oho, to teraz coś trudniejszego!'],
+  juzLatwiej: ['Jasne, to teraz coś lżejszego.'],
   bystro: ['Oho, sprytna główka! To może coś trudniejszego?'],
   latwiej: ['Nic nie szkodzi! Wybierzmy coś łatwiejszego.'],
   przypomni: ['Nic nie szkodzi! Jak ci się przypomni, chętnie posłucham.'],

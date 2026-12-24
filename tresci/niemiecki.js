@@ -56,7 +56,7 @@ export const NA_EKRANIE_DE = {                                                  
   Zabawy: 'Spiele', Napisz: 'Schreib',
 };
 /** Zabawy na półce. Klucze jak w ikony.js. */
-export const POLKA_DE = { globus: 'Globus', rekordy: 'Rekorde', rozmowki: 'Gespräche', slowka: 'Wörter', pogaduchy: 'Plaudern', bajka: 'Märchen', zagadka: 'Rätsel', odglosy: 'Tiere', liczymy: 'Rechnen', literki: 'Buchstaben', uczucia: 'Gefühle', pamiec: 'Merkspiel', ciekawostka: 'Wusstest du?', angielski: 'Englisch', wyzwanie: 'Aufgabe', zart: 'Witze', oddech: 'Atmen', odcinki: 'Folgen', kalendarz: 'Kalender', misje: 'KI-Schule', prawda: 'Stimmt das?', lamiglowka: 'Knobeln', szyfr: 'Geheimschrift' };
+export const POLKA_DE = { globus: 'Globus', rekordy: 'Rekorde', rozmowki: 'Gespräche', slowka: 'Wörter', pogaduchy: 'Plaudern', bajka: 'Märchen', zagadka: 'Rätsel', odglosy: 'Tiere', liczymy: 'Rechnen', coumiem: 'Mein Können', literki: 'Buchstaben', uczucia: 'Gefühle', pamiec: 'Merkspiel', ciekawostka: 'Wusstest du?', angielski: 'Englisch', wyzwanie: 'Aufgabe', zart: 'Witze', oddech: 'Atmen', odcinki: 'Folgen', kalendarz: 'Kalender', misje: 'KI-Schule', prawda: 'Stimmt das?', lamiglowka: 'Knobeln', szyfr: 'Geheimschrift' };
 export const PODPISY_DE = [
   ['Ojej, nie dosłyszałem. Powiedz jeszcze raz, troszkę głośniej!', 'Oje, das habe ich nicht verstanden. Sag es noch einmal, ein bisschen lauter!'],
   ['Hmm, słuchaweczki mi się zsunęły. Powtórzysz jeszcze raz?', 'Hm, meine Kopfhörer sind verrutscht. Sagst du es noch einmal?'],
@@ -105,6 +105,12 @@ export const PODPISY_DE = [
   ['Jasne! Fajnie się bawiłem. Teraz mała przerwa dla brzuszka.', 'Klar! Das hat Spaß gemacht. Jetzt hat mein Bauch eine kleine Pause.'],
   ['Jasne! To powiedz, na co masz ochotę.', 'Klar! Dann sag mir, worauf du Lust hast.'],
   ['Nic nie szkodzi! Jak ci się przypomni, chętnie posłucham.', 'Macht nichts! Wenn es dir wieder einfällt, höre ich gern zu.'],
+  ['Idzie ci świetnie! Chcesz coś trudniejszego?', 'Das läuft super bei dir! Möchtest du etwas Schwierigeres?'],
+  ['Ale tempo! Mam trudniejsze. Bierzemy?', 'Was für ein Tempo! Ich habe etwas Schwierigeres. Machen wir das?'],
+  ['To dla ciebie już pestka. Spróbujemy trudniejszego?', 'Das ist für dich schon kinderleicht. Probieren wir etwas Schwierigeres?'],
+  ['I to już wszystko! Teraz wiem, jakie zadania będą dla ciebie w sam raz.', 'Und das war schon alles! Jetzt weiß ich, welche Aufgaben genau richtig für dich sind.'],
+  ['Zostało ostatnie. Gotowe łapki?', 'Eine ist noch übrig. Sind die Pfoten bereit?'],
+  ['Lecimy dalej?', 'Machen wir weiter?'],
   ['To już całkiem sporo! Robimy przerwę czy gramy dalej?', 'Das war schon ziemlich viel! Machen wir Pause oder spielen wir weiter?'],
   ['Dobrze, kończymy tę zabawę. Fajnie było!', 'Gut, wir hören mit dem Spiel auf. Das war schön!'],
   ['Popatrz na moją minkę. Jak myślisz, co teraz czuję?', 'Schau mein Gesicht an. Was glaubst du, wie fühle ich mich gerade?'],

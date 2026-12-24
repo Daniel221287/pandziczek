@@ -7,17 +7,18 @@ import { sprawdzWejscie, politykaPytan, wylicza, ZASTEPCZE, WAZNA_SPRAWA } from 
 import { czujka } from './czujka.js';
 import { ostroznieO, podobne } from './uslyszane.js';
 import { grupa, czysteImie, wolacz } from './dzieci.js';
+import { DZIAL, KOLEJ, W_DOL, W_GORE, poziomZadan, krok, nowaSeria } from './poziom.js';
 import { kalendarz, kalendarzWToku, pokazKalendarz, przypomnienie } from './notesik.js';
 import { przeterminowane } from './kalendarz.js';
 import { czas } from './czas.js';
 import { opowiada } from './opowiada.js';
 import { historyjka, koniecHistoryjki, dalejHistoryjka, obrazkiDo } from './historyjka.js';
-import { szkola, misja, szkolaWToku, prawda, prawdaWToku, lamiglowka, tajnySzyfr, wyzwanie, wyzwanieWToku, pytaSkad, skadWiesz } from './szkola.js';
+import { szkola, misja, szkolaWToku, prawda, prawdaWToku, lamiglowka, ciagLiczb, tajnySzyfr, wyzwanie, wyzwanieWToku, pytaSkad, skadWiesz } from './szkola.js';
 import { jezykTekstu, poSwojemu, smutneSlowa } from './obce.js';
 import { rozmowki, rozmowkiWToku, slowka, slowkoPoNiemiecku, slowkoNiemieckie, nieMamNiemieckiego, pomost, poNaszemu, trocheObcego, podpisDE, pasuje } from './rozmowki.js';
 import { POWITANIA_DE, POWITANIA_DE_DUZE, POZNANIE_PODPIS, DOROSLY_SPRAWDZA_PODPIS, PRZYCISKI_DE, TROSKA_DE, PO_NIEMIECKU, ZDROBNIENIA_DE } from '../tresci/niemiecki.js';
 import { GLEBIEJ, doroslej } from '../tresci/glebiej.js';
-import { PISOWNIA_DUZE, POWIEDZONKA } from '../tresci/glowka.js';
+import { PISOWNIA_DUZE, POWIEDZONKA, LAMIGLOWKI } from '../tresci/glowka.js';
 import { KARTY, O_MNIE, GRZECZNOSCI, WSTEPY, WSTEPY_DUZE, DZIECIECE_ZARTY } from '../tresci/wiedza.js';
 import { tlumaczenie, liczbaPoAngielsku, ZESTAW } from './slownik.js';
 import { KARTY_DUZE, POGADUCHY, POGADUCHY_DUZE } from '../tresci/starsze.js';
@@ -105,6 +106,7 @@ const POWTORZ = /^(pandziczku )?(powtorz|powtorzysz|(czy )?mozesz (to )?powtorzy
 const STOP = /^(stop|przestan|cicho|cisza|dosc|wystarczy|koniec|nie gadaj)( juz| pandziczku)?$/;
 
 const ZABAWY = [
+  ['coumiem', ['sprawdz|sprawdzmy+=co|=ile+umiem|potrafie|=wiem', '=sprawdz|sprawdzisz|przetestuj|przepytaj+=mnie', '=co+=juz+umiem']],
   ['pogaduchy', ['pogadajmy|pogadamy|pogadac|porozmawiajmy|porozmawiamy|pogaduch|pogaduszk|rozmawiajmy', '=o+=czym+rozmawia|gada|pogada', 'zapytaj|zapytasz|=pytaj+=mnie|=mi|=cos', '=zadaj+pytanie|pytanko']],
   ['misje', ['szkol|misj|nauk|lekcj|naucz|poucz|uczymy|=ucz+=ai', 'szkol|nauk|lekcj|naucz|poucz+sztuczn+inteligen', '=misja|=misje|=misji']], ['prawda', ['prawda czy|=prawda|=prawde+fals']],
   ['szyfr', ['szyfr', 'tajn+kod|wiadomosc|haslo|pismo']], ['wyzwanie', ['wyzwani', 'zadani|=misja+od pandziczka|bez ekranu|poza ekranem']], ['lamiglowka', ['lamiglow', 'zagadk|zagadek+logiczn|trudn|matematyczn', 'ciag|=ciagi+liczb']],
@@ -120,7 +122,7 @@ const ZABAWY = [
 const PO_POLSKU = ['Rozmówki 💬', 'Słówka 🔤', 'Bajeczka 📖'];
 
 /** Zabawa zaczyna się na prośbę. „Mam jutro sprawdzian z matmy”, „mama czyta mi bajkę” i „ile liter ma alfabet” to opowieści i pytania, a nie prośby. */
-const PROSI = /\b(chce|chcemy|chcialbym|chcialabym|poprosze|poprosimy|prosze|daj|dasz|zadaj|zadasz|opowiedz|opowiesz|powiedz|powiesz|naucz|nauczysz|poucz|pouczmy|pouczymy|pobaw|pobawmy|pobawimy|bawimy|zagraj|zagrajmy|zagramy|zagrasz|pograjmy|pogramy|gramy|zrob|zrobmy|zrobimy|robimy|pocwicz|pocwiczmy|pocwiczymy|cwiczymy|moze|mozemy|mozesz|umiesz|potrafisz|znasz|masz|dawaj|wlacz|pokaz|wymysl|ochote|ochoty|pomoz|pomozesz)\b/;
+const PROSI = /\b(sprawdz|sprawdzmy|chce|chcemy|chcialbym|chcialabym|poprosze|poprosimy|prosze|daj|dasz|zadaj|zadasz|opowiedz|opowiesz|powiedz|powiesz|naucz|nauczysz|poucz|pouczmy|pouczymy|pobaw|pobawmy|pobawimy|bawimy|zagraj|zagrajmy|zagramy|zagrasz|pograjmy|pogramy|gramy|zrob|zrobmy|zrobimy|robimy|pocwicz|pocwiczmy|pocwiczymy|cwiczymy|moze|mozemy|mozesz|umiesz|potrafisz|znasz|masz|dawaj|wlacz|pokaz|wymysl|ochote|ochoty|pomoz|pomozesz)\b/;
 const OPOWIADA = /\b(mam|mamy|mial\w*|mielismy|mialysmy|dostal\w*|wygral\w*|przegral\w*|nie (lubie|lubi|lubimy|znosze|cierpie)|nienawidze|umiem|umiemy|umie|rozumiem|rozumie|boje|boi|bal\w*|znam|znamy|zna|ucze|uczy|ucza|uczyl\w*|nauczyl\w*|byl\w*|bedzie|beda|jest|sa|robil\w*|zrobil\w*|napisal\w*|pisal\w*|pisze|czyta|czytam|czytamy|czytal\w*|przeczytal\w*|opowiada\w*|opowiedzial\w*|opowiem|zadam|powiem|mowi|mowia|mowimy|mowil\w*|powiedzial\w*|oglada\w*|zapomnial\w*|gral\w*|gram|bawil\w*|bawie|ide|idziemy|poszl\w*|chodze|zaczyna\w*|skonczyl\w*|kazal\w*|krzyczy|krzyczal\w*|zadal\w*|zadaje|lubi|wymyslil\w*|slyszal\w*|widzial\w*|odrabiam|odrobil\w*|cwiczyl\w*|pytal\w*|pyta|uczymy sie \w+ \w+)\b|\w uczymy\b/;
 const PYTA_O_COS = /^((a|ale|no|i|hej|ej|pandziczku) )*(co to|co znaczy|kto|kogo|kim|dlaczego|czemu|skad|po co|do czego|z czego|czego|ile|ilu|jak|jaki|jaka|jakie|gdzie|kiedy|czy)\b/, NIE_CHCE = /\b(nie (chce|chcemy|mam ochoty|opowiadaj|zadawaj|teraz)|(juz )?wystarczy)\b(?!.*\b(chce|wole|tylko|daj|zadaj|opowiedz)\b)/;
 const NA_NIBY = /\b(na niby|na zarty|zartowal\w*|zartuj\w*|to (byla? |jest |tylko |taki |taka |moj |moja )*(zart|zarcik|kawal|dowcip|zagadka))\b/;      // „to tylko żart!” po pytaniu, czy to na żarty
@@ -142,7 +144,28 @@ export class Mozg {
   /** `dzieci` to pamięć z dzieci.js. Bez niej (albo bez profilu) Pandziczek działa tak samo, tylko nikogo nie zna. */
   constructor({ wiek = 6, wariant = 'zwykly', los = Math.random, teraz = () => new Date(), dzieci = null, jezyk = 'pl' } = {}) {
     Object.assign(this, { wiek, wariant, los, teraz, dzieci, dziecko: dzieci?.teraz() || null, grupa: grupa(wiek) }); this.karty = this.grupa === 'duze' ? [...KARTY_DUZE, ...KARTY] : KARTY;
-    this.worki = {}; this.czeka = null; this.licz = {}; this.pytanPodRzad = 0; this.ostatniaMinuta = false; this.byloPowazne = 0; this.wstep = 0; this.widziane = []; this.zatwierdza = false; this.jezykDomu = jezyk; this.obcy = null;                                  // true: dorosły czyta pytania i odpowiedzi modelu, zanim padną
+    this.worki = {}; this.czeka = null; this.licz = {}; this.pytanPodRzad = 0; this.ostatniaMinuta = false; this.byloPowazne = 0; this.wstep = 0; this.widziane = []; this.zatwierdza = false; this.jezykDomu = jezyk; this.obcy = null; this.umie = { ...this.dziecko?.umie }; this.serie = {}; this.awans = false; this.sprawdza = null;                                  // true: dorosły czyta pytania i odpowiedzi modelu, zanim padną
+  }
+  // ---- poziom zadań: idzie za dzieckiem, a sposób mówienia i ochrona zostają przy wieku
+  poziom(dzial) { return poziomZadan(this.wiek, this.dziecko?.trudnosc, this.umie[dzial]); }
+  /** Zmienia poziom działu o krok. false: ustawił go dorosły albo dalej się nie da. */
+  zmienPoziom(dzial, o) {
+    if (!dzial || (this.dziecko?.trudnosc || 'auto') !== 'auto') return false; const przed = this.poziom(dzial), n = Math.min(W_GORE, Math.max(W_DOL, (this.umie[dzial] || 0) + o));
+    if (poziomZadan(this.wiek, 'auto', n) === przed) return false; this.umie[dzial] = n; if (this.dziecko) this.dzieci.ustawUmie(this.dziecko.id, this.umie); return true;
+  }
+  #postep(c, dobrze) {
+    const d = DZIAL[c.co]; this.awans = false; if (!d) return; const o = krok((this.serie[d] ||= nowaSeria()), { dobrze, odRazu: !c.proby || !!c.raz, zgadywanka: c.wybor?.length === 2, sprawdzian: !!this.sprawdza });
+    if (o) this.awans = this.zmienPoziom(d, o) && o > 0 && !this.sprawdza;
+  }
+  /** Worek na dany poziom: po awansie dochodzą trudniejsze rzeczy, a to, co już było, wraca dopiero na końcu. */
+  zPoziomu(nazwa, lista, p) {
+    const w = this.worki[nazwa], byly = ((this.byly ||= {})[nazwa] ||= new Set()); if (!w || (w.p !== undefined && w.p !== p)) this.worki[nazwa] = Object.assign(new Worek(lista, this.los), { p, zostalo: lista.filter((x) => !byly.has(x)) });
+    const x = this.worki[nazwa].wez(); byly.add(x); return x;
+  }
+  /** „Sprawdź, co umiem”: kilka zadań na zmianę. Po każdym poziom idzie w górę albo w dół, na końcu nie ma ocen. */
+  #coUmiem() {
+    const s = (this.sprawdza ||= { kolej: [...KOLEJ[this.grupa]] }), co = s.kolej.shift(), wstep = s.byl ? '' : 'Pobawimy się w odkrywców! Dam ci kilka różnych zadań. To nie szkoła, więc nie ma ocen. Zaczynamy! '; s.byl = true;
+    const r = this.zacznij(co, null, true); return { ...r, tekst: wstep + r.tekst };
   }
   #w(nazwa, lista) { return (this.worki[nazwa] ||= new Worek(lista, this.los)).wez(); }
   /** Starsze dzieci mają własne teksty, jeśli są przygotowane. */
@@ -398,12 +421,13 @@ export class Mozg {
 
   // ------------------------------------------------------------------ zabawy
 
-  zacznij(nazwa, co) {
+  zacznij(nazwa, co, zeSprawdzania = false) {
+    if (nazwa === 'coumiem') return this.#coUmiem(); if (!zeSprawdzania) this.sprawdza = null; this.awans = false;
     if (/^misja:/.test(nazwa)) return misja(this, nazwa.slice(6)); if (/^zestaw:/.test(nazwa)) return this.#zestaw(+nazwa.slice(7)); const naMapie = domZabawa(this, nazwa) || atlasZabawa(this, nazwa); if (naMapie) return naMapie;
     switch (nazwa) {
-      case 'liczymy': return this.#zadanie(noweZadanie(this.wiek, this.los), 'liczymy');
+      case 'liczymy': return this.#zadanie(noweZadanie(this.poziom('liczenie'), this.los), 'liczymy');
       case 'literki': return this.#literki();
-      case 'zagadka': return this.grupa === 'duze' ? lamiglowka(this) : this.#zagadka();
+      case 'zagadka': return this.grupa === 'duze' || this.poziom('glowka') >= 9 ? lamiglowka(this) : this.#zagadka();
       case 'pogaduchy': { const x = this.#w('pogaduchy', this.grupa === 'duze' ? POGADUCHY_DUZE : POGADUCHY); return this.#r(x.q, { zrodlo: 'pogaduchy', nastroj: 'radosc', gest: 'przechyl', zadanie: true, czeka: { typ: 'pogaduchy', x, krok: 1, wybor: [{ n: 'Inne pytanie 🔁', inne: 1 }] } }); }
       case 'odglosy': { const o = this.#w('odglosy', Z.ODGLOSY); return this.#r(`${o[1]} robi: ${o[2]}! ${this.#w('razem', Z.RAZEM_ZE_MNA)}`, { zrodlo: 'odglosy', nastroj: 'smiech', gest: 'chichot', obrazek: o[3], ...this.#jeszcze('odglosy') }); }
       case 'rozmowki': return rozmowki(this);
@@ -434,10 +458,12 @@ export class Mozg {
   }
 
   #jeszcze(co, pytanie) {                                             // po zadaniu: propozycja, nigdy nacisk
-    const n = (this.licz[co] = (this.licz[co] || 0) + 1);
-    if (this.ostatniaMinuta) return { p: null, czeka: null };
+    const n = (this.licz[co] = (this.licz[co] || 0) + 1), awans = this.awans, s = DZIAL[co] ? this.sprawdza : null; this.awans = false;
+    if (this.ostatniaMinuta) { this.sprawdza = null; return { p: null, czeka: null }; }
+    if (s && !s.kolej.length) { this.sprawdza = null; return { p: 'I to już wszystko! Teraz wiem, jakie zadania będą dla ciebie w sam raz.', zadanie: true, czeka: null }; }
+    if (s) return { p: s.kolej.length === 1 ? 'Zostało ostatnie. Gotowe łapki?' : 'Lecimy dalej?', zadanie: true, czeka: { typ: 'jeszcze', co: 'coumiem', wybor: [{ n: 'Dalej ▶️', tak: 1 }, { n: 'Wystarczy ✋', nie: 1 }] } };
     const przerwa = n % (this.grupa === 'duze' ? 6 : 4) === 0;
-    return { p: przerwa ? 'To już całkiem sporo! Robimy przerwę czy gramy dalej?' : pytanie || (this.grupa === 'duze' ? this.#w('jeszcze', Z.JESZCZE_DUZE) : 'Robimy jeszcze jedno?'), zadanie: true, czeka: { typ: 'jeszcze', co, wybor: przerwa ? [{ n: 'Przerwa ✋', nie: 1 }, { n: 'Dalej ▶️', tak: 1 }] : [{ n: pytanie ? 'Dalej ▶️' : 'Jeszcze jedno ▶️', tak: 1 }, { n: 'Wystarczy ✋', nie: 1 }] } };
+    return { p: przerwa ? 'To już całkiem sporo! Robimy przerwę czy gramy dalej?' : pytanie || (awans && this.#w('awans', Z.AWANS)) || (this.grupa === 'duze' ? this.#w('jeszcze', Z.JESZCZE_DUZE) : 'Robimy jeszcze jedno?'), zadanie: true, czeka: { typ: 'jeszcze', co, wybor: przerwa ? [{ n: 'Przerwa ✋', nie: 1 }, { n: 'Dalej ▶️', tak: 1 }] : [{ n: pytanie || awans ? 'Dalej ▶️' : 'Jeszcze jedno ▶️', tak: 1 }, { n: 'Wystarczy ✋', nie: 1 }] } };
   }
 
   #rozwiazanie(z) { return z.po || (z.b ? wyjasnij(z, this.wiek) : `Tutaj jest ich dokładnie ${slownie(z.wynik)}.`); }
@@ -445,32 +471,40 @@ export class Mozg {
 
   /** raz: jedna próba (przy dwóch odpowiedziach druga niczego nie uczy); liczba: odpowiedź można powiedzieć liczbą; kolejnosc: głosem tylko „pierwsza” albo „druga”. */
   #pyta(co, tekst, wybor, dobra, { obrazek, ekran, ekranPo, po, gest = 'przechyl', nastroj = 'radosc', wzor, podpowiedz, p, trzymaj, raz, liczba, kolejnosc, tlum, tlumPo, slowo } = {}) {
-    return this.#r(tekst, { zrodlo: co, nastroj, gest, obrazek, ekran, zadanie: true, trzymaj, tlum, czeka: { tlum, tlumPo, slowo, typ: 'wybor', co, proby: raz ? 1 : 0, wybor: wybor.map((n) => ({ n, ok: n === dobra })), dobra, po, wzor, podpowiedz, obrazek, ekran, ekranPo, p, liczba, kolejnosc } });
+    return this.#r(tekst, { zrodlo: co, nastroj, gest, obrazek, ekran, zadanie: true, trzymaj, tlum, czeka: { tlum, tlumPo, slowo, typ: 'wybor', co, raz, proby: raz ? 1 : 0, wybor: wybor.map((n) => ({ n, ok: n === dobra })), dobra, po, wzor, podpowiedz, obrazek, ekran, ekranPo, p, liczba, kolejnosc } });
   }
 
   #zagadka() {
-    const z = this.#w('zagadki', Z.ZAGADKI.filter((x) => x.od <= Math.max(3, this.wiek)));
+    const p = this.poziom('glowka'), n = (this.zagadek = (this.zagadek || 0) + 1); if (p >= 8 && n % 4 === 0) return ciagLiczb(this, 'zagadka');
+    const z = this.zPoziomu('zagadki', p < 6 ? Z.ZAGADKI.filter((x) => x.od <= Math.max(3, p)) : [...Z.ZAGADKI.filter((x) => x.od >= p - 3 && !LAMIGLOWKI.some((y) => y.a === x.a)), ...LAMIGLOWKI.filter((x) => x.od <= p)], p);
     const dobra = `${z.a} ${z.o}`;
-    return this.#pyta('zagadka', z.t, this.#mieszaj([dobra, ...z.z]), dobra, { obrazek: '❓', wzor: z.w, podpowiedz: z.h, po: `To ${z.a.toLowerCase()}!`, gest: 'glowka' });
+    return this.#pyta('zagadka', z.t, this.#mieszaj([dobra, ...z.z]), dobra, { obrazek: '❓', wzor: z.w, podpowiedz: z.h, po: z.po || `To ${z.a.toLowerCase()}!`, gest: 'glowka' });
   }
   #quiz() { const q = this.#w('quiz', QUIZ_ODCINKI), d = q.w.find((x) => x[1])[0]; return this.#pyta('quiz', q.q, this.#mieszaj(q.w.map((x) => x[0])), d, { obrazek: '🎬', po: q.po }); }
   #minka() { const m = this.#w('miny', Z.MINY); return this.#pyta('uczucia', 'Popatrz na moją minkę. Jak myślisz, co teraz czuję?', this.#mieszaj([m.a, ...m.z]), m.a, { nastroj: m.n, gest: null, trzymaj: true, wzor: m.w, po: m.po, p: m.p }); }
 
   #literki() {
-    if (this.grupa === 'duze') {
+    const p = this.poziom('literki'); if (p >= 7 && p <= 11 && (this.liter = (this.liter || 0) + 1) % 2 === 0) return this.#rozsypanka(p);
+    if (p >= 9) {
       const [d, zl, po] = this.#w('pisownia-duze', PISOWNIA_DUZE);
       return this.#pyta('literki', this.#w('ktora', ['Która pisownia jest poprawna?', 'Jedna wersja jest dobra, a druga z błędem. Która jest dobra?', 'Bądź korektorem: którą wersję zostawiasz?']), this.#mieszaj([d, zl]), d, { obrazek: '✍️', po, raz: true, kolejnosc: true });
     }
-    if (this.wiek <= 5) {
+    if (p <= 5) {
       const [l, s, o] = this.#w('litery', Z.SLOWA_NA_LITERY), inne = this.#mieszaj(Z.SLOWA_NA_LITERY.map((x) => x[0]).filter((x) => x !== l && !(l === 'S' && x === 'Ś') && !(l === 'Ś' && x === 'S') && !(l === 'L' && x === 'Ł') && !(l === 'Ł' && x === 'L'))).slice(0, 2);
       return this.#pyta('literki', `Posłuchaj: ${s}. Na jaką literkę zaczyna się to słowo?`, this.#mieszaj([l, ...inne]), l, { obrazek: o, wzor: '=' + uprosc(Z.NAZWY_LITER[l]) + '|=' + uprosc(l), po: `${wielka(s)} zaczyna się na literkę ${Z.NAZWY_LITER[l]}!`, podpowiedz: `Powiedz na głos: ${s}. Co słychać na samym początku?` });
     }
-    if (this.wiek <= 7) {
+    if (p <= 7) {
       const [s, o] = this.#w('czytanie', Z.CZYTANIE), inne = this.#mieszaj(Z.CZYTANIE.filter((x) => x[0] !== s)).slice(0, 2).map((x) => x[1]);
       return this.#pyta('literki', 'Przeczytaj słowo na ekranie, po jednej literce. Który obrazek do niego pasuje?', this.#mieszaj([o, ...inne]), o, { obrazek: s, wzor: uprosc(s).slice(0, 5), po: `Tak, tu jest napisane: ${s.toLowerCase()}!`, podpowiedz: `To słowo zaczyna się na ${Z.NAZWY_LITER[s[0]] || s[0].toLowerCase()}.` });
     }
     const [wz, d, zl, s, o, dl] = this.#w('pisownia', Z.PISOWNIA);
     return this.#pyta('literki', `Jak napiszesz słowo ${s}? Czego brakuje w pustym miejscu?`, this.#mieszaj([d, zl]), d, { obrazek: `${wz} ${o}`, po: dl, podpowiedz: `Pomyśl o słowie ${s} i popatrz na obrazek.` });
+  }
+
+  /** Litery się rozsypały. Do wyboru są obrazki, a wyżej słowa tej samej długości, więc trzeba naprawdę przeczytać. */
+  #rozsypanka(p) {
+    const ile = p <= 7 ? [3, 4] : p === 8 ? [4, 5] : p === 9 ? [5, 6] : [6, 7, 8], pula = Z.ROZSYPANKA.filter(([x]) => ile.includes(x.length)), [s, o] = this.zPoziomu('rozsypanka', pula, p), inne = this.#mieszaj(pula.filter(([x]) => x !== s)).slice(0, 2); let l = this.#mieszaj([...s]); for (let i = 0; i < 9 && l.join('') === s; i++) l = this.#mieszaj([...s]); if (l.join('') === s) l.reverse();
+    return this.#pyta('literki', this.#w('rozsypane', ['Ojej, litery mi się rozsypały! Jakie słowo da się z nich ułożyć?', 'Potrząsnąłem literkami i wszystko się pomieszało. Co to za słowo?']), this.#mieszaj([o, ...inne.map((x) => x[1])]), o, { ekran: { typ: 'tablica', wiersze: [['duze', l.join(' ')]] }, ekranPo: { typ: 'tablica', wiersze: [['duze', s]] }, wzor: '=' + uprosc(s), po: `To ${s.toLocaleLowerCase('pl')}!`, podpowiedz: `Pierwsza litera to ${Z.NAZWY_LITER[s[0]] || s[0].toLocaleLowerCase('pl')}.` });
   }
 
   #angielski() {
@@ -500,7 +534,7 @@ export class Mozg {
   #slowko(x) { return x.dos ? { ekran: { typ: 'tablica', wiersze: [['duze', x.en], ['male', x.pl]] } } : { obrazek: `${x.o} ${x.en}` }; }
 
   #pamiec() {
-    const ile = this.grupa === 'duze' ? 8 : Math.min(6, 3 + Math.floor(Math.max(0, this.wiek - 4) / 2)), l = this.#mieszaj(Z.PAMIEC).slice(0, ile), brak = l[this.#L(0, ile - 1)];
+    const p = this.poziom('glowka'), ile = p <= 4 ? 3 : p <= 6 ? 4 : Math.min(8, p - 2), l = this.#mieszaj(Z.PAMIEC).slice(0, ile), brak = l[this.#L(0, ile - 1)];
     const inne = this.#mieszaj(Z.PAMIEC.filter((x) => !l.includes(x))).slice(0, 2);
     this.pytanPodRzad = 0;
     const wybor = this.#mieszaj([brak, ...inne]);
@@ -624,6 +658,7 @@ export class Mozg {
   #powtorka(c, przed = 'Posłuchaj: ') { return this.#r(`${przed}[[${c.x.en}|${c.x.f}]].`, { zrodlo: 'angielski', nastroj: 'radosc', gest: 'kiwnij', ...this.#slowko(c.x), zadanie: true, czeka: c }); }
 
   #ocenione(c, dobrze, po, rozwiazanie, podpowiedz, bezOceny = false) {
+    if (dobrze || c.proby >= 1) this.#postep(c, dobrze);
     const ekran = c.ekran || c.z?.ekran, koniec = c.ekranPo || ekran;
     if (dobrze) return this.#r(`${this.#w('pochwaly', this.#teksty('POCHWALY'))} ${po}`, { zrodlo: c.co, nastroj: 'duma', gest: 'brawo', obrazek: c.obrazek, ekran: koniec, tlum: c.tlumPo, dobrze: true, ...(c.p && this.wolnoPytac() ? { p: c.p, czeka: { typ: 'rozmowka', temat: c.co, zPytaniem: 1 } } : this.#jeszcze(c.co)) });
     if (c.proby >= 1) return this.#r(`${bezOceny ? 'Już mówię!' : c.kolejnosc ? this.#w('pulapka', ['Oj, to pułapka!', 'Ta wersja jest z błędem.', 'Tu łatwo się pomylić!']) : 'To było trudniejsze!'} ${rozwiazanie()}`, { zrodlo: c.co, nastroj: 'pogoda', gest: 'kiwnij', obrazek: c.obrazek, ekran: koniec, tlum: c.tlumPo, dobrze: false, ...this.#jeszcze(c.co) });

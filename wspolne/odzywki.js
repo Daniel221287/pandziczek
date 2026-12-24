@@ -1,6 +1,7 @@
 // Krótkie odzywki: „poczekaj”, „to za trudne”, „daj inną”, „naprawdę?”. Dziecko mówi je w każdej zabawie, więc nigdy nie są złą odpowiedzią.
 import { ODZYWKI } from '../tresci/zabawy.js';
 import { doroslej } from '../tresci/glebiej.js';
+import { DZIAL } from './poziom.js';
 
 const r = (s) => new RegExp(`^(?:(?:a|i|no|to|ale|ej|prosze|pandziczku) )*(?:${s})(?: (?:prosze|pandziczku|teraz|juz|mi))*$`);
 const PROSI = '(?:(?:ja|chce|chcialbym|chcialabym|poprosze|moze|mozemy|mozesz|daj|zadaj|powiedz|opowiedz|pokaz|wlacz|zrob\\w*|robmy|robimy|porobic|robic|pobawmy sie w|zagrajmy w|pogadajmy o|mi|nam|na|jakas|jakies|jeszcze) )*';
@@ -35,7 +36,10 @@ export function odzywka(m, t) {
   if (NAPRAWDE.test(t)) return typ === 'dalej' ? null : gra ? kolej() : z === 'zart' ? mow('zart', { nastroj: 'smiech', gest: 'chichot' }) : /^bajka:/.test(z) ? mow('bajka', { nastroj: 'smiech' }) : !opowiada && WIEDZA.test(z) ? mow('naprawde', { nastroj: 'duma' }) : opowiada ? null : mow('serio', { nastroj: 'smiech', gest: 'chichot' });
   if (DLACZEGO.test(t) || O_CO.test(t)) return typ === 'dalej' ? null : typ === 'bajka' ? mow('wBajce', { nastroj: 'smiech' }) : gra ? mow('najpierw') : opowiada ? null : DLACZEGO.test(t) && WIEDZA.test(z) ? mow('nieWiem', { gest: 'glowka' }) : mow('oCo', { gest: 'sluchawki' });
   if (NIE_CHCE.test(t)) { if (typ === 'jeszcze' || (typ === 'dalej' && t.split(' ').length < 5)) return null; m.czeka = null; return m.mow(tekst((gra || typ === 'atlas' || typ === 'pogaduchy') && typ !== 'odcinki' ? 'koniecZabawy' : 'odpoczynek'), { zrodlo: 'grzecznosc', nastroj: 'radosc', gest: 'kiwnij' }); }
+  const dzial = DZIAL[c?.co];                                                                                                // „za łatwe” i „za trudne” zmienia poziom od razu
+  if (LATWE.test(t) && dzial && m.zmienPoziom(dzial, 1) && typ === 'jeszcze') { const n = m.zacznij(c.co); return { ...n, tekst: `${tekst('juzTrudniej')} ${n.tekst}` }; }
   if (LATWE.test(t)) return gra ? mow('skoroLatwe', { nastroj: 'smiech' }) : wybierz('bystro', ODZYWKI.trudniejsze[m.grupa === 'duze' ? 'duze' : 'male']);
+  if (TRUDNE.test(t) && typ === 'jeszcze' && dzial && m.zmienPoziom(dzial, -1)) { const n = m.zacznij(c.co); return { ...n, tekst: `${tekst('juzLatwiej')} ${n.tekst}` }; }
   if (TRUDNE.test(t) || ZAPOMNIENIE.test(t)) { const o = gra || typ === 'pogaduchy' ? m.nieWiem() : null; if (o || opowiada) return o; return TRUDNE.test(t) ? wybierz('latwiej', ODZYWKI.propozycje.male[0]) : mow('przypomni'); }
   if (ZGADNIJ.test(t)) return gra || menu ? kolej() : mow('zgaduje', { nastroj: 'smiech', gest: 'chichot' });
   if (PODPOWIEDZ.test(t) && menu) return kolej();
