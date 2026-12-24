@@ -51,7 +51,7 @@ export function listaDni({ dziecko: d, usun, plik = null, opisz }) {
   else {
     k.append(el('ul', {}, ...daty.map((w) => { const o = kartka(w, teraz); return el('li', {}, el('span', { className: 'kartka mala' }, el('i', { textContent: o.gora }), el('b', { textContent: o.srodek })), el('span', { className: 'opis' }, el('b', { textContent: w.co }), el('small', { textContent: o.kiedy })), zPotwierdzeniem('Usuń', 'Na pewno?', async () => { try { await usun(w.id); } catch (e) { blad.textContent = opisz(e); } })); })), blad);
     const a = el('a', { textContent: 'Dodaj do kalendarza w telefonie', download: 'kalendarzyk.ics' }); if (plik) a.href = plik; else { const adres = URL.createObjectURL(new Blob([ics(d.daty, teraz)], { type: 'text/calendar' })); a.href = adres; setTimeout(() => URL.revokeObjectURL(adres), 600000); }
-    k.append(el('p', { className: 'drobny' }, 'Pandziczek przypomina dopiero wtedy, gdy ktoś go obudzi. Ważne terminy trzymajcie też u siebie. ', a));
+    k.append(el('p', { className: 'drobny' }, 'Pandziczek przypomina dopiero wtedy, gdy ktoś go obudzi. Ważne terminy trzymajcie też u siebie. ', ...(document.documentElement.dataset.apk ? [] : [a])));
   }
   return k;
 }

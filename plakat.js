@@ -14,5 +14,5 @@ export class Plakat {
   brzuszek() { const o = this.opis?.[this.wariantTeraz]; return o && { x: this.x + o.brzuch[0] * o.w * this.s, y: this.y + o.brzuch[1] * o.h * this.s, rx: o.brzuch[2] * o.w * this.s, ry: o.brzuch[2] * o.w * this.s }; }
   glowaEkran() { const o = this.opis?.[this.wariantTeraz]; return o && { x: this.x + o.glowa[0] * o.w * this.s, y: this.y + o.glowa[1] * o.h * this.s, r: o.glowa[2] * o.w * this.s, gora: this.y + o.czubek * o.h * this.s }; }
   plynnosc() { return null; }
-  start() {} stop() {} nastroj() {} gest() {} usta() {} patrz() {} oddychaj() {}
+  start() {} stop() {} nastroj() {} gest() {} usta() {} patrz() {} oddychaj() {} stopRuch() {} async wczytajRuchy() {} maRuch() { return false; } async ruch() { return false; }
 }

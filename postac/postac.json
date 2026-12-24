@@ -352,5 +352,121 @@
    ],
    "dol": 1722.0
   }
+ },
+ "ruchy": {
+  "zwykly": {
+   "przychodzi": {
+    "plik": "ruch/przychodzi.mp4",
+    "gdzie": [
+     -72.5,
+     206.3,
+     1278,
+     1721.2
+    ],
+    "zDaleka": true
+   },
+   "odchodzi": {
+    "plik": "ruch/odchodzi.mp4",
+    "gdzie": [
+     -72.5,
+     206.3,
+     1278,
+     1721.2
+    ]
+   },
+   "pokazuje": {
+    "plik": "ruch/pokazuje.mp4",
+    "gdzie": [
+     -72.5,
+     206.3,
+     1278,
+     1721.2
+    ]
+   },
+   "radosc": {
+    "plik": "ruch/radosc.mp4",
+    "gdzie": [
+     -72.5,
+     206.3,
+     1278,
+     1721.2
+    ]
+   },
+   "taniec": {
+    "plik": "ruch/taniec.mp4",
+    "gdzie": [
+     -72.5,
+     206.3,
+     1278,
+     1721.2
+    ]
+   },
+   "mysli": {
+    "plik": "ruch/mysli.mp4",
+    "gdzie": [
+     -72.5,
+     206.3,
+     1278,
+     1721.2
+    ]
+   }
+  },
+  "swiateczny": {
+   "przychodzi": {
+    "plik": "ruch/sw-przychodzi.mp4",
+    "gdzie": [
+     23.1,
+     361.7,
+     1038.8,
+     1398.7
+    ],
+    "zDaleka": true
+   },
+   "odchodzi": {
+    "plik": "ruch/sw-odchodzi.mp4",
+    "gdzie": [
+     23.1,
+     361.7,
+     1038.8,
+     1398.7
+    ]
+   },
+   "pokazuje": {
+    "plik": "ruch/sw-pokazuje.mp4",
+    "gdzie": [
+     23.1,
+     361.7,
+     1038.8,
+     1398.7
+    ]
+   },
+   "radosc": {
+    "plik": "ruch/sw-radosc.mp4",
+    "gdzie": [
+     23.1,
+     361.7,
+     1038.8,
+     1398.7
+    ]
+   },
+   "taniec": {
+    "plik": "ruch/sw-taniec.mp4",
+    "gdzie": [
+     23.1,
+     361.7,
+     1038.8,
+     1398.7
+    ]
+   },
+   "mysli": {
+    "plik": "ruch/sw-mysli.mp4",
+    "gdzie": [
+     23.1,
+     361.7,
+     1038.8,
+     1398.7
+    ]
+   }
+  }
  }
 }

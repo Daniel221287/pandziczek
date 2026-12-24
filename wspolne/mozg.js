@@ -25,6 +25,7 @@ import { KARTY_DUZE, POGADUCHY, POGADUCHY_DUZE } from '../tresci/starsze.js';
 import { NIE_WPROST, PYTANIA, PYTANIA_DUZE } from '../tresci/pytania.js';
 import { odzywka } from './odzywki.js';
 import { pokaz } from './pokaz.js';
+import { doWyboru } from './blisko.js';
 import { atlas, atlasWToku, atlasZabawa, atlasZagadnij, nieznanyRekord, NA_GLOBUSIE, prosbaOMape } from './atlas.js';
 import { dom, domWToku, domZabawa, poKarcie } from './domy.js';
 import { NIE_MAM, NIE_MAM_DUZE, INNY_JEZYK } from '../tresci/slowniczek.js';
@@ -223,6 +224,8 @@ export class Mozg {
     const [k] = najlepsze(z, this.karty, 1); if ((k?.k.uczucia && k.c >= .5) || /(\p{L}(łem|łam)|(głodn|smutn|zmęczon|chor|szczęśliw|wściek)\p{L}+|zł[ya])(?!\p{L})/u.test(z)) return this.odpowiedz(z);            // o uczuciach mówimy od razu ciepło, a „pokłóciłem” i „pokłóciłam” łatwo pomylić
     return this.#r(`${this.#dorosle(this.#w('dopytaj', ['Hmmm, słuchaweczki mi się zsunęły.', 'Coś zaszumiało mi w uszku.', 'Oj, nie dosłyszałem.']))} Dobrze słyszę: „${z}”`, { zrodlo: 'dopytuje', nastroj: 'zdziwienie', gest: 'sluchawki', zadanie: true, tlum: this.de ? { j: 'de', t: 'Habe ich das richtig gehört?' } : null, czeka: { typ: 'domysl', co: z, przed: this.czeka, wybor: [{ n: 'Tak! ✅', tak: 1 }, { n: 'Nie ✋', nie: 1 }] } });
   }
+  /** Model w telefonie zrozumiał pytanie i wskazał jedno z naszych gotowych. Dziecko potwierdza, a odpowiedź jest ta sprawdzona. */
+  czyOto(z) { return this.#r(`${this.#w('czy-o-to', ['Hmmm, chyba już wiem, o co chodzi!', 'Poczekaj, myślę, myślę… Mam!', 'O, to mnie też ciekawi!'])} Pytasz o to: „${z}”`, { zrodlo: 'rozumie', nastroj: 'radosc', gest: 'przechyl', zadanie: true, czeka: { typ: 'domysl', co: z, przed: this.czeka, wybor: [{ n: 'Tak! ✅', tak: 1 }, { n: 'Nie ✋', nie: 1 }] } }); }
   #ostroznie(x) { this.niepewne = false; this.byloPowazne = 3; return this.#r(x.tekst, { tlum: this.de && x.de ? { j: 'de', t: x.de } : null, zrodlo: 'straznik', kat: 'zle-slysze', nastroj: 'troska', gest: 'przechyl', powazne: x.znak, czyscKontekst: x.znak, telefon: x.telefon }); }
 
   // ------------------------------------------------------------------ główne wejście
@@ -308,7 +311,7 @@ export class Mozg {
     if (ka?.k.z && ka.p >= (ja?.p || 0) && ka.p >= (od?.p || 0)) return this.#karta(ka.k, false);
     if (ja && (ja.k.z || (ja.p >= (ka?.p || 0) && ja.p >= (od?.p || 0) && (ja.p > 1 || ja.c >= .5)))) {
       const k = ja.k, t = this.wariant === 'zwykly' && k.zwykly ? k.zwykly : k.t;
-      return this.#r(this.#dorosle(t), { zrodlo: 'o-mnie:' + k.id, nastroj: k.n, gest: k.g, p: k.p && this.#dorosle(k.p), czeka: k.p ? { typ: 'rozmowka', temat: k.id, zPytaniem: 1 } : null });
+      return this.#r(this.#dorosle(t), { zrodlo: 'o-mnie:' + k.id, nastroj: k.n, gest: k.g, ...(k.r ? { ruch: k.r } : {}), p: k.p && this.#dorosle(k.p), czeka: k.p ? { typ: 'rozmowka', temat: k.id, zPytaniem: 1 } : null });
     }
     if (ocen(O_ODCINKACH, tok, u) && !(od && od.p > 1)) return this.zacznij('odcinki');
     if (od && od.p >= (ka?.p || 0) && (od.p > 1 || od.c >= .5)) return this.#karta(od.k, false, 'odcinek:');
@@ -689,6 +692,8 @@ export class Mozg {
     const re = reakcja(false); if (re) return re;
     const hist = !pyta && historyjka(this, tekst, (n, l) => this.#w(n, l)); if (hist) return hist;                                    // „Kot babci wskoczył na choinkę!”
     if (!pyta && !tak && (tok.length > 1 || this.poHistoryjce)) return this.#r(this.#w('slucham', this.#teksty('SLUCHAM')), { zrodlo: 'slucham', nastroj: 'pogoda', gest: 'kiwnij' });
+    const obok = pyta && !tak && !this.de ? doWyboru(tekst) : [];             // znamy coś podobnego: niech dziecko wybierze, zamiast usłyszeć samo „nie wiem”
+    if (obok.length) return this.#propozycje(this.#w('chodzi-o', ['Hmmm, nie wiem, czy dobrze rozumiem. Chodzi ci o któreś z tych pytań?', 'Dobre pytanie! Czy chodzi ci o coś takiego?', 'Na to jeszcze nie umiem odpowiedzieć. Może zaciekawi cię coś podobnego?']), 'blisko', [...obok.map((x) => ({ n: x.z, pyt: 1 })), { n: 'Coś innego ✋', nie: 1 }]);
     const t = tak ? 'Dobrze! O czym teraz pogadamy?' : this.#dorosle(this.#w('zastepcze', ZASTEPCZE));
     return this.#propozycje(t, 'awaryjna', this.de ? null : [this.#w('przyklady', Z.PRZYKLADY), this.#w('przyklady', Z.PRZYKLADY)].map((n) => ({ n, pyt: 1 })).concat({ n: this.#w('zamiast-tego', this.grupa === 'duze' ? ['Łamigłówka 🧠', 'Pogadajmy 💬', 'Szkoła AI 🤖'] : ['Zagadka ❓', 'Bajeczka 📖', 'Żart 😄']) }));
   }

@@ -8,6 +8,7 @@ const KLOPOT = {
   siec: 'Pobieranie się przerwało. To, co już przyszło, zostaje, więc dotknij jeszcze raz.', 'brak-miejsca': 'Brakuje miejsca w pamięci. Zwolnij co najmniej 100 MB i spróbuj jeszcze raz.', 'zla-suma': 'Jeden z plików przyszedł uszkodzony. Spróbuj jeszcze raz.',
   'za-slaby': 'Słuch kilka razy zamknął tę stronę, więc to urządzenie chyba nie daje mu rady.' + DALEJ, uszy: 'Słuch nie ruszył na tym urządzeniu.' + DALEJ, 'za-wolno': 'To urządzenie słucha za wolno.' + DALEJ,
 };
+const APK = !!globalThis.document?.documentElement.dataset.apk;           // w aplikacji na Androida słuch jest już w środku: tylko się rozpakowuje
 const sekundy = (ms) => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
 
 /** strona(tytul, …tresc): okno dorosłego. nazwa: 'Telefon' | 'Tablet' | 'Komputer'. */
@@ -38,9 +39,9 @@ export function sluchDlaDoroslego({ S, el, mikrofon, glos, strona, naPanelu, naz
     const u = ucho(); if (!u) return; const przeszkoda = Ucho.przeszkoda(), blad = klopot || (u.stan === 'blad' ? 'uszy' : ''), l = [];
     if (przeszkoda) l.push(p(KLOPOT[przeszkoda]));
     else if (u.stan === 'pobiera') {
-      const pasek = el('progress', { max: 1, value: u.postep }); pasek.setAttribute('aria-label', 'Pobieranie słuchu'); l.push(el('p', { className: 'procent', textContent: opisPostepu() }), pasek, p('Możesz wrócić do zabawy. Pobieranie idzie dalej, dopóki Pandziczek jest otwarty.', 'drobny'), rzad(guzik('Przerwij', () => u.przerwijPobieranie())));
+      const pasek = el('progress', { max: 1, value: u.postep }); pasek.setAttribute('aria-label', APK ? 'Rozpakowywanie słuchu' : 'Pobieranie słuchu'); l.push(el('p', { className: 'procent', textContent: opisPostepu() }), pasek, p('Możesz wrócić do zabawy. ' + (APK ? 'Rozpakowywanie' : 'Pobieranie') + ' idzie dalej, dopóki Pandziczek jest otwarty.', 'drobny'), rzad(guzik('Przerwij', () => u.przerwijPobieranie())));
     } else if (u.stan === 'brak') {
-      l.push(p(`Pandziczek może słuchać dziecka ${gdzie}. Nagranie nie wychodzi z urządzenia i znika od razu po wysłuchaniu.`), p(`Słuch pobiera się raz: ${u.mb} MB, najlepiej przez Wi-Fi. Potem działa bez internetu.` + (navigator.connection?.type === 'cellular' ? ' Teraz to urządzenie korzysta z danych komórkowych.' : '')), ...(blad ? [p(KLOPOT[blad], 'blad')] : []), rzad(guzik(`Pobierz słuch (${u.mb} MB)`, pobierz, 'glowny')));
+      l.push(p(`Pandziczek może słuchać dziecka ${gdzie}. Nagranie nie wychodzi z urządzenia i znika od razu po wysłuchaniu.`), p(APK ? `Słuch jest już w aplikacji. Trzeba go raz rozpakować, zajmie ${u.mb} MB. Internet nie jest potrzebny.` : `Słuch pobiera się raz: ${u.mb} MB, najlepiej przez Wi-Fi. Potem działa bez internetu.` + (navigator.connection?.type === 'cellular' ? ' Teraz to urządzenie korzysta z danych komórkowych.' : '')), ...(blad ? [p(KLOPOT[blad], 'blad')] : []), rzad(guzik(APK ? 'Włącz słuch' : `Pobierz słuch (${u.mb} MB)`, pobierz, 'glowny')));
     } else {
       l.push(...(blad ? [p(KLOPOT[blad], 'blad'), rzad(guzik('Spróbuj jeszcze raz', () => { klopot = ''; u.odNowa().catch((e) => { if (e.kod !== 'przerwane') klopot = e.kod; }).then(rysuj); rysuj(); }, 'glowny'))]
         : [p(u.stan === 'budzi' ? 'Chwileczkę, uszka się budzą i sprawdzają, jak szybko tu słychać.' : `Pandziczek słyszy ${gdzie}, bez internetu.`), rzad(guzik(zajete ? 'Skończ mówić' : 'Sprawdź słuch', sprawdz, 'glowny'))]));
@@ -50,7 +51,7 @@ export function sluchDlaDoroslego({ S, el, mikrofon, glos, strona, naPanelu, naz
     }
     calosc.replaceChildren(...l); naPanelu();
   }
-  const opisPostepu = () => `Pobieram słuch: ${Math.floor(ucho().postep * 100)}%`;
+  const opisPostepu = () => `${APK ? 'Rozpakowuję słuch' : 'Pobieram słuch'}: ${Math.floor(ucho().postep * 100)}%`;
   /** Zdarzenia ucha odświeżają to, co widać. Sam postęp zmienia tylko liczbę i pasek, żeby przyciski nie uciekały spod palca. */
   function podlacz() { const u = ucho(); if (!u || podlaczone === u) return; podlaczone = u; u.addEventListener('zmiana', rysuj); u.addEventListener('postep', () => { const b = calosc.querySelector('progress'); if (b) { b.value = u.postep; calosc.querySelector('.procent').textContent = opisPostepu(); } naPanelu(); }); }
 

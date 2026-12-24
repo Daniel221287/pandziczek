@@ -89,6 +89,22 @@ void main(){
   wynik=c*u_krycie;                      // alfa wymnożona przy wczytaniu
 }`;
 
+// Ruch całego ciała: krótki film z tym samym Pandziczkiem. Lewa połowa klatki to kolor, prawa to przezroczystość.
+const WIERZCHOLEK_FILM = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 a_uv;
+uniform vec4 u_prostokat, u_widok; uniform vec2 u_ekran; out vec2 v_uv;
+void main(){ v_uv=a_uv; vec2 p=(u_prostokat.xy+a_uv*u_prostokat.zw)*u_widok.x+u_widok.yz; gl_Position=vec4(p.x/u_ekran.x*2.-1., 1.-p.y/u_ekran.y*2., 0., 1.); }`;
+const FRAGMENT_FILM = `#version 300 es
+precision highp float;
+in vec2 v_uv; out vec4 wynik;
+uniform sampler2D u_obraz; uniform float u_krycie; uniform vec2 u_piksel;
+void main(){
+  float x=clamp(v_uv.x, u_piksel.x*2., 1.-u_piksel.x*2.)*.5;
+  vec3 c=texture(u_obraz,vec2(x,v_uv.y)).rgb; float a=smoothstep(.04,.96,texture(u_obraz,vec2(x+.5,v_uv.y)).g);
+  wynik=vec4(c*a,a)*u_krycie;
+}`;
+
 const FRAGMENT_GLOWA = `#version 300 es
 precision highp float;
 in vec2 v_p; out vec4 wynik;
@@ -298,7 +314,7 @@ export class Pandziczek {
     this.skok = { y: 0, v: 0 };
     this.mrug = { t: 2, faza: 0, podwojne: false };
     this.wzrok = { x: 0, y: 0, t: 0 }; this.patrzNa = null;
-    this.ciemno = 0; this.skalaRenderu = 1; this.klatki = []; this.nasluch = new Set();
+    this.ciemno = 0; this.zleFilmy = 0; this.film = null; this.skalaRenderu = 1; this.klatki = []; this.nasluch = new Set();
   }
 
   /** Dla testera: ile klatek na sekundę i z jaką ostrością (sama się obniża na słabszym telefonie). */
@@ -321,10 +337,10 @@ export class Pandziczek {
 
   async zbudujGL() {
     const gl = this.gl;
-    this.obrazy.clear(); this.wariantyGL = {};
+    this.obrazy.clear(); this.wariantyGL = {}; this.film?.koniec(false); this.film = null;
     this.prog = {
       tlo: this.program(WIERZCHOLEK_TLO, FRAGMENT_TLO), zwykly: this.program(WIERZCHOLEK, FRAGMENT_ZWYKLY),
-      glowa: this.program(WIERZCHOLEK, FRAGMENT_GLOWA),
+      glowa: this.program(WIERZCHOLEK, FRAGMENT_GLOWA), film: this.program(WIERZCHOLEK_FILM, FRAGMENT_FILM),
     };
     this.siatka = this.zbudujSiatke(36, 44);
     this.kwadrat = this.zbudujSiatke(1, 1);
@@ -404,7 +420,7 @@ export class Pandziczek {
   }
 
   async wariant(nazwa) {
-    if (!this.opis.warianty[nazwa]) return;
+    if (!this.opis.warianty[nazwa]) return; if (nazwa !== this.nazwaWariantu) this.stopRuch();
     await this.przygotuj(nazwa);
     this.nazwaWariantu = nazwa;
     this.dopasuj();
@@ -427,7 +443,7 @@ export class Pandziczek {
     const przyciecie = poziom ? .115 : .0;
     const dol = k.dol - (k.dol - k.gora) * przyciecie;
     const s = Math.min(wolneW / (k.szer * (poziom ? 1.02 : .985)), wolneH / (dol - k.gora + 10));
-    this.widok = { s, x: r.lewo + wolneW / 2 - k.os * s, y: h - r.dol - dol * s }; this.widok.czubek = this.widok.y + k.gora * s;
+    this.widok = { s, x: r.lewo + wolneW / 2 - k.os * s, y: h - r.dol - dol * s }; this.widok.czubek = this.widok.y + k.gora * s; this.widok.bezPodlogi = w > h;
     const dpr = Math.min(window.devicePixelRatio || 1, 2) * this.skalaRenderu;
     const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
     const nowe = this.plotno.width !== pw || this.plotno.height !== ph; if (nowe) { this.plotno.width = pw; this.plotno.height = ph; }
@@ -451,7 +467,7 @@ export class Pandziczek {
   // --------------------------------------------------------------- sterowanie z aplikacji
 
   stan(nazwa) {
-    if (nazwa === this.stanNazwa) return;
+    if (nazwa !== 'czeka' && !(nazwa === 'mysli' && this.film?.nazwa === 'mysli')) this.stopRuch(); if (nazwa === this.stanNazwa) return;
     this.stanNazwa = nazwa; this.stanOd = this.czas;
     if (nazwa !== 'mowi') this.celPyszczka = KSZTALTY.cisza;
   }
@@ -476,6 +492,49 @@ export class Pandziczek {
     if (nazwa === 'brawo') this.skok.v = 420;
   }
 
+  /** Czy w tym wariancie i przy tych ustawieniach jest taki ruch całego ciała. */
+  maRuch(nazwa) { return !this.spokojnie && !this.utracony && !!this.prog && !!this.opis?.ruchy?.[this.nazwaWariantu]?.[nazwa] && !this.bezFilmow; }
+  /** Pobiera film wcześniej, żeby ruch zaczął się bez czekania. */
+  async #filmDoRuchu(nazwa) {
+    const plik = this.opis.ruchy[this.nazwaWariantu][nazwa].plik, stary = (this.filmy ||= new Map()).get(plik); if (stary) return stary;
+    const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+    const o = (async () => { const r = await fetch(this.baza + plik); if (!r.ok) throw new Error('brak ruchu'); v.src = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })); await new Promise((tak, nie) => { v.onloadeddata = tak; v.onerror = () => nie(new Error('film')); setTimeout(() => nie(new Error('film za wolno')), 8000); v.load(); }); return v; })();
+    this.filmy.set(plik, o); o.catch(() => this.filmy.delete(plik)); return o;
+  }
+  /** Pobiera z wyprzedzeniem ruchy, które przydadzą się za chwilę. */
+  async wczytajRuchy(...nazwy) { for (const n of nazwy) if (this.maRuch(n)) await this.#filmDoRuchu(n).catch(() => {}); }
+  /** Ruch całego ciała (chodzenie, taniec…) albo kilka jeden po drugim. Zwraca true, gdy wybrzmiał do końca; false, gdy go nie ma, za długo się wczytuje albo ktoś przerwał. */
+  async ruch(nazwy, { czekaj = 4000 } = {}) {
+    const l = [nazwy].flat(); if (!l.length || !l.every((n) => this.maRuch(n)) || this.film) return false; const nr = (this.nrRuchu = (this.nrRuchu || 0) + 1), war = this.nazwaWariantu; let w;
+    try { w = await Promise.race([Promise.all(l.map((n) => this.#filmDoRuchu(n))), new Promise((r) => setTimeout(r, czekaj, null))]); } catch { if (++this.zleFilmy > 1) this.bezFilmow = true; return false; }
+    if (!w || nr !== this.nrRuchu || war !== this.nazwaWariantu || !l.every((n) => this.maRuch(n)) || this.film || !this.dziala) return false;
+    return new Promise((r) => {
+      const kolejka = l.map((n, i) => ({ v: w[i], o: this.opis.ruchy[war][n], nazwa: n })), f = { ...kolejka.shift(), kolejka, krycie: 0, t: 0, gra: false, wyjscie: false, koniec: (ok) => { if (f.byl) return; f.byl = true; f.v.pause(); r(ok); } };
+      this.gesty = []; this.patrzNa = null; this.film = f; for (const v of w) try { v.currentTime = 0; } catch { /* zacznie od miejsca, w którym stoi */ }
+    });
+  }
+  stopRuch() { this.nrRuchu = (this.nrRuchu || 0) + 1; if (this.film) this.film.wyjscie = this.film.przerwany = true; }
+  #graj(f) { f.gra = true; f.t = .3; f.widac = false; f.v.play().catch(() => { f.wyjscie = f.przerwany = true; this.bezFilmow = true; }); }
+  #krokFilmu(dt) {
+    const f = this.film, v = f.v, dl = v.duration || 5; f.t += dt;
+    if (!f.gra) { if (f.wyjscie) { this.film = null; return f.koniec(false); } if (f.t < .3 && !f.o.zDaleka) return; this.#graj(f); }      // najpierw lalka staje w pozie, od której zaczyna się film
+    if (v.currentTime > .02) f.widac = true; const koniec = v.ended || (f.widac && dl - v.currentTime < (f.kolejka.length ? .03 : .22));
+    if (koniec && !f.wyjscie) { if (f.kolejka.length) { v.pause(); Object.assign(f, f.kolejka.shift()); this.#graj(f); } else f.wyjscie = true; }
+    if (f.t > dl + 6) f.wyjscie = f.przerwany = true;                                                                 // film utknął
+    f.krycie = Math.min(1, Math.max(0, f.krycie + (f.wyjscie ? -dt : f.widac ? dt : 0) / (f.o.zDaleka || f.nazwa === 'odchodzi' ? .35 : .2)));
+    if (f.wyjscie && !f.krycie) { this.film = null; f.koniec(!f.przerwany); }
+  }
+  #rysujFilm(W, H) {
+    const gl = this.gl, f = this.film, v = f.v; if (!f.krycie) return; const swiezy = f.widac && v.readyState > 1, { p, u } = this.prog.film;
+    if (!this.teksturaFilmu || this.teksturaGL !== gl || !gl.isTexture(this.teksturaFilmu)) { this.teksturaGL = gl; this.teksturaFilmu = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.teksturaFilmu); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); }
+    gl.useProgram(p); gl.bindVertexArray(this.kwadrat.vao); this.podepnij(0, this.teksturaFilmu, u.u_obraz);
+    if (swiezy) try { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); } catch { this.bezFilmow = true; f.wyjscie = f.przerwany = true; return; } finally { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); }
+    // w poziomie nie widać podłogi, więc z daleka Pandziczek stoi niżej i nóżki chowają się za krawędzią ekranu, zamiast wisieć w powietrzu
+    const cz = Math.min(1, v.currentTime / (v.duration || 5)), e = this.widok.bezPodlogi && /chodzi$/.test(f.nazwa) ? Math.min(1, Math.max(0, ((f.o.zDaleka ? 1 - cz : cz) - .05) / .45)) : 0, [fx, fy, fw, fh] = f.o.gdzie;
+    gl.uniform4f(u.u_prostokat, fx, fy + 330 * e * e * (3 - 2 * e), fw, fh); gl.uniform4f(u.u_widok, this.widok.s * this.dpr, this.widok.x * this.dpr, this.widok.y * this.dpr, 0); gl.uniform2f(u.u_ekran, W, H); gl.uniform2f(u.u_piksel, 2 / v.videoWidth, 1 / v.videoHeight); gl.uniform1f(u.u_krycie, f.krycie * f.krycie * (3 - 2 * f.krycie));
+    gl.drawElements(gl.TRIANGLES, this.kwadrat.n, gl.UNSIGNED_SHORT, 0);
+  }
+
   start() {
     if (this.dziala) return;
     this.dziala = true; this.ost = performance.now();
@@ -484,7 +543,7 @@ export class Pandziczek {
       this.raf = requestAnimationFrame(petla);
       const dt = (t - this.ost) / 1000;
       const spoczynek = this.stanNazwa === 'spi' || this.stanNazwa === 'czeka';
-      if (spoczynek && !this.gesty.length && dt < 1 / 32) return;            // oszczędzanie baterii w spoczynku
+      if (spoczynek && !this.gesty.length && !this.film && dt < 1 / 32) return;            // oszczędzanie baterii w spoczynku
       this.ost = t;
       for (let zost = Math.min(dt, .25); zost > 1e-4; zost -= 1 / 60) this.krok(Math.min(zost, 1 / 60));   // małe kroki: na wolnym sprzęcie sprężyny nie wariują
       this.rysuj();
@@ -492,7 +551,7 @@ export class Pandziczek {
     };
     this.raf = requestAnimationFrame(petla);
   }
-  stop() { this.dziala = false; cancelAnimationFrame(this.raf); }
+  stop() { this.dziala = false; cancelAnimationFrame(this.raf); if (this.film) { this.film.koniec(false); this.film = null; } }
 
   pilnujPlynnosci(dt) {
     if (dt > .5) return;
@@ -545,6 +604,9 @@ export class Pandziczek {
       else if (g.nazwa === 'brawo') { usmiech += .5 * obw; dolna = Math.max(dolna, .45 * obw); rumien += .5 * obw; }
     }
     this.gesty = this.gesty.filter((g) => g.t < g.T);
+
+    // --- ruch całego ciała: lalka stoi w tej samej pozie, w której film się zaczyna i kończy
+    if (this.film) { obrot = gx = gy = bok = pion = przechyl = rozc = lapka = lapkaKat = uszy = nos = 0; gorna = 0; dolna = .3; usmiech = .6; rumien = .4; oczy = 1; luk = .5; this.wzrok.t = .4; this.wzrok.x = this.wzrok.y = 0; this.mrug.t = Math.max(this.mrug.t, .5); this.#krokFilmu(dt); }
 
     // --- mruganie (czasem podwójne, jak u żywego misia)
     const m = this.mrug; let blik = 0;
@@ -611,8 +673,9 @@ export class Pandziczek {
 
     const lap = Math.min(1, Math.max(0, sp.lapka.x));
     const krycie = { tulow: 1, glowa: 1, lapka_dol: 1 - gladko(.42, .62, lap), lapka_gora: gladko(.40, .60, lap) };
+    const pelny = this.film?.krycie === 1;          // przy pełnym kryciu lalki pod filmem nie ma
     gl.bindVertexArray(this.siatka.vao);
-    for (const nazwa of WARSTWY) {
+    for (const nazwa of pelny ? [] : WARSTWY) {
       if (krycie[nazwa] < .004) continue;
       const w = o.warstwy[nazwa];
       ({ p, u } = nazwa === 'glowa' ? this.prog.glowa : this.prog.zwykly);
@@ -644,6 +707,7 @@ export class Pandziczek {
       if (nazwa === 'glowa') this.uniformyTwarzy(u, o, T);
       gl.drawElements(gl.TRIANGLES, this.siatka.n, gl.UNSIGNED_SHORT, 0);
     }
+    if (this.film) this.#rysujFilm(W, H);
     gl.bindVertexArray(null);
   }
 
