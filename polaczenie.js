@@ -5,6 +5,8 @@ import { porcje } from './wspolne/tekst.js';
 import { dlaRodzica } from './wspolne/straznik.js';
 import { Dzieci, polecenie } from './wspolne/dzieci.js';
 import { przedstawienie } from './tresci/poznanie.js';
+import { MYSLE, PYTAM, ZAMIAST, nastrojZ } from './wspolne/namysl.js';
+import { faktyDo, uloz } from './rozum-telefon.js';
 
 /** AbortSignal.timeout jest w Safari dopiero od wersji 16. */
 export const limit = (ms) => { if (AbortSignal.timeout) return AbortSignal.timeout(ms); const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
@@ -66,11 +68,12 @@ async function skrotPinu(pin, sol) {
   return [...new Uint8Array(w)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 const losowaSol = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, '0')).join('');
-const USTAWIENIA = { wiek: 6, jezyk: 'pl', limitMin: 10, dziennieMin: 30, wariant: 'auto', napisy: true, spokojnie: false, mikrofon: false, sluchaDalej: false, ton: 1.16, tempo: 1 };
+const USTAWIENIA = { wiek: 6, jezyk: 'pl', limitMin: 10, dziennieMin: 30, wariant: 'auto', napisy: true, spokojnie: false, mikrofon: false, sluchaDalej: false, ton: 1.16, tempo: 1, ai: false };
+const CZEKAM_NA_DOROSLEGO_S = 90;
 export class Sam extends EventTarget {
-  /** wolnoBezPinu: tylko strona testowa z linku, gdzie dorosły może świadomie pominąć PIN. ucho: słuch w samym telefonie (ucho.js), tylko w wydaniu dla rodzin. glos: własny głos w aplikacji na Androida (glos-telefon.js). */
-  constructor({ wolnoBezPinu = false, ucho = null, glos = null } = {}) {
-    super(); this.rodzaj = 'sam'; this.wolnoBezPinu = wolnoBezPinu; this.jest = true; this.z = magazyn.wez(); this.koniecO = 0; this.pinNaChwile = ''; this.wlasny = glos;
+  /** wolnoBezPinu: tylko strona testowa z linku, gdzie dorosły może świadomie pominąć PIN. ucho: słuch w samym telefonie (ucho.js), tylko w wydaniu dla rodzin. glos i rozum: własny głos i AI w aplikacji na Androida (glos-telefon.js, rozum-telefon.js). */
+  constructor({ wolnoBezPinu = false, ucho = null, glos = null, rozum = null } = {}) {
+    super(); this.rodzaj = 'sam'; this.wolnoBezPinu = wolnoBezPinu; this.jest = true; this.z = magazyn.wez(); this.koniecO = 0; this.pinNaChwile = ''; this.wlasny = glos; this.rozum = rozum; this.zgoda = null; this.nrZgody = 0; this.rozmawiali = null;
     this.dzieci = new Dzieci(this.z.dzieci, (d) => { this.z = { ...this.z, dzieci: d }; magazyn.daj(this.z); });
     const u = { ...USTAWIENIA, ...this.z.ust, ...this.#zProfilu() };
     this.stan = { stan: 'spi', zostaloS: 0, dlugoscS: 0, wariant: this.#wariant(u), maPin: !!this.z.pin, dzieci: this.dzieci.lista.length, znaDom: !!this.z.dom, ust: u, mozliwosci: { sluch: 'brak', glos: 'tablet', model: false } };
@@ -90,15 +93,44 @@ export class Sam extends EventTarget {
     if (this.stan.stan !== 'aktywna') return; this.z = { ...this.z, dzien: this.#dzis(), sekundy: this.#zuzyte() + 1 }; if (this.z.sekundy % 15 === 0) magazyn.daj(this.z);
     const s = this.zostaloS(); if (s <= 0) return this.#usnij('czas'); if (s <= 60 && !this.ostrzezone && this.stan.dlugoscS >= 120) { this.ostrzezone = true; this.mozg.ostatniaMinuta = true; this.#nadaj('minuta'); }
   }
-  #usnij(powod) { if (this.stan.stan !== 'aktywna') return; const p = powod === 'pozegnanie' ? null : this.mozg.pozegnanie(); this.stan.stan = 'spi'; this.mozg = null; this.#drzemka(); magazyn.daj(this.z); this.#nadaj('stan', { ...this.stan, powod, ...(p ? { odp: this.#porcje(p) } : {}) }); }
-  /** Gdy nikt się nie bawi, słuch po chwili oddaje pamięć telefonu. */
-  #drzemka() { if (!this.ucho) return; clearTimeout(this.drzemie); this.drzemie = setTimeout(() => { if (this.stan.stan !== 'aktywna') this.ucho.uspij(); }, 20000); }
+  #usnij(powod) { if (this.stan.stan !== 'aktywna') return; const p = powod === 'pozegnanie' ? null : this.mozg.pozegnanie(); this.stan.stan = 'spi'; this.mozg = null; this.#rozstrzygnij({ co: 'przerwane' }); this.rozmawiali = null; this.#drzemka(); magazyn.daj(this.z); this.#nadaj('stan', { ...this.stan, powod, ...(p ? { odp: this.#porcje(p) } : {}) }); }
+  /** Gdy nikt się nie bawi, słuch i AI po chwili oddają pamięć telefonu. */
+  #drzemka() { if (!this.ucho && !this.rozum) return; clearTimeout(this.drzemie); this.drzemie = setTimeout(() => { if (this.stan.stan !== 'aktywna') { this.ucho?.uspij(); this.rozum?.uspij(); } }, 20000); }
   #p(t, jezyk = '') { return this.wlasny?.dziala ? { t, g: { t, jezyk } } : { t }; }
   #porcje(o) { return o && { ...o, porcje: porcje(o.tekst).map((t) => this.#p(t)), ...(o.ekran?.mow ? { ekran: { ...o.ekran, mow: o.ekran.mow.map((t) => this.#p(t)) } } : {}), ...(this.wlasny && o.powazne && o.tlum ? { tlum: { ...o.tlum, porcje: porcje(o.tlum.t).map((t) => this.#p(t, o.tlum.j)) } } : {}), ...(o.potem ? { potem: this.#porcje(o.potem) } : {}) }; }
-  async tura(d, odbierz) {
-    if (this.stan.stan !== 'aktywna') return odbierz({ typ: 'spi' }); const m = this.mozg, moze = d.tekst ? this.moze : null; this.moze = null;
-    const o = d.co === 'start' ? m.przywitanie() : d.co === 'zabawa' ? m.zacznij(d.nazwa) : d.co === 'cisza' ? m.nieSlysze() : d.co === 'minuta' ? m.zarazKoniec() : Number.isInteger(d.wybor) ? m.wybierz(d.wybor) : m.odpowiedz(d.tekst || '', moze) || m.awaryjnie(d.tekst || '');
-    m.powiedziane(o); this.wazne = dlaRodzica(o) || this.wazne; odbierz({ typ: 'odpowiedz', odp: this.#porcje(o), czasy: {} }); if (o.koniec) this.#usnij('pozegnanie');
+  async tura(d, odbierz, signal = null) {
+    if (this.stan.stan !== 'aktywna') return odbierz({ typ: 'spi' }); const m = this.mozg, moze = d.tekst ? this.moze : null, t0 = performance.now(); this.moze = null; m.zatwierdza = this.maAI(); m.maModel = m.zatwierdza && this.poAI; this.poAI = false;       // „A dlaczego?” zaraz po odpowiedzi AI też należy do AI
+    let o = d.co === 'start' ? m.przywitanie() : d.co === 'zabawa' ? m.zacznij(d.nazwa) : d.co === 'cisza' ? m.nieSlysze() : d.co === 'minuta' ? m.zarazKoniec() : Number.isInteger(d.wybor) ? m.wybierz(d.wybor) : m.odpowiedz(d.tekst || '', moze) || m.awaryjnie(d.tekst || '');
+    if (o.ogolna && d.tekst && this.maAI() && !(o = await this.#zAI(d.tekst, o, odbierz, signal))) return odbierz({ typ: 'przerwane' });
+    m.maModel = false; m.powiedziane(o); this.poAI = o.zrodlo === 'model'; this.wazne = dlaRodzica(o) || this.wazne; odbierz({ typ: 'odpowiedz', odp: this.#porcje(o), czasy: { razemMs: performance.now() - t0 } }); if (o.koniec) this.#usnij('pozegnanie');
+    this.rozmawiali = d.tekst && !o.prywatne && !o.powazne && !o.czyscKontekst && !m.byloPowazne ? [d.tekst.slice(0, 200), o.tekst.replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, '$1').slice(0, 200)] : null;
+  }
+
+  // ---- AI w samym telefonie: odzywa się tylko tam, gdzie Pandziczek nie ma nic gotowego, a każdą odpowiedź najpierw widzi dorosły
+  maAI() { return !!this.rozum?.gotowy && this.stan.ust.ai && this.stan.ust.jezyk !== 'de'; }
+  /** Zwraca odpowiedź do powiedzenia; zapas, gdy AI zawiodło; null, gdy dziecko w tym czasie zajęło się czymś innym. */
+  async #zAI(tekst, zapas, odbierz, signal) {
+    const m = this.mozg, zywa = () => !signal?.aborted && this.mozg === m && this.stan.stan === 'aktywna', stop = () => { this.rozum.przerwij(); this.#rozstrzygnij({ co: 'przerwane' }); }; signal?.addEventListener('abort', stop, { once: true });
+    const { wiek } = this.stan.ust, fakty = faktyDo(tekst, wiek), z = { tekst, fakty, poprzednio: this.rozmawiali, wiek, pytania: m.wolnoPytac() };
+    try {
+      odbierz({ typ: 'mysli', odp: this.#porcje({ tekst: MYSLE[this.nrZgody % MYSLE.length], nastroj: 'pogoda' }) }); let w = null; try { w = await uloz(this.rozum, z); } catch { /* AI zawiodło: zostaje gotowa odpowiedź */ }
+      if (!zywa()) return null; if (!w) return zapas;
+      const d = await new Promise((ok) => {
+        const id = 'ai' + ++this.nrZgody, t = setTimeout(() => this.#rozstrzygnij({ co: 'brak' }), CZEKAM_NA_DOROSLEGO_S * 1000); this.zgoda = { id, tekst: w.tekst, z, proba: 1, ok: (x) => { clearTimeout(t); ok(x); } };
+        odbierz({ typ: 'czeka-na-rodzica', id, tutaj: true, pytanie: tekst, odpowiedz: w.tekst, fakty, odp: this.#porcje({ tekst: PYTAM, nastroj: 'pogoda' }) });
+      });
+      if (!zywa()) return null; m.czeka = null; m.echo = null; m.pytanPodRzad = 0;
+      if (d.co !== 'powiedz') return { tekst: ZAMIAST[d.co] || ZAMIAST.pomin, nastroj: 'pogoda', gest: 'glowka', zrodlo: 'rodzic' };
+      const [nastroj, gest] = nastrojZ(d.tekst); m.pytanPodRzad = /\?$/.test(d.tekst) ? 1 : 0; return { tekst: d.tekst, nastroj, gest, zrodlo: 'model' };
+    } finally { signal?.removeEventListener('abort', stop); }
+  }
+  #rozstrzygnij(d) { const o = this.zgoda; this.zgoda = null; o?.ok(d); }
+  /** Dorosły zdecydował: powiedz, inaczej albo pomin. */
+  async decyzja(id, co) {
+    const o = this.zgoda; if (!o || o.id !== id) throw new BladApi('juz-po-wszystkim', 409);
+    if (co === 'powiedz') this.#rozstrzygnij({ co, tekst: o.tekst }); else if (co === 'pomin') this.#rozstrzygnij({ co });
+    else { const w = await uloz(this.rozum, { ...o.z, proba: o.proba }).catch(() => null); o.proba += 2; if (w && this.zgoda === o) o.tekst = w.tekst; return { ok: !!w, odpowiedz: o.tekst }; }
+    return { ok: true };
   }
   /** Dzisiejszy czas zabawy na tym urządzeniu, w minutach. */
   minutyDzis() { return Math.round(this.#zuzyte() / 60); }
@@ -107,7 +139,7 @@ export class Sam extends EventTarget {
   /** Nagranie zostaje w telefonie: słucha go nasz własny program w osobnym wątku. moze: zdanie, o które trzeba dopytać („Dobrze słyszę…?”). */
   async sluch(wav) { this.moze = null; if (!this.maSluch()) return ''; const c = this.mozg?.czeka, w = await this.ucho.rozpoznaj(wav, { drugi: this.stan.ust.jezyk === 'de' ? 'de' : '', teraz: coTeraz(c) }); this.moze = w.moze || null; return w.tekst.slice(0, 400); }
   maSluch() { return !!this.ucho?.gotowe && this.stan.ust.mikrofon; }
-  async glos(g) { return (g && this.wlasny?.daj(g.t, { jezyk: g.jezyk, tempo: this.stan.ust.tempo })) || null; } cisza() { this.wlasny?.przerwij(); } przerwij() {} async koniec() { this.#usnij('dziecko'); } pomiar() {}
+  async glos(g) { return (g && this.wlasny?.daj(g.t, { jezyk: g.jezyk, tempo: this.stan.ust.tempo })) || null; } cisza() { this.wlasny?.przerwij(); } przerwij() { this.#rozstrzygnij({ co: 'przerwane' }); } async koniec() { this.#usnij('dziecko'); } pomiar() {}
 
   async wejdz(pin) {
     const t = Date.now(), { bledy = 0, blokada = 0 } = this.z, czekaj = (doo) => { throw new BladApi('pin-czekaj', 403, { czekajS: Math.ceil((doo - t) / 1000) }); }; if (t < blokada) czekaj(blokada);
@@ -130,7 +162,7 @@ export class Sam extends EventTarget {
       this.koniecO += wiecej * 1000; this.stan = { ...this.stan, zostaloS: this.zostaloS(), dlugoscS: this.stan.dlugoscS + wiecej }; this.ostrzezone = false; this.mozg.ostatniaMinuta = false; this.#nadaj('stan', { ...this.stan, powod: 'przedluzona' }); return { ok: true, sekundy: wiecej };
     }
     if (dzien < 60) throw new BladApi('limit-dzienny', 409);
-    const s = Math.min(dzien, minuty * 60); this.stan = { ...this.stan, stan: 'aktywna', zostaloS: s, dlugoscS: s, wariant: this.#wariant(this.stan.ust) }; this.koniecO = performance.now() + s * 1000; this.ostrzezone = false; if (this.maSluch()) this.ucho.obudz().catch(() => {});       // uszka budzą się w czasie powitania
+    const s = Math.min(dzien, minuty * 60); this.stan = { ...this.stan, stan: 'aktywna', zostaloS: s, dlugoscS: s, wariant: this.#wariant(this.stan.ust) }; this.koniecO = performance.now() + s * 1000; this.ostrzezone = false; if (this.maSluch()) this.ucho.obudz().catch(() => {}); if (this.maAI()) this.rozum.obudz();       // uszka i AI budzą się w czasie powitania
     this.mozg = new Mozg({ wiek: this.stan.ust.wiek, wariant: this.stan.wariant, dzieci: this.dzieci }); this.#nadaj('stan', { ...this.stan, powod: 'start' }); return { ok: true, sekundy: s };
   }
   wyjdz() { this.#drzemka(); } przeczytane() { this.wazne = null; } async ustaw(u) { const d = this.dzieci.teraz(); if (d && 'wiek' in u) this.dzieci.zmien(d.id, { wiek: u.wiek }); this.stan.ust = { ...this.stan.ust, ...u }; this.stan.wariant = this.#wariant(this.stan.ust); this.z = { ...this.z, ust: { ...this.z.ust, ...u } }; magazyn.daj(this.z); this.#nadaj('stan', { ...this.stan }); }

@@ -41,7 +41,7 @@ export function tekstOpinii(o, t) {
   const odp = pytania(t.jezyk, !!t.sluch?.ile).filter(([k]) => o[k]).map(([k, , , slowa, nazwa]) => `${nazwa}: ${slowa[o[k]]}`), nazwy = Object.fromEntries(['male', 'srednie', 'duze'].flatMap((g) => [...zabawyDla(g), ...zabawyDla(g, 'de')])), uwagi = bezImion(o.uwagi, t.imiona).replace(/\s+\n/g, '\n').trim();
   const bawil = Object.entries(t.zabawy || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${nazwy[k] || k} ${n}`).join(', ');
   return [`Pandziczek AI ${WERSJA}: opinia testera`, ...odp, ...(o.wiek ? [`Wiek dziecka: ${LATA[o.wiek]}`] : []), ...(uwagi ? ['', 'Uwagi:', uwagi] : []), '', 'Dane techniczne',
-    `Urządzenie: ${t.urzadzenie}`, `Ekran: ${t.ekran}${t.ikonka ? ', z ikonki na ekranie' : ', w przeglądarce'}`, `Postać: ${t.postac}`, `Głos: ${t.glos}`, ...(t.sluch ? [`Słuch: ${t.sluch.opis}`] : []), ...(t.jezyk === 'de' ? ['Podpowiedzi: po niemiecku'] : []),
+    `Urządzenie: ${t.urzadzenie}`, `Ekran: ${t.ekran}${t.ikonka ? ', z ikonki na ekranie' : ', w przeglądarce'}`, `Postać: ${t.postac}`, `Głos: ${t.glos}`, ...(t.sluch ? [`Słuch: ${t.sluch.opis}`] : []), ...(t.ai ? [`AI: ${t.ai}`] : []), ...(t.jezyk === 'de' ? ['Podpowiedzi: po niemiecku'] : []),
     ...(t.minuty == null ? [] : [`Zabawa dziś: ${t.minuty} min`]), ...(bawil ? [`Wybrane zabawy: ${bawil}`] : []), ...(t.bezOdp ? [`Nie umiał odpowiedzieć: ${t.bezOdp} ${odmien(t.bezOdp, ['raz', 'razy', 'razy'])}`] : []), ...(t.bledy?.length ? [`Błędy: ${t.bledy.join(' | ')}`] : [])].join('\n');
 }
 

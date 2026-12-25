@@ -7,6 +7,7 @@ import { opinia, urzadzenie } from './opinia.js';
 import { jakDodacGlos } from './glos.js';
 import { listaZrodel } from './zrodla.js';
 import { sluchDlaDoroslego } from './ucho-strona.js';
+import { rozumDlaDoroslego } from './rozum-strona.js';
 
 const $ = (id) => document.getElementById(id);
 export const pinSlaby = (p) => !/^\d{4,8}$/.test(p) || /^(\d)\1+$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p);
@@ -64,10 +65,11 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
     $('dor-dziecko').replaceChildren(el('h2', { textContent: `Ważne dni: ${nazwaDziecka(d)}` }), listaDni({ dziecko: d, opisz, plik: zRodzica() ? 'api/rodzic/kalendarz?id=' + d.id : null, usun: async (wpis) => { await S.pol.dziecko('usun-date', { id: d.id, wpis }); wazneDni(); } }), el('div', { className: 'rzad' }, wroc));
   }
   $('dor-dodaj').addEventListener('click', () => profil()); $('dor-zmien').addEventListener('click', () => profil(kto())); $('dor-dni').addEventListener('click', wazneDni);
-  const strona = (tytul, ...tresc) => { widok('dor-dziecko'); const wroc = el('button', { type: 'button', textContent: 'Wróć' }); wroc.addEventListener('click', () => { glos.stop(); sluch.schowaj(); panel(); }); $('dor-dziecko').replaceChildren(el('h2', { textContent: tytul }), el('div', { className: 'rzad' }, wroc), ...tresc); wroc.focus(); };
+  const strona = (tytul, ...tresc) => { widok('dor-dziecko'); const wroc = el('button', { type: 'button', textContent: 'Wróć' }); wroc.addEventListener('click', () => { glos.stop(); sluch.schowaj(); ai.schowaj(); panel(); }); $('dor-dziecko').replaceChildren(el('h2', { textContent: tytul }), el('div', { className: 'rzad' }, wroc), ...tresc); wroc.focus(); };
   $('dor-postepy').addEventListener('click', () => { const d = kto(); if (d) strona(d.imie ? `Czego uczy się ${d.imie}` : 'Czego uczy się dziecko', postepy({ dziecko: d, minuty: S.pol.minutyDzis?.() ?? null })); });
   $('dor-zrodla').addEventListener('click', () => strona('Skąd Pandziczek to wie', listaZrodel()));
   const sluch = sluchDlaDoroslego({ S, el, mikrofon, glos, strona, nazwa: nazwaUrzadzenia, naPanelu: () => { if (okno.open && !$('dor-panel').hidden) oSluchu(); } }); for (const b of ['dor-ucho', 'dor-sluch']) $(b).addEventListener('click', () => sluch.otworz());
+  const ai = rozumDlaDoroslego({ S, el, strona, nazwa: nazwaUrzadzenia, naPanelu: () => { if (okno.open && !$('dor-panel').hidden) oAI(); } }), oAI = () => { const t = ai.panel(); $('dor-ai').hidden = !t; $('dor-ai').textContent = t || ''; }; $('dor-ai').addEventListener('click', () => ai.otworz());
 
   // ---- głos urządzenia i opinia testera
   $('dor-glos').addEventListener('click', () => {
@@ -80,7 +82,7 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
   const oUrzadzeniu = () => {
     const p = S.postac.plynnosc?.(), g = glos.opis(), dom = S.pol.rodzaj === 'dom', ulamek = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
     return { urzadzenie: urzadzenie(navigator.userAgent, { dotyk: navigator.maxTouchPoints, model }), ekran: `${innerWidth}×${innerHeight}, gęstość ${ulamek(devicePixelRatio || 1)}`, ikonka: zIkonki(), postac: !p ? 'obrazek, bez 3D' : p.klatek ? `3D, ${p.klatek} klatek na sekundę, ostrość ${p.ostrosc}%` : '3D, płynność jeszcze niezmierzona',
-      glos: (dom && S.pol.stan.mozliwosci.glos === 'dziala' ? 'z domowego komputera' : S.pol.wlasny?.dziala ? `własny, w telefonie${S.pol.wlasny.ost ? ` (${S.pol.wlasny.ost.ms} ms na ${S.pol.wlasny.ost.dzwiek} ms mowy)` : ''}` : g.pl || 'brak polskiego głosu') + (g.nieme ? `, nie ruszył: ${g.nieme}` : ''), jezyk: kto()?.jezyk, minuty: S.pol.minutyDzis?.(), zabawy: S.zabawy, bezOdp: S.bezOdp, bledy: S.bledy, imiona: dzieci().flatMap((d) => [d.imie, d.wolacz]), sluch: dom ? null : sluch.raport() };
+      glos: (dom && S.pol.stan.mozliwosci.glos === 'dziala' ? 'z domowego komputera' : S.pol.wlasny?.dziala ? `własny, w telefonie${S.pol.wlasny.ost ? ` (${S.pol.wlasny.ost.ms} ms na ${S.pol.wlasny.ost.dzwiek} ms mowy)` : ''}` : g.pl || 'brak polskiego głosu') + (g.nieme ? `, nie ruszył: ${g.nieme}` : ''), jezyk: kto()?.jezyk, minuty: S.pol.minutyDzis?.(), zabawy: S.zabawy, bezOdp: S.bezOdp, bledy: S.bledy, imiona: dzieci().flatMap((d) => [d.imie, d.wolacz]), ai: dom ? null : ai.raport(), sluch: dom ? null : sluch.raport() };
   };
   $('dor-opinia').addEventListener('click', async () => { try { model ||= (await navigator.userAgentData?.getHighEntropyValues?.(['model']))?.model || ''; } catch { /* przeglądarka nie podaje */ } strona('Jak poszło?', opinia({ dane: oUrzadzeniu, wiek: kto()?.wiek, jezyk: kto()?.jezyk, sluchal: !!sluch.raport()?.ile })); });
   $('dor-zmien-pin').addEventListener('click', () => { widok('dor-pin'); $('pin-blad').textContent = ''; $('pin-klawisze').hidden = $('pin-kropki').hidden = false; nowy = { krok: 1 }; krok('Nowy PIN', 'Od 4 do 8 cyfr.'); opcje(link('Wróć', () => { nowy = null; panel(); })); });
@@ -98,7 +100,7 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
     pola('dor-wariant', 'wariant', [['auto', 'Sam wybiera'], ['zwykly', 'Zwykły'], ['swiateczny', 'Świąteczny']], S.pol.stan.wariantUst || u.wariant || 'auto', (w) => ustaw({ wariant: w }));
     if (sam) pola('dor-dzien', 'dzien', [[30, '30 min'], [45, '45 min'], [60, '60 min'], [90, '90 min']], u.dziennieMin, (m) => ustaw({ dziennieMin: Number(m) })); $('dor-dzien').hidden = !sam || trwa; $('dor-glos').hidden = !sam; $('dor-zmien-pin').hidden = !sam || S.pol.stan.znaDom; $('dor-zmien-pin').textContent = S.pol.stan.maPin ? 'Zmień PIN' : 'Ustaw PIN';
     $('dor-czas').hidden = trwa; $('dor-start').textContent = trwa ? 'Jeszcze 5 minut' : 'Zacznij zabawę'; $('dor-koniec').hidden = !trwa; $('dor-wiecej').hidden = !dom; $('dor-wyczysc').hidden = dom || bez; delete $('dor-wyczysc').dataset.pewne; $('dor-wyczysc').textContent = 'Wyczyść dane'; $('dor-zainstaluj').hidden = !zaproszenie;
-    const min = Math.ceil(S.pol.zostaloS() / 60); $('dor-info').textContent = trwa ? `Do końca zostało około ${min} min.` : dom ? (S.pol.stan.mozliwosci.model ? 'Bądźcie blisko: to wersja testowa.' : 'Model AI teraz nie odpowiada, więc Pandziczek zna tylko gotowe odpowiedzi.') : 'Bez domowego komputera Pandziczek nie słucha i nie rozmawia o wszystkim. Działają zabawy, bajki i pisanie.' + bezGlosu(); oSluchu();
+    const min = Math.ceil(S.pol.zostaloS() / 60); $('dor-info').textContent = trwa ? `Do końca zostało około ${min} min.` : dom ? (S.pol.stan.mozliwosci.model ? 'Bądźcie blisko: to wersja testowa.' : 'Model AI teraz nie odpowiada, więc Pandziczek zna tylko gotowe odpowiedzi.') : 'Bez domowego komputera Pandziczek nie słucha i nie rozmawia o wszystkim. Działają zabawy, bajki i pisanie.' + bezGlosu(); oSluchu(); oAI();
     $('dor-wazne').hidden = !S.pol.wazne; $('dor-wazne').textContent = S.pol.wazne?.tekst || '';
     if (!odswiezony) $('dor-start').focus();
   }
@@ -109,7 +111,7 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
   });
   $('dor-koniec').addEventListener('click', async () => { try { await S.pol.sesja('koniec'); } catch (e) { $('dor-info').textContent = opisz(e); return; } zamknij(); });
   $('dor-wyczysc').addEventListener('click', () => { if ($('dor-wyczysc').dataset.pewne) return odNowa(); $('dor-wyczysc').dataset.pewne = 1; $('dor-wyczysc').textContent = 'Na pewno? Usunie PIN, profile i ważne dni'; });
-  okno.addEventListener('close', async () => { if (!$('dor-wazne').hidden) { $('dor-wazne').hidden = true; await S.pol.przeczytane(); } sluch.schowaj(); S.pol.wyjdz(); zamkniete(); });
+  okno.addEventListener('close', async () => { if (!$('dor-wazne').hidden) { $('dor-wazne').hidden = true; await S.pol.przeczytane(); } sluch.schowaj(); ai.schowaj(); S.pol.wyjdz(); zamkniete(); });
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); zaproszenie = e; }); $('dor-zainstaluj').addEventListener('click', async () => { await zaproszenie?.prompt(); zaproszenie = null; $('dor-zainstaluj').hidden = true; });
 
   function otworz() { if (okno.open) return; schowajPowazne(); if (S.pol.bezPinu) { okno.showModal(); return poWejsciu(); } pokazPin(); okno.showModal(); }
@@ -120,7 +122,7 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
 
   // ---- zgoda na odpowiedź modelu, gdy rodzic siedzi obok (opcja)
   let teraz = null, tz = 0;
-  function pokazZgode(z) { if (!z) { teraz = null; if (zgoda.open) zgoda.close(); return; } teraz = z; $('zg-pytanie').textContent = `Dziecko: „${z.pytanie}”`; $('zg-odpowiedz').textContent = z.odpowiedz; if (!zgoda.open) zgoda.showModal(); }
+  function pokazZgode(z) { if (!z) { teraz = null; if (zgoda.open) zgoda.close(); return; } teraz = z; $('zg-pytanie').textContent = `Dziecko: „${z.pytanie}”`; $('zg-odpowiedz').textContent = z.odpowiedz; $('zg-skad').hidden = !z.fakty; $('zg-skad').textContent = !z.fakty ? '' : z.fakty.length ? `Nasze sprawdzone wiadomości: ${z.fakty.join(' ')}` : 'AI mówi to z głowy, więc może się mylić. Jeśli coś się nie zgadza, wybierz „Inaczej” albo „Pomiń”.'; if (!zgoda.open) zgoda.showModal(); }
   const decyduj = async (co) => { const z = teraz; if (!z) return; for (const b of zgoda.querySelectorAll('button')) b.disabled = true; try { const w = await S.pol.decyzja(z.id, co); if (co === 'inaczej') { if (w.odpowiedz) $('zg-odpowiedz').textContent = w.odpowiedz; } else pokazZgode(null); } catch { pokazZgode(null); } for (const b of zgoda.querySelectorAll('button')) b.disabled = false; };
   $('zg-tak').addEventListener('pointerdown', () => { $('zg-tak').classList.add('trzymane'); tz = setTimeout(() => { $('zg-tak').classList.remove('trzymane'); decyduj('powiedz'); }, 1200); }); for (const z of ['pointerup', 'pointerleave', 'pointercancel']) $('zg-tak').addEventListener(z, () => { clearTimeout(tz); $('zg-tak').classList.remove('trzymane'); });
   $('zg-tak').addEventListener('click', (e) => { if (e.detail === 0) decyduj('powiedz'); }); $('zg-inaczej').addEventListener('click', () => decyduj('inaczej')); $('zg-nie').addEventListener('click', () => decyduj('pomin')); zgoda.addEventListener('cancel', (e) => e.preventDefault());

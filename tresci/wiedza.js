@@ -687,7 +687,7 @@ export const O_MNIE = [
   { id: 'smieszne-przezwiska', w: ['=jestes+=kupa|=kupka|kupsk|smierdz|burak|ziemniak|kartofel|=jajo|pierdz'], z: 1, n: 'smiech', g: 'chichot', t: 'Hihihi! Sprawdzałem w lustrze i wyszło, że jednak jestem Pandziczkiem. Ale masz pomysły!' },
   { id: 'spiewaj', w: ['zaspiewa|spiewa|piosenk'], n: 'smiech', g: 'podskok',
     t: 'La, la, la! Bambus rośnie hen, do nieba, więcej w życiu mi nie trzeba. Tylko brzuszek burczy: burr! Bo pierożków zjadłbym sznur!' },
-  { id: 'taniec', w: ['zatancz|tancz|=taniec'], bez: '=tancze|tanczyl|zatanczyl|tancerk', n: 'smiech', g: 'podskok', r: 'taniec',
+  { id: 'taniec', w: ['zatancz|potancz|tancz|=taniec'], bez: '=tancze|tanczyl|zatanczyl|tancerk', n: 'smiech', g: 'podskok', r: 'taniec',
     t: 'Uwaga, tańczę! Raz w lewo, raz w prawo i hop! Oby łapki mi się nie poplątały. Hihihi! Patrz!' },
   { id: 'twoj-przyjaciel', w: ['twoj|twoi+przyjaciel|koleg', 'masz+przyjaciol|koleg'], n: 'radosc',
     t: 'Mam mnóstwo bajkowych kolegów, na przykład pluszowego zajączka z mojego pokoiku. A ty masz obok siebie prawdziwych ludzi i to jest najfajniejsze!' },

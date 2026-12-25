@@ -2,6 +2,7 @@
 import { Pandziczek } from './postac.js';
 import { Glos } from './glos.js';
 import { wlasnyGlos } from './glos-telefon.js';
+import { rozumTelefonu } from './rozum-telefon.js';
 import { Mikrofon } from './mikrofon.js';
 import { Dom, Sam, api, swieta } from './polaczenie.js';
 import { IKONY, dzialyDla } from './ikony.js';
@@ -210,7 +211,7 @@ class Kolejka {
 
 // ------------------------------------------------------------------ rozmowa
 
-function nowaTura({ zostaw = false, zostawObraz = false } = {}) { S.nr++; S.abort?.abort(); S.abort = null; glos.stop(); S.pol?.cisza?.(); mikrofon.przerwij(); S.postac.oddychaj(null); if (!zostaw) wyczysc({ zostawObraz }); return S.nr; }
+function nowaTura({ zostaw = false, zostawObraz = false } = {}) { S.nr++; S.abort?.abort(); S.abort = null; glos.stop(); S.pol?.cisza?.(); mikrofon.przerwij(); dorosly.zgoda(null); S.postac.oddychaj(null); if (!zostaw) wyczysc({ zostawObraz }); return S.nr; }
 function przerwij() { const praca = S.stan === 'mysli'; nowaTura({ zostaw: S.stan === 'mowi' }); if (praca) S.pol.przerwij(); podswietl(-1); ustaw('czeka'); }
 
 /** Dorosły otwiera swoje okno zaraz po poważnej sprawie: słowa dziecka i odpowiedź znikają z ekranu, a Pandziczek milknie. Dorosły widzi tylko znak. */
@@ -360,7 +361,7 @@ for (const [z, f] of [['error', (e) => e.message], ['unhandledrejection', (e) =>
 
 /** Szuka domowego komputera; bez niego Pandziczek bawi się tym, co ma na tablecie. */
 export async function polaczSie() {
-  if (WYDANIE) return podlacz(new Sam({ wolnoBezPinu: WYDANIE === 'link', ucho: WYDANIE === 'lekka' ? uchoTelefonu() : null, glos: WYDANIE === 'lekka' ? wlasnyGlos() : null }));
+  if (WYDANIE) return podlacz(new Sam({ wolnoBezPinu: WYDANIE === 'link', ucho: WYDANIE === 'lekka' ? uchoTelefonu() : null, glos: WYDANIE === 'lekka' ? wlasnyGlos() : null, rozum: WYDANIE === 'lekka' ? rozumTelefonu() : null }));
   const s = await Dom.znajdz(); if (!s) return podlacz(new Sam()); const token = /[#&]polacz=([\w-]+)/.exec(location.hash)?.[1];
   if (token) { history.replaceState(null, '', location.pathname); try { await api('api/paruj', { zeton: token, nazwa: nazwaUrzadzenia() }); return polaczSie(); } catch { dorosly.laczenie('Ten kod już wygasł. Pokaż na komputerze nowy.'); return podlacz(new Sam()); } }
   if (s.niesparowane) { dorosly.laczenie(); return podlacz(new Sam()); }
