@@ -100,7 +100,7 @@ export function doCzytania(t) {
     .replace(/\b116\s?111\b/g, 'sto szesnaście, sto jedenaście').replace(/\b112\b/g, 'sto dwanaście')
     .replace(/\b800\s?12\s?12\s?12\b/g, 'osiemset, dwanaście, dwanaście, dwanaście'))
     .replace(/\bAI\b/g, 'ej aj').replace(/\bnp\./gi, 'na przykład').replace(/\bitd\./gi, 'i tak dalej').replace(/\bczyli:/gi, 'czyli')
-    .replace(/[„”"«»()*_#~]/g, '').replace(/\s*[—–]\s*/g, ', ').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
+    .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200d\ufe0f\u20e3]+/gu, ' ').replace(/[„”"«»()*_#~]/g, '').replace(/\s*[—–]\s*/g, ', ').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
 }
 
 const ANG = /\[\[([^|\]]+)\|([^\]]+)\]\]/g;

@@ -15,6 +15,9 @@ import { NA_EKRANIE_DE, POLKA_DE, DZIALY_DE } from './tresci/niemiecki.js';
 import { Plakat } from './plakat.js';
 import { podlaczDoroslego } from './dorosly.js';
 import { uchoTelefonu } from './ucho.js';
+import { laczeTelefonu } from './lacze.js';
+import { odRodzica } from './poczta.js';
+import { bambus } from './bambus.js';
 
 const $ = (id) => document.getElementById(id), spij = (ms) => new Promise((r) => setTimeout(r, ms));
 export const el = (znacznik, wlasnosci = {}, ...dzieci) => { const e = Object.assign(document.createElement(znacznik), wlasnosci); e.append(...dzieci); return e; };
@@ -119,7 +122,7 @@ function uloz() {
   if (!poziom && obraz) { const dw = Math.min(w - 24, 720), zwykle = pasek + Math.min(h * .25, 330), H = miescObraz(dw, h * .62 - 12 - pasek, Math.max(150, h * .34)); px('--dw', dw); stan(Math.max(zwykle, Math.min(h * .62, pasek + 12 + H))); }
   else if (!poziom && !d.hidden && P.glowaEkran()) { px('--dw', Math.min(w - 24, 720)); const czubek = P.glowaEkran().gora, brak = dopasujTekst(czubek - 12 - pasek); if (brak > 0) stan(Math.min(czubek + brak, h * .62)); }
   const b = P.brzuszek(), g = P.glowaEkran(); if (!b) return;
-  const bs = Math.max(78, Math.min(b.rx * .92, 236)), pod = Math.max(34, bs * .06 + Math.max(16, Math.min(26, bs * .165)) * (poNiem() ? 2.4 : 1.5) + 2), by = Math.min(b.y, h - bs * .5 - (poziom ? pod : jestW ? wyb.offsetHeight + dol + 12 : pisze ? 90 : pod)), bok = !poziom && by - bs * .5 < g.y + g.r * .66;       // na małym ekranie przycisk schodzi na bok, żeby nie zasłaniał pyszczka
+  px('--mx', w - $('dorosly').offsetLeft + 8); const bs = Math.max(78, Math.min(b.rx * .92, 236)), pod = Math.max(34, bs * .06 + Math.max(16, Math.min(26, bs * .165)) * (poNiem() ? 2.4 : 1.5) + 2), by = Math.min(b.y, h - bs * .5 - (poziom ? pod : jestW ? wyb.offsetHeight + dol + 12 : pisze ? 90 : pod)), bok = !poziom && by - bs * .5 < g.y + g.r * .66;       // na małym ekranie przycisk schodzi na bok, żeby nie zasłaniał pyszczka
   S.brzuchX = bok ? w - bs * .5 - 12 : b.x; px('--bs', bs); px('--bx', S.brzuchX); px('--by', by); srodekPodpisu(); document.body.classList.toggle('bok', bok);
   if (poziom) {
     const x = w - kol + 4, szer = kol - 20; r.setProperty('--wtx', '0'); px('--wx', x); px('--ww', szer); r.setProperty('--wy', 'auto'); px('--wd', pisze ? 84 : dol);
@@ -156,13 +159,10 @@ function dopasujTekst(max) {
 /** Pokazuje gotową treść bez głosu i bez czasu; używa tego tylko test układu. */
 export async function pokazDoTestu(o) { ustaw('mowi'); bezObrazu(); if (/globus|flaga|porownanie/.test(o.ekran?.typ)) await wczytajObraz(); pokazEkran(o.kartki ? { ekran: { typ: 'kalendarz', wpisy: o.kartki } } : o); pokazTlum(o.tlum?.t, o.tlum?.j); pokazTekst(o.tekst); pokazWybor(o.wybor, null, o.wyborTlum); podpis(o.podpis || ''); }
 
-const LISC = '<path d="M0 0c5-7 13-8 18-6-3 6-10 9-18 6z" fill="#6e9f4e" stroke="#2f5128" stroke-width="1.5" stroke-linejoin="round"/>';
 let zegarOstatni = '';
 function zegar() {
   const s = S.pol?.zostaloS() || 0, z = $('zegar'); z.hidden = !(S.obudzony && s > 0); if (z.hidden) return;
-  const ile = Math.min(8, Math.max(4, Math.round(S.pol.stan.dlugoscS / 60))), pelne = (s / S.pol.stan.dlugoscS) * ile, min = Math.ceil(s / 60), klucz = ile + ':' + Math.round(pelne * 6) + ':' + min; if (klucz === zegarOstatni) return; zegarOstatni = klucz;
-  let w = ''; for (let i = 0; i < ile; i++) { const x = 3 + i * 18, c = Math.max(0, Math.min(1, pelne - i)); w += `<rect x="${x}" y="15" width="16.500" height="16" rx="4.500" fill="#fbf4ec" stroke="#2f5128" stroke-width="1.800"/>` + (c > .04 ? `<rect x="${x + 1.6}" y="16.600" width="${(13.3 * c).toFixed(1)}" height="12.800" rx="3" fill="#6e9f4e"/>` : ''); }
-  z.innerHTML = `<svg viewBox="0 0 ${ile * 18 + 22} 40" aria-hidden="true">${w}<g transform="translate(${Math.max(8, Math.min(ile, pelne) * 18)} 15)">${LISC}</g></svg>`; z.setAttribute('aria-label', `Do końca zabawy: około ${min} min`);
+  const b = bambus(s, S.pol.stan.dlugoscS); if (b.klucz === zegarOstatni) return; zegarOstatni = b.klucz; z.innerHTML = b.svg; z.setAttribute('aria-label', `Do końca zabawy: około ${b.min} min`);
 }
 
 // ------------------------------------------------------------------ mówienie
@@ -218,6 +218,7 @@ function przerwij() { const praca = S.stan === 'mysli'; nowaTura({ zostaw: S.sta
 function schowajPowazne() { if (!S.powazne) return; S.powazne = false; nowaTura(); podswietl(-1); ustaw('czeka'); }
 
 export async function zapytaj(dane, { uslyszane = '', czasy = null, zostawObraz = false } = {}) {
+  rodzic.przerwane();
   const nr = nowaTura({ zostawObraz }), kol = new Kolejka(), abort = (S.abort = new AbortController()), t0 = performance.now(); let final = null, blad = null, zagaj = 0, dzwiek = 0;
   if (dane.co === 'zabawa') { const z = dane.nazwa.split(':')[0]; S.zabawy[z] = (S.zabawy[z] || 0) + 1; }                       // same nazwy zabaw, do opinii testera; znikają razem ze stroną
   S.powazne = false; ustaw('mysli'); namysl(nr); if (uslyszane) { $('uslyszane').textContent = uslyszane; $('uslyszane').hidden = false; }
@@ -244,6 +245,7 @@ async function poTurze(odp) {
   if (S.zachec && !maMikrofon()) pisanie(true);                                                       // bez mikrofonu dziecko pisze, więc pole czeka gotowe
   if (!S.trzymaj) setTimeout(() => { if (nr === S.nr) S.postac.nastroj('pogoda'); }, 2500);
   if (S.minuta) { S.minuta = false; return zapytaj({ co: 'minuta' }); }
+  if (rodzic.poTurze()) return;
   if (ust().sluchaDalej && maMikrofon() && odp && !odp.powazne) { await spij(350); if (nr === S.nr && S.stan === 'czeka') sluchaj({ cicho: true }); return; }
   ruchPo(odp);
 }
@@ -255,10 +257,10 @@ async function sluchaj({ cicho = false } = {}) {
   try { w = await mikrofon.sluchaj({ cisza: maly ? 1600 : 1300, brak: cicho ? 4000 : 7000, otwarty: () => glos.plim(true), poziom: (p) => document.body.style.setProperty('--poziom', p.toFixed(3)) }); }
   catch (e) { if (nr !== S.nr) return; S.bezMikrofonu = true; wstazka(e.name === 'NotAllowedError' ? 'Mikrofon jest zablokowany. Dorosły może go włączyć w ustawieniach tej strony.' : 'Nie widzę mikrofonu w tym urządzeniu.', 12000); return dopowiedz('Ojej, moje uszka nic nie słyszą! Wybierz zabawę na półeczce.'); }
   if (nr !== S.nr) return; if (w.powod === 'przerwane') return ustaw('czeka');
-  if (!w.wav) { if (cicho) return ustaw('czeka'); return zapytaj({ co: 'cisza' }); }
+  if (!w.wav) { if (cicho) return ustaw('czeka'); return S.odpis ? rodzic.cisza() : zapytaj({ co: 'cisza' }); }
   const od = performance.now(); S.uzycia++; ustaw('mysli'); let tekst = '';
   try { tekst = await S.pol.sluch(w.wav); } catch (e) { if (nr !== S.nr) return; if (e.kod === 'spi') return zasnij(); if (e.kod) return S.pol.maSluch() ? dopowiedz('Hmmm, moje uszka dopiero się budzą. Spróbujmy za chwileczkę!') : dopowiedz('Ojej, moje uszka nic nie słyszą! Wybierz zabawę na półeczce.'); if (await bezDomu()) return dopowiedz('Ojej, coś zaszumiało! Wybierz zabawę na półeczce.'); }
-  if (nr !== S.nr) return; if (!tekst) return zapytaj({ co: 'cisza' });
+  if (nr !== S.nr) return; if (!tekst) return S.odpis ? rodzic.cisza() : zapytaj({ co: 'cisza' }); if (S.odpis) return rodzic.uslyszane(tekst);
   zapytaj({ tekst }, { uslyszane: tekst, czasy: { od, sluchMs: performance.now() - od }, zostawObraz: true });
 }
 
@@ -282,8 +284,8 @@ async function poznanie() {
 
 let ekranCzuwa = null;
 async function czuwaj(tak) { if (document.featurePolicy?.allowsFeature('screen-wake-lock') === false) return; try { if (tak && !ekranCzuwa) { ekranCzuwa = await navigator.wakeLock?.request('screen'); ekranCzuwa?.addEventListener('release', () => { ekranCzuwa = null; }); } else if (!tak) { await ekranCzuwa?.release(); ekranCzuwa = null; } } catch { ekranCzuwa = null; } }
-export function zasnij() { nowaTura(); poznaje(false); S.obudzony = false; S.minuta = false; S.trzymaj = false; S.postac.nastroj('pogoda'); czuwaj(false); opisSnu(); ustaw('spi'); zegar(); wejdzNowa(); }
-function opisSnu() { const gotowy = S.pol.stan.stan === 'aktywna', pierwszy = pierwszyRaz(); $('obudz').textContent = pierwszy ? 'Dzień dobry!' : 'Obudź Pandziczka'; $('spi-opis').textContent = WYDANIE === 'link' ? 'To podgląd dla dorosłych. ' + (pierwszy ? 'Pandziczek się przedstawi i zapyta o dziecko.' : 'Pandziczek to bajkowa postać AI.') : pierwszy ? (WYDANIE === 'lekka' && IOS && !zIkonki() ? 'Dla dorosłego: najpierw dodaj ikonkę. Udostępnij ➜ Do ekranu początkowego.' : 'Pierwsze spotkanie jest dla dorosłego: Pandziczek się przedstawi i zapyta o dziecko.') : gotowy || S.pol.bezPinu ? 'Pandziczek to bajkowa postać AI. Już czeka na zabawę!' : 'Pandziczek to bajkowa postać AI. Żeby go obudzić, zawołaj kogoś dorosłego.'; }
+export function zasnij() { nowaTura(); rodzic.koniec(); poznaje(false); S.obudzony = false; S.minuta = false; S.trzymaj = false; S.postac.nastroj('pogoda'); czuwaj(false); opisSnu(); ustaw('spi'); zegar(); wejdzNowa(); }
+function opisSnu() { const gotowy = S.pol.stan.stan === 'aktywna', pierwszy = pierwszyRaz(); $('obudz').textContent = pierwszy ? 'Dzień dobry!' : 'Obudź Pandziczka'; $('spi-opis').textContent = WYDANIE === 'link' ? 'To podgląd dla dorosłych. ' + (pierwszy ? 'Pandziczek się przedstawi i zapyta o dziecko.' : 'Pandziczek to bajkowa postać AI.') : pierwszy ? (WYDANIE === 'lekka' && IOS && !zIkonki() ? 'Dla dorosłego: najpierw dodaj ikonkę. Udostępnij ➜ Do ekranu początkowego.' : 'Pierwsze spotkanie jest dla dorosłego: Pandziczek się przedstawi i zapyta o dziecko.') : gotowy || S.pol.bezPinu ? 'Pandziczek to bajkowa postać AI. Już czeka na zabawę!' : 'Pandziczek to bajkowa postać AI. Żeby go obudzić, zawołaj kogoś dorosłego.'; const z = rodzic.naSen(); if (z) $('spi-opis').textContent = z; }
 /** Pandziczek podchodzi z głębi pokoju i macha, a dopiero potem mówi „cześć”. Zwraca false, gdy w tym czasie ktoś zaczął coś innego. */
 async function wejdz() { ustaw('czeka'); const nr = nowaTura(); S.wchodzi = true; await S.postac.ruch('przychodzi', { czekaj: 1500 }); S.wchodzi = false; return nr === S.nr; }
 export async function obudz() {
@@ -304,7 +306,7 @@ function podlacz(pol) {
   pol.addEventListener('ucho', () => { if (pol === S.pol && S.stan === 'czeka') ustaw('czeka'); });                                // mikrofon na brzuszku pojawia się i znika razem ze słuchem
   pol.addEventListener('minuta', () => { if (pol === S.pol && S.obudzony) { if (S.stan === 'czeka') zapytaj({ co: 'minuta' }); else S.minuta = true; } });
   pol.addEventListener('polaczenie', ({ detail: jest }) => { clearTimeout(S.przerwa); if (jest && S.dom && S.pol !== S.dom) { S.pol = S.dom; wstazka('Domowy komputer wrócił. Można znowu rozmawiać.', 5000); if (S.stan !== 'spi') { if (S.dom.stan.stan !== 'aktywna') zasnij(); else if (S.stan === 'czeka') ustaw('czeka'); } } else if (!jest) S.przerwa = setTimeout(() => { if (S.pol === S.dom && !S.dom.jest && S.stan !== 'mysli') bezDomu(); }, 3500); });      // krótkie zacięcie Wi-Fi to jeszcze nie rozłączenie
-  pol.polacz();
+  pol.polacz(); if (pol.lacze) rodzic.podlacz(pol.lacze);
 }
 /** Zniknął domowy komputer: zostajemy przy gotowych zabawach z tabletu, z tym samym zegarem. */
 async function bezDomu() {
@@ -337,16 +339,17 @@ function brzuszek() {
   return maMikrofon() ? sluchaj() : polka(true);
 }
 
+const rodzic = odRodzica({ S, el, glos, odegraj, nowaTura, pokazWybor, ustaw, zapytaj, zasnij, obudz, opisSnu, uloz, wstazka, pisanie, podswietl, maMikrofon, schowajPolke, czuwaj });
 const dorosly = podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasnij, schowajPowazne, zamkniete: () => { if (S.poznaje && S.pol.stan.stan !== 'aktywna') zasnij(); }, wstazka, glos, zegar, WYDANIE, IOS, zIkonki, Sam, start: polaczSie });
 
 function obsluga() {
   wczytajObrazki(); for (const e of document.querySelectorAll('.obr')) ozdob(e);
   for (const e of document.querySelectorAll('[data-ik]')) if (e.classList.contains('ik')) e.innerHTML = IKONY[e.dataset.ik];
-  $('brzuch').addEventListener('click', brzuszek); $('obudz').addEventListener('click', obudz);
+  $('brzuch').addEventListener('click', brzuszek); $('obudz').addEventListener('click', () => (rodzic.pytanie() ? rodzic.popros() : obudz()));
   $('zabawy').addEventListener('click', () => { if (S.stan === 'mowi' || S.stan === 'slucha') przerwij(); polka(true); }); $('polka').querySelector('.schowaj').addEventListener('click', () => polka(false));
   $('pisz').addEventListener('click', () => { pisanie(true); $('pole').focus(); }); $('pisz-schowaj').addEventListener('click', () => pisanie(false));
   $('pole').addEventListener('blur', () => setTimeout(() => scrollTo(0, 0), 60));                      // iPhone po schowaniu klawiatury potrafi zostawić ekran przesunięty
-  $('pisanie').addEventListener('submit', (e) => { e.preventDefault(); const t = $('pole').value.trim(); if (!t) return; $('pole').value = ''; $('pole').blur(); pisanie(false); glos.odblokuj(); zapytaj({ tekst: t }, { uslyszane: t, zostawObraz: true }); });
+  $('pisanie').addEventListener('submit', (e) => { e.preventDefault(); const t = $('pole').value.trim(); if (!t) return; $('pole').value = ''; $('pole').blur(); pisanie(false); glos.odblokuj(); if (S.odpis) return void rodzic.uslyszane(t, { pewne: true }); zapytaj({ tekst: t }, { uslyszane: t, zostawObraz: true }); });
   $('postac').addEventListener('pointerdown', (e) => {
     if (!$('polka').hidden) return polka(false); if (S.stan === 'spi') return; S.postac.patrz(e.clientX, e.clientY); const g = S.postac.glowaEkran(), b = S.postac.brzuszek(); if (S.stan !== 'czeka' || !g) return;
     const wGlowie = Math.hypot(e.clientX - g.x, e.clientY - g.y) < g.r; if (wGlowie) S.postac.gest(Math.abs(e.clientX - g.x) > g.r * .74 ? 'sluchawki' : ['chichot', 'wech', 'przechyl', 'glowka'][Math.floor(Math.random() * 4)]); else if (Math.hypot((e.clientX - b.x) / b.rx, (e.clientY - b.y) / b.ry) < 1) S.postac.gest('chichot');
@@ -361,7 +364,7 @@ for (const [z, f] of [['error', (e) => e.message], ['unhandledrejection', (e) =>
 
 /** Szuka domowego komputera; bez niego Pandziczek bawi się tym, co ma na tablecie. */
 export async function polaczSie() {
-  if (WYDANIE) return podlacz(new Sam({ wolnoBezPinu: WYDANIE === 'link', ucho: WYDANIE === 'lekka' ? uchoTelefonu() : null, glos: WYDANIE === 'lekka' ? wlasnyGlos() : null, rozum: WYDANIE === 'lekka' ? rozumTelefonu() : null }));
+  if (WYDANIE) { const sam = new Sam({ wolnoBezPinu: WYDANIE === 'link', ucho: WYDANIE === 'lekka' ? uchoTelefonu() : null, glos: WYDANIE === 'lekka' ? wlasnyGlos() : null, rozum: WYDANIE === 'lekka' ? rozumTelefonu() : null }); if (WYDANIE === 'lekka') laczeTelefonu()?.podepnij(sam); return podlacz(sam); }
   const s = await Dom.znajdz(); if (!s) return podlacz(new Sam()); const token = /[#&]polacz=([\w-]+)/.exec(location.hash)?.[1];
   if (token) { history.replaceState(null, '', location.pathname); try { await api('api/paruj', { zeton: token, nazwa: nazwaUrzadzenia() }); return polaczSie(); } catch { dorosly.laczenie('Ten kod już wygasł. Pokaż na komputerze nowy.'); return podlacz(new Sam()); } }
   if (s.niesparowane) { dorosly.laczenie(); return podlacz(new Sam()); }

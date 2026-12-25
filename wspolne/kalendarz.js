@@ -2,6 +2,8 @@
 // Wszystko liczy zwykły kod, więc daty się zgadzają i nic nie trafia do modelu AI.
 import { uprosc, slownie, liczbyW } from './tekst.js';
 
+/** Kiedy Pandziczek sam zakłada czapkę Mikołaja: cały grudzień i do Trzech Króli. */
+export const swieta = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
 export const MIES_DOP = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
 export const MIES_MIA = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'];
 const MIES_MSC = ['styczniu', 'lutym', 'marcu', 'kwietniu', 'maju', 'czerwcu', 'lipcu', 'sierpniu', 'wrześniu', 'październiku', 'listopadzie', 'grudniu'];
