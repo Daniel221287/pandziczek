@@ -326,7 +326,7 @@ function pisanie(pokaz) { $('pole').placeholder = poNiem() ? 'Pisz tutaj · Schr
 /** Zabawy zależą od wieku, więc półka układa się na nowo, gdy bawi się inne dziecko. */
 function budujPolke() {
   const g = grupa(ust().wiek), j = ust().jezyk || 'pl', p = $('polka').querySelector('.rzeczy'), nazwa = (n, de) => [n, ...(j === 'de' && de ? [el('small', { lang: 'de', textContent: de })] : [])]; if (p.dataset.grupa === g + j) return; p.dataset.grupa = g + j;
-  p.replaceChildren(...dzialyDla(g, j).map((d) => el('section', { className: 'dzial ' + d.id }, el('h2', {}, ...nazwa(d.nazwa, DZIALY_DE[d.id])), el('div', { className: d.zabawy.length < 4 ? 'rzad-zabaw duze' : 'rzad-zabaw' }, ...d.zabawy.map(([id, n, znak]) => { const b = el('button', { type: 'button' }, obrazek(znak, 'przedmiot'), el('span', {}, ...nazwa(n, POLKA_DE[id]))); b.dataset.zabawa = id; b.addEventListener('click', () => { glos.odblokuj(); polka(false); zapytaj({ co: 'zabawa', nazwa: id }); }); return b; })))));
+  p.replaceChildren(...dzialyDla(g, j).map((d) => el('section', { className: 'dzial ' + d.id }, el('h2', {}, ...nazwa(d.nazwa, DZIALY_DE[d.id])), el('div', { className: d.zabawy.length < 4 ? 'rzad-zabaw duze' : 'rzad-zabaw' }, ...d.zabawy.map(([id, n, znak]) => { const b = el('button', { type: 'button' }, obrazek(znak, 'przedmiot', 'zabawa-' + id), el('span', {}, ...nazwa(n, POLKA_DE[id]))); b.dataset.zabawa = id; b.addEventListener('click', () => { glos.odblokuj(); polka(false); zapytaj({ co: 'zabawa', nazwa: id }); }); return b; })))));
 }
 
 function brzuszek() {

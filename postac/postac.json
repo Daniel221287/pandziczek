@@ -16,30 +16,30 @@
     "tulow": {
      "plik": "zwykly-tulow.webp",
      "x": 166,
-     "y": 907,
-     "w": 909,
-     "h": 1013
+     "y": 906,
+     "w": 910,
+     "h": 1014
     },
     "glowa": {
      "plik": "zwykly-glowa.webp",
-     "x": 225,
-     "y": 429,
-     "w": 844,
-     "h": 735
+     "x": 224,
+     "y": 428,
+     "w": 846,
+     "h": 738
     },
     "lapka_gora": {
      "plik": "zwykly-lapka-gora.webp",
-     "x": 13,
-     "y": 684,
-     "w": 397,
-     "h": 647
+     "x": 12,
+     "y": 682,
+     "w": 400,
+     "h": 650
     },
     "lapka_dol": {
      "plik": "zwykly-lapka-dol.webp",
-     "x": -6,
-     "y": 933,
-     "w": 417,
-     "h": 828
+     "x": -8,
+     "y": 932,
+     "w": 420,
+     "h": 830
     }
    },
    "teczowki": "zwykly-teczowki.webp",
@@ -186,31 +186,31 @@
    "warstwy": {
     "tulow": {
      "plik": "swiateczny-tulow.webp",
-     "x": 224,
-     "y": 952,
-     "w": 672,
-     "h": 927
+     "x": 222,
+     "y": 950,
+     "w": 674,
+     "h": 930
     },
     "glowa": {
      "plik": "swiateczny-glowa.webp",
-     "x": 261,
+     "x": 260,
      "y": 532,
-     "w": 763,
+     "w": 764,
      "h": 612
     },
     "lapka_gora": {
      "plik": "swiateczny-lapka-gora.webp",
      "x": 80,
-     "y": 682,
-     "w": 347,
-     "h": 591
+     "y": 680,
+     "w": 348,
+     "h": 594
     },
     "lapka_dol": {
      "plik": "swiateczny-lapka-dol.webp",
      "x": 136,
-     "y": 949,
-     "w": 300,
-     "h": 591
+     "y": 948,
+     "w": 302,
+     "h": 592
     }
    },
    "teczowki": "swiateczny-teczowki.webp",
