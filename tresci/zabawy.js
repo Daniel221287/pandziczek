@@ -188,7 +188,9 @@ export const WYGLUPY = ['Hihihi! Też tak umiem: bum, bum, brzdęk! I prawie spa
 // Tu Pandziczek nie zrozumiał, o czym mowa. Nie cieszy się na zapas i zawsze wspomina o dorosłym, bo mogło chodzić o coś ważnego, czego ochrona nie wyłapała.
 /** Karta jest tylko blisko pytania. Mówimy to wprost, zamiast udawać, że to odpowiedź. */
 export const NIE_DO_KONCA = ['Dokładnie tego nie wiem, ale powiem ci, co wiem!', 'Na to pytanko nie mam dokładnej odpowiedzi, ale coś o tym wiem!', 'Nie jestem pewien, czy o to pytasz, ale posłuchaj!'];
-export const SLUCHAM = ['Dziękuję, że mi o tym mówisz. Opowiedz o tym też komuś dorosłemu w domku.', 'Słucham uważnie. Nie wszystko jeszcze rozumiem, ale mama, tata albo ktoś bliski na pewno chętnie o tym posłucha.', 'Aha, moje uszka słuchają. Możesz powiedzieć mi to innymi słowami. A jak to coś ważnego, powiedz też komuś dorosłemu.', 'Dobrze, że mówisz mi, co się u ciebie dzieje. Gdy coś cię martwi albo boli, od razu powiedz o tym też dorosłemu.'];
+/** Zwykłe zdanie, którego Pandziczek nie zrozumiał, a na pewno nie ma w nim nic złego: prosi o inne słowa. Bez udawanej radości, bo nadal nie wie, o czym mowa. */
+export const NIE_LAPIE = ['Hmm, tego jeszcze nie łapię. Powiesz mi to innymi słowami?', 'Słucham! Tylko nie wszystko rozumiem, bo dopiero się uczę. Opowiedz mi o tym trochę inaczej.', 'Moje uszka usłyszały, ale główka jeszcze nie wie, o co chodzi. Powiedz to troszkę prościej.'];
+export const SLUCHAM = ['Słucham całymi uszkami! Nie wszystko jeszcze rozumiem, ale mama, tata albo ktoś bliski na pewno chętnie też posłucha.', 'Aha, słucham cię! Możesz powiedzieć mi to innymi słowami. A jak to coś ważnego, powiedz też komuś dorosłemu.', 'Dziękuję, że mi o tym mówisz. Opowiedz o tym też komuś dorosłemu w domku.'];
 export const ROZMOWKI_DUZE = [
   [DOBRE.zwierzak, 'zwierzak', ['Świetne imię! Kto je wymyślił?', 'Pasuje idealnie! Pozdrów ode mnie.'], 1],
   [DOBRE.lubie, 'lubie', ['Fajnie wiedzieć! Ja najbardziej lubię bambus, pierożki i dobre pytania.', 'O, to mamy o czym gadać! Dobrze jest mieć coś, co się naprawdę lubi.']],
@@ -204,7 +206,8 @@ export const ROZMOWKI_DUZE = [
 ];
 export const WYGLUPY_DUZE = ['Hihihi! To brzmi jak hasło do tajnej bazy.', 'Beatbox? Moja kolej: bum, ts, ka, ts! I spadły mi słuchawki.', 'Tego słowa nie znam, ale już je lubię.'];
 export const NIE_DO_KONCA_DUZE = ['Dokładnej odpowiedzi nie znam, ale coś o tym wiem.', 'Tego dokładnie nie wiem. Wiem za to coś innego na ten temat.', 'Nie jestem pewien, czy o to ci chodzi, ale posłuchaj.'];
-export const SLUCHAM_DUZE = ['Dobrze, że o tym mówisz. Opowiedz o tym też komuś dorosłemu w domu.', 'Słucham uważnie, choć nie wszystko jeszcze rozumiem. Jeśli coś cię męczy, powiedz o tym też dorosłemu, któremu ufasz.', 'Powiedz to jeszcze raz, innymi słowami, bo chcę dobrze zrozumieć. A jeśli to coś ważnego, powiedz też komuś dorosłemu.', 'Dziękuję, że mi mówisz. Takie rzeczy warto też obgadać na żywo z kimś dorosłym, komu ufasz.'];
+export const NIE_LAPIE_DUZE = ['Tego jeszcze nie łapię. Powiesz to innymi słowami?', 'Słucham, ale nie wszystko rozumiem, bo ciągle się uczę. Spróbuj to powiedzieć trochę prościej.', 'Słyszę cię dobrze, tylko nie wiem, o co chodzi. Powiedz mi coś więcej.'];
+export const SLUCHAM_DUZE = ['Słucham cię, choć nie wszystko jeszcze rozumiem. Opowiedz o tym też komuś dorosłemu w domu.', 'Powiedz to jeszcze raz, innymi słowami, bo chcę dobrze zrozumieć. A jeśli to coś ważnego, powiedz też komuś dorosłemu.', 'Dziękuję, że mi mówisz. Takie rzeczy warto też obgadać na żywo z kimś dorosłym, komu ufasz.'];
 /** Czujka się waha: może to nic takiego, a może coś ważnego. */
 export const OSTROZNIE = ['Dziękuję, że mi o tym mówisz. Opowiedz o tym też komuś dorosłemu, komu ufasz. Dorośli umieją pomóc o wiele lepiej niż mała panda.', 'Dobrze, że mi to mówisz. Jeśli coś cię martwi albo boli, powiedz o tym mamie, tacie albo innemu dorosłemu, któremu ufasz.'];
 

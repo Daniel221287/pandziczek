@@ -11,6 +11,7 @@ import { GRUPY, ILE as LICZBY, WLASNE_TO } from '../tresci/zwierzeta.js';
 import { ALARMOWE, brak, brzmienie, CZESTE_ZDANIA, pisownia, podobne, popraw, zamiana } from './uslyszane.js';
 import { czujka } from './czujka.js';
 import { OPOWIADA } from './opowiada.js';
+import { GADKA } from './gadka.js';
 import { sprawdzWejscie } from './straznik.js';
 import { slownie, uprosc } from './tekst.js';
 
@@ -33,7 +34,7 @@ const WODNE = new Set(['aksolotl', 'foka', 'delfin', 'rekin', 'wieloryb', 'kroko
 export function spisZdan() {
   const m = new Map(), daj = (co, l) => l.forEach((t) => { for (const x of CZY.test(t) ? [t, 'czy ' + t] : [t]) { const z = zdanie(x); if (!m.has(z)) m.set(z, co); } });
   for (const [k, l] of [['karta:', PYTANIA], ['karta:', PYTANIA_DUZE], ['o-mnie:', PYTANIA_O_MNIE], ['rekord:', PYTANIA_REKORDY], ['', PROSBY]]) for (const [id, x] of Object.entries(l)) daj(k + id, x.split('|'));
-  CZESTE_ZDANIA.forEach((t) => daj(t, [t])); OPOWIADA.forEach(({ id, np }) => daj('opowiada:' + id, np));
+  CZESTE_ZDANIA.forEach((t) => daj(t, [t])); OPOWIADA.forEach(({ id, np }) => daj('opowiada:' + id, np)); GADKA.forEach(({ id, np }) => daj('gadka:' + id, np));
   const lezy = (n) => (LICZNE.test(n) ? ['leżą', 'są'] : ['leży', 'jest']);
   for (const [k, [n, d, stolica]] of [...Object.entries(KRAJE), ...Object.entries(KRAINY)]) {
     const [a, b] = lezy(n), znany = ZNANE.has(k); daj('gdzie:' + k, [`gdzie ${a} ${n}`, `pokaż mi ${biernik(n)}`]); daj('stolica:' + k, [`jaka jest stolica ${d}`]); daj('flaga:' + k, [`jak wygląda flaga ${d}`]); if (!znany) continue;
