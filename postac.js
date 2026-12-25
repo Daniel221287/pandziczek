@@ -494,22 +494,36 @@ export class Pandziczek {
 
   /** Czy w tym wariancie i przy tych ustawieniach jest taki ruch całego ciała. */
   maRuch(nazwa) { return !this.spokojnie && !this.utracony && !!this.prog && !!this.opis?.ruchy?.[this.nazwaWariantu]?.[nazwa] && !this.bezFilmow; }
-  /** Pobiera film wcześniej, żeby ruch zaczął się bez czekania. */
-  async #filmDoRuchu(nazwa) {
-    const plik = this.opis.ruchy[this.nazwaWariantu][nazwa].plik, stary = (this.filmy ||= new Map()).get(plik); if (stary) return stary;
-    const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
-    const o = (async () => { const r = await fetch(this.baza + plik); if (!r.ok) throw new Error('brak ruchu'); v.src = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })); await new Promise((tak, nie) => { v.onloadeddata = tak; v.onerror = () => nie(new Error('film')); setTimeout(() => nie(new Error('film za wolno')), 8000); v.load(); }); return v; })();
-    this.filmy.set(plik, o); o.catch(() => this.filmy.delete(plik)); return o;
+  /** Czy brać mniejsze filmy: gdy ekran i tak nie pokaże pełnych, dekoder ich nie udźwignie albo film gubił klatki. */
+  async #maleFilmy(o) {
+    if (this.maly !== undefined) return this.maly; const [w, h] = o.film || [0, 0], gestosc = this.widok ? this.widok.s * this.dpr : 1; if (!o.maly || !w) return false;
+    if (gestosc < .7 || navigator.connection?.saveData || w > (this.gl?.getParameter(this.gl.MAX_TEXTURE_SIZE) || 0)) return true;                      // okienko może jeszcze urosnąć, więc tego nie zapamiętujemy
+    let m = false; try { const i = await Promise.race([navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: 'video/mp4; codecs="avc1.640032"', width: w, height: h, bitrate: 5e6, framerate: 28 } }), new Promise((r) => setTimeout(r, 1200, null))]); m = !!i && (!i.supported || !i.smooth); } catch { /* przeglądarka nie umie odpowiedzieć: próbujemy pełnego */ }
+    return (this.maly ??= m);
   }
+  /** Pobiera film wcześniej, żeby ruch zaczął się bez czekania. Trzyma same dane: dekoder rusza dopiero na czas ruchu. */
+  async #daneFilmu(nazwa) {
+    const o = this.opis.ruchy[this.nazwaWariantu][nazwa], plik = (await this.#maleFilmy(o)) ? o.maly : o.plik, stare = (this.filmy ||= new Map()).get(plik); if (stare) return stare;
+    const d = (async () => { const r = await fetch(this.baza + plik); if (!r.ok) throw new Error('brak ruchu'); return { plik, url: URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })) }; })();
+    this.filmy.set(plik, d); d.catch(() => this.filmy.delete(plik)); return d;
+  }
+  async #filmDoRuchu(nazwa) {
+    try {
+      const d = await this.#daneFilmu(nazwa), v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+      v.src = d.url; await new Promise((tak, nie) => { v.onloadeddata = tak; v.onerror = () => nie(new Error('film')); setTimeout(() => nie(new Error('film za wolno')), 8000); v.load(); }).catch((e) => { this.#zwolnij(v); throw e; }); return v;
+    } catch (e) { if (this.maly || !this.opis.ruchy[this.nazwaWariantu]?.[nazwa]?.maly) throw e; this.maly = true; return this.#filmDoRuchu(nazwa); }   // pełny się nie udał: od teraz mniejsze
+  }
+  #zwolnij(v) { v.onloadeddata = v.onerror = null; v.pause(); v.removeAttribute('src'); v.load(); }
   /** Pobiera z wyprzedzeniem ruchy, które przydadzą się za chwilę. */
-  async wczytajRuchy(...nazwy) { for (const n of nazwy) if (this.maRuch(n)) await this.#filmDoRuchu(n).catch(() => {}); }
+  async wczytajRuchy(...nazwy) { for (const n of nazwy) if (this.maRuch(n)) await this.#daneFilmu(n).catch(() => {}); }
   /** Ruch całego ciała (chodzenie, taniec…) albo kilka jeden po drugim. Zwraca true, gdy wybrzmiał do końca; false, gdy go nie ma, za długo się wczytuje albo ktoś przerwał. */
   async ruch(nazwy, { czekaj = 4000 } = {}) {
     const l = [nazwy].flat(); if (!l.length || !l.every((n) => this.maRuch(n)) || this.film) return false; const nr = (this.nrRuchu = (this.nrRuchu || 0) + 1), war = this.nazwaWariantu; let w;
-    try { w = await Promise.race([Promise.all(l.map((n) => this.#filmDoRuchu(n))), new Promise((r) => setTimeout(r, czekaj, null))]); } catch { if (++this.zleFilmy > 1) this.bezFilmow = true; return false; }
-    if (!w || nr !== this.nrRuchu || war !== this.nazwaWariantu || !l.every((n) => this.maRuch(n)) || this.film || !this.dziala) return false;
+    const wszystkie = Promise.all(l.map((n) => this.#filmDoRuchu(n))); try { w = await Promise.race([wszystkie, new Promise((r) => setTimeout(r, czekaj, null))]); } catch { if (++this.zleFilmy > 1) this.bezFilmow = true; return false; }
+    if (!w) wszystkie.then((x) => x.forEach((v) => this.#zwolnij(v)), () => {});                                                      // spóźnione filmy nie zajmują dekoderów
+    if (!w || nr !== this.nrRuchu || war !== this.nazwaWariantu || !l.every((n) => this.maRuch(n)) || this.film || !this.dziala) { w?.forEach((v) => this.#zwolnij(v)); return false; }
     return new Promise((r) => {
-      const kolejka = l.map((n, i) => ({ v: w[i], o: this.opis.ruchy[war][n], nazwa: n })), f = { ...kolejka.shift(), kolejka, krycie: 0, t: 0, gra: false, wyjscie: false, koniec: (ok) => { if (f.byl) return; f.byl = true; f.v.pause(); r(ok); } };
+      const kolejka = l.map((n, i) => ({ v: w[i], o: this.opis.ruchy[war][n], nazwa: n })), f = { ...kolejka.shift(), kolejka, krycie: 0, t: 0, gra: false, wyjscie: false, koniec: (ok) => { if (f.byl) return; f.byl = true; for (const v of w) { const q = v.getVideoPlaybackQuality?.(); if (q?.totalVideoFrames > 40 && q.droppedVideoFrames > .2 * q.totalVideoFrames) this.maly = true; this.#zwolnij(v); } r(ok); } };
       this.gesty = []; this.patrzNa = null; this.film = f; for (const v of w) try { v.currentTime = 0; } catch { /* zacznie od miejsca, w którym stoi */ }
     });
   }
@@ -557,7 +571,7 @@ export class Pandziczek {
     if (dt > .5) return;
     this.klatki.push(dt);
     if (this.klatki.length < 90) return;
-    const m = this.klatki.sort((a, b) => a - b)[60]; this.klatki = []; this.klatkaS = m;
+    const m = this.klatki.sort((a, b) => a - b)[60]; this.klatki = []; this.klatkaS = m; if (this.film?.gra && m > .042) this.maly = true;
     if (m > .030 && this.skalaRenderu > .55) { this.skalaRenderu *= .82; this.dopasuj(); }
   }
 

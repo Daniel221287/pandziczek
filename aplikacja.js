@@ -378,7 +378,10 @@ function pilnujObrazu() { setTimeout(() => { if (!document.hidden && S.postac.ut
 /** Kopia do zabawy bez sieci. Strona z internetu sama się odświeża: nowa wersja pobiera się w tle, a wchodzi dopiero, gdy Pandziczek śpi. */
 function pilnujWersji() {
   if (!('serviceWorker' in navigator) || WYDANIE === 'link' || APK || !isSecureContext) return; const sw = navigator.serviceWorker, byla = !!sw.controller;
-  sw.register('sw.js').then((r) => { if (WYDANIE) document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); }).catch(() => {});
+  sw.register('sw.js').then((r) => {
+    if (!WYDANIE) return; const sprawdz = () => { if (!document.hidden) r.update().catch(() => {}); };       // przeglądarka sama pyta o nową wersję, kiedy chce, czasem wcale
+    if (byla) setTimeout(sprawdz, 2000); document.addEventListener('visibilitychange', sprawdz);
+  }).catch(() => {});
   if (WYDANIE && byla) sw.addEventListener('controllerchange', () => { S.nowaWersja = true; wejdzNowa(); });
 }
 function wejdzNowa() { if (S.nowaWersja && !S.poznaje && (S.stan === 'spi' || S.stan === 'laduje') && !document.querySelector('dialog[open]')) location.reload(); }
