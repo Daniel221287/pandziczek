@@ -3,7 +3,9 @@
 import { ETAPY, etapWieku, PODSTAWA, PRZEDMIOTY, TEMAT, TEMATY } from './tresci/program.js';
 import { QUIZY } from './tresci/quizy.js';
 import { SKAD, ZRODLA } from './tresci/zrodla.js';
+import { ksztalt } from './tresci/pismo.js';
 import { ekranZadania, przyklady } from './wspolne/nauka.js';
+import { PULE } from './wspolne/uklada-palcem.js';
 import { czystyPlan, dobrzeIdzie, MAKS_PLAN, trudnoIdzie } from './wspolne/poziom.js';
 import { odmien } from './wspolne/tekst.js';
 import { figura } from './figury.js';
@@ -24,6 +26,7 @@ export function jakIdzie(d, id) {
 /** Skąd wiadomo, że zadania są dobre: [zdanie, strony]. */
 export function skadZadania(id) {
   const q = QUIZY[id], str = [...new Map((q || []).flatMap((z) => z.s || []).flatMap((k) => SKAD[k] || []).filter((k) => ZRODLA[k]).map((k) => [ZRODLA[k][2], ZRODLA[k]])).values()];
+  if (PULE[id]) return ['Dziecko jedzie palcem po śladzie, a program pilnuje, skąd zaczyna i w którą stronę jedzie. AI nie bierze w tym udziału.', str];
   if (!q) return [TEMAT[id].przedmiot === 'mat' ? 'Zadania układa i liczy zwykły program. AI nie bierze w tym udziału.' : 'Zadania układa zwykły program z gotowej listy słów. AI nie bierze w tym udziału.', str];
   const bez = q.filter((z) => !z.s?.length).length;
   return [!bez ? 'Każde pytanie ma stronę, na której to potwierdziliśmy. AI nie bierze w tym udziału.' : bez === q.length ? 'To zasady i rzeczy z codziennego życia, napisane przez nas, a nie przez AI. Nie sprawdzał ich jeszcze specjalista.' : `Potwierdzone na stronach: ${zadan(q.length - bez)} z ${q.length}. Reszta to zasady i rzeczy z codziennego życia, napisane przez nas, a nie przez AI. Nie sprawdzał ich jeszcze specjalista.`, str];
@@ -34,7 +37,14 @@ function tablica(z) {
   if (e.typ === 'figura') { const f = figura(e.figura, 'Figura z zadania'); return f ? [el('div', { className: 'tablica' }, f)] : []; }
   return [el('div', { className: 'tablica' }, ...e.wiersze.map(([styl, t]) => el('span', { className: styl, textContent: dlaDoroslego(t).replace(/(\d) (?=(?:cm|mm|dm|m|km|kg|dag|g|t|l|ml|zł|gr|°C|min|h|s)(?![\p{L}\d]))/gu, '$1\u00a0') }))), ...(z.obr && z.obr.length > 3 ? [el('p', { className: 'obrazki', textContent: z.obr })] : [])];
 }
+/** Znak do napisania palcem: kreski, a przy każdej kropka tam, gdzie się zaczyna. */
+function pismo(co) {
+  const NS = 'http://www.w3.org/2000/svg', { kreski, ramka: [a, b, c, d] } = ksztalt(co), s = document.createElementNS(NS, 'svg'), daj = (n, at) => { const e = document.createElementNS(NS, n); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); s.append(e); };
+  s.setAttribute('viewBox', [a - 14, b - 14, c - a + 28, d - b + 28].join(' ')); s.setAttribute('class', 'pismo'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Ślad do pisania palcem');
+  for (const k of kreski) daj('polyline', { points: k.map((q) => q.map((x) => Math.round(x * 10) / 10).join()).join(' ') }); for (const k of kreski) daj('circle', { cx: k[0][0], cy: k[0][1], r: 5 }); return s;
+}
 function przyklad(z) {
+  if (z.slad) return el('li', {}, p(dlaDoroslego(z.t), 'pytanie'), pismo(z.slad));
   const wynik = dlaDoroslego(z.d ?? String(z.w)), po = dlaDoroslego(z.po || '');
   return el('li', {}, p(dlaDoroslego(z.t), 'pytanie'), ...tablica(z), ...(z.d !== undefined ? [p('Do wyboru: ' + [z.d, ...z.zle].map(dlaDoroslego).sort((a, b) => a.localeCompare(b, 'pl', { numeric: true })).join(', ') + '.', 'wybor')] : []),
     el('details', {}, el('summary', { textContent: 'Pokaż rozwiązanie' }), p(wynik, 'wynik'), ...(po ? [p(po)] : []), ...(z.wierszePo ? tablica({ wiersze: z.wierszePo }) : [])));

@@ -57,8 +57,8 @@ export const NA_EKRANIE_DE = {                                                  
 };
 /** Zabawy na półce. Klucze jak w ikony.js. */
 /** Nazwy działów półki. */
-export const DZIALY_DE = { rozmowa: 'Plaudern', glowa: 'Knobeln', nauka: 'Lernen', swiat: 'Die Welt', dzien: 'Mein Tag', polski: 'Polnisch sprechen' };
-export const POLKA_DE = { nauka: 'Mein Lernplan', globus: 'Globus', rekordy: 'Rekorde', rozmowki: 'Gespräche', slowka: 'Wörter', pogaduchy: 'Plaudern', bajka: 'Märchen', zagadka: 'Rätsel', odglosy: 'Tiere', liczymy: 'Rechnen', coumiem: 'Mein Können', literki: 'Buchstaben', uczucia: 'Gefühle', pamiec: 'Merkspiel', ciekawostka: 'Wusstest du?', angielski: 'Englisch', wyzwanie: 'Aufgabe', zart: 'Witze', oddech: 'Atmen', odcinki: 'Folgen', kalendarz: 'Kalender', misje: 'KI-Schule', prawda: 'Stimmt das?', lamiglowka: 'Knobeln', szyfr: 'Geheimschrift' };
+export const DZIALY_DE = { rozmowa: 'Plaudern', glowa: 'Knobeln', nauka: 'Lernen', palcem: 'Malen und Schreiben', swiat: 'Die Welt', dzien: 'Mein Tag', polski: 'Polnisch sprechen' };
+export const POLKA_DE = { nauka: 'Mein Lernplan', slad: 'Schreiben', koloruj: 'Ausmalen', kolory: 'Farben', globus: 'Globus', rekordy: 'Rekorde', rozmowki: 'Gespräche', slowka: 'Wörter', pogaduchy: 'Plaudern', bajka: 'Märchen', zagadka: 'Rätsel', odglosy: 'Tiere', liczymy: 'Rechnen', coumiem: 'Mein Können', literki: 'Buchstaben', uczucia: 'Gefühle', pamiec: 'Merkspiel', ciekawostka: 'Wusstest du?', angielski: 'Englisch', wyzwanie: 'Aufgabe', zart: 'Witze', oddech: 'Atmen', odcinki: 'Folgen', kalendarz: 'Kalender', misje: 'KI-Schule', prawda: 'Stimmt das?', lamiglowka: 'Knobeln', szyfr: 'Geheimschrift' };
 export const PODPISY_DE = [
   ['Ojej, nie dosłyszałem. Powiedz jeszcze raz, troszkę głośniej!', 'Oje, das habe ich nicht verstanden. Sag es noch einmal, ein bisschen lauter!'],
   ['Hmm, słuchaweczki mi się zsunęły. Powtórzysz jeszcze raz?', 'Hm, meine Kopfhörer sind verrutscht. Sagst du es noch einmal?'],
@@ -220,7 +220,7 @@ export const ZDROBNIENIA_DE = { kotek: 'die Katze', piesek: 'der Hund', rybka: '
 /** Gdy Pandziczek mówi coś z troską, a dokładnego podpisu nie ma. */
 export const TROSKA_DE = 'Das klingt nicht leicht. Erzähl es auch Mama, Papa oder einem anderen Erwachsenen, dem du vertraust.';
 /** Drugi wiersz na najczęstszych przyciskach. */
-export const PRZYCISKI_DE = { 'Tak ▶️': 'Ja', 'Nie teraz ✋': 'Jetzt nicht', 'Powiedz! 👂': 'Sag es!', 'Jeszcze jedno ▶️': 'Noch eins', 'Dalej ▶️': 'Weiter', 'Wystarczy ✋': 'Das reicht', 'Przerwa ✋': 'Pause', 'Jeszcze raz 🔊': 'Noch einmal', 'Następne słówko ▶️': 'Nächstes Wort', 'Następne ▶️': 'Weiter', 'Inne pytanie 🔁': 'Andere Frage', 'Prawda ✅': 'Stimmt', 'Fałsz ❌': 'Stimmt nicht', 'Nie ✋': 'Nein',
+export const PRZYCISKI_DE = { 'Pokaż mi 👀': 'Zeig es mir', 'Inna literka 🔁': 'Anderer Buchstabe', 'Inna cyfra 🔁': 'Andere Zahl', 'Inne słowo 🔁': 'Anderes Wort', 'Inny szlaczek 🔁': 'Anderes Muster', 'Inny obrazek 🔁': 'Anderes Bild', 'Gotowe ✅': 'Fertig', 'Tak ▶️': 'Ja', 'Nie teraz ✋': 'Jetzt nicht', 'Powiedz! 👂': 'Sag es!', 'Jeszcze jedno ▶️': 'Noch eins', 'Dalej ▶️': 'Weiter', 'Wystarczy ✋': 'Das reicht', 'Przerwa ✋': 'Pause', 'Jeszcze raz 🔊': 'Noch einmal', 'Następne słówko ▶️': 'Nächstes Wort', 'Następne ▶️': 'Weiter', 'Inne pytanie 🔁': 'Andere Frage', 'Prawda ✅': 'Stimmt', 'Fałsz ❌': 'Stimmt nicht', 'Nie ✋': 'Nein',
   'Rozmówki 💬': 'Gespräche', 'Słówka 🔤': 'Wörter', 'Bajeczka 📖': 'Märchen', 'Ciekawostka 🌍': 'Wusstest du?', 'Ciekawostka ✨': 'Wusstest du?', 'Co je? 😋': 'Was frisst es?', 'Gdzie mieszka? 🌍': 'Wo lebt es?', 'Gdzie mieszka? 🏡': 'Wo wohnt es?', 'Ile waży? ⚖️': 'Wie schwer?', 'Ile żyje? 🎂': 'Wie alt wird es?', 'Jak szybko? 💨': 'Wie schnell?', 'Ile mierzy? 📏': 'Wie groß?', 'Inne zwierzę 🐾': 'Anderes Tier', 'Zagadka ❓': 'Rätsel', 'Pogadajmy 💬': 'Reden', 'Łamigłówka 🧠': 'Knobeln', 'Szkoła AI 🤖': 'KI-Schule' };
 
 /** Dziecko powiedziało coś po niemiecku i nie wiemy co. Żadnego poprawiania ani zawstydzania. */

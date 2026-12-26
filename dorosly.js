@@ -10,6 +10,7 @@ import { listaZrodel } from './zrodla.js';
 import { sluchDlaDoroslego } from './ucho-strona.js';
 import { rozumDlaDoroslego } from './rozum-strona.js';
 import { telefonRodzica } from './lacze-strona.js';
+import { PODPIS_WERSJI } from './wersja.js';
 
 const $ = (id) => document.getElementById(id);
 export const pinSlaby = (p) => !/^\d{4,8}$/.test(p) || /^(\d)\1+$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p);
@@ -99,7 +100,7 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
   function oSluchu() { const s = sluch.panel(), trwa = S.pol.stan.stan === 'aktywna'; $('dor-ucho').hidden = !s.duzy; $('dor-ucho').textContent = s.duzy; $('dor-sluch').hidden = !s.link; if (s.info && !trwa) $('dor-info').textContent = s.info + bezGlosu(); }
   const bezGlosu = () => (S.pol.rodzaj === 'sam' && !S.pol.zapas && !S.pol.wlasny?.dziala && !glos.opis().pl ? ' Nie widzę tu polskiego głosu: dotknij „Sprawdź głos”.' : '');
   function panel(odswiezony = false) {
-    odswiezony = odswiezony === true; widok('dor-panel'); const jest = dzieci(), d = kto(), bez = S.pol.zapas; const u = S.pol.stan.ust, trwa = S.pol.stan.stan === 'aktywna', dom = S.pol.rodzaj === 'dom', sam = !dom && !bez; if (!odswiezony) minuty = [5, 10, 15, 20].includes(u.limitMin) ? u.limitMin : 10;
+    odswiezony = odswiezony === true; widok('dor-panel'); $('dor-wersja').textContent = PODPIS_WERSJI; const jest = dzieci(), d = kto(), bez = S.pol.zapas; const u = S.pol.stan.ust, trwa = S.pol.stan.stan === 'aktywna', dom = S.pol.rodzaj === 'dom', sam = !dom && !bez; if (!odswiezony) minuty = [5, 10, 15, 20].includes(u.limitMin) ? u.limitMin : 10;
     pola('dor-czas', 'czas', [[5, '5 min'], [10, '10 min'], [15, '15 min'], [20, '20 min']], minuty, (m) => { minuty = m; });
     $('dor-kto').replaceChildren(...(jest.length && !trwa ? [wybierak('Kto się bawi?', 'kto', jest.map((x) => [x.id, nazwaDziecka(x)]), d?.id, (id) => S.pol.dziecko('wybierz', { id }).then(panel).catch((e) => { $('dor-info').textContent = opisz(e); }))] : [])); $('dor-profil').hidden = bez || trwa; $('dor-postepy').hidden = bez || !d; if (d) { const w = Object.values(tydzien(d.cwiczyl)).reduce((a, [i]) => a + i, 0); $('dor-postepy-opis').textContent = d.pamiec && w ? `W tym tygodniu ${ileZadan(w)}` : 'Umiejętności krok po kroku'; $('dor-postepy-kto').textContent = d.imie ? `Czego uczy się ${d.imie}` : 'Czego uczy się dziecko'; } $('dor-zmien').hidden = $('dor-dni').hidden = !d;
     pola('dor-wariant', 'wariant', [['auto', 'Sam wybiera'], ['zwykly', 'Zwykły'], ['swiateczny', 'Świąteczny']], S.pol.stan.wariantUst || u.wariant || 'auto', (w) => ustaw({ wariant: w }));

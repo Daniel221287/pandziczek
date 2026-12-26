@@ -174,6 +174,11 @@ export const OPOWIADA = [
 /** Karta na to, co dziecko właśnie opowiedziało, albo null. zd: słowa bez ogonków i znaków; losuj(nazwa, lista) wybiera bez powtórek. */
 export function opowiada(zd, duze, losuj, ostroznie = false) {
   if (zd.length > 100) return null; const k = OPOWIADA.find((x) => x.w.test(zd) && !(duze && x.male) && !x.bez?.test(zd)); if (!k || (ostroznie && /\.\{/.test(k.w.source))) return null;          // gdy Czujka się waha, odpowiadamy tylko na zdania, w których znamy każde słowo
+  return kartaOpowiada(k.id, duze, losuj);
+}
+/** Ta sama karta po id: tak wybiera ją Rozumek. */
+export function kartaOpowiada(id, duze, losuj) {
+  const k = OPOWIADA.find((x) => x.id === id); if (!k || (duze && k.male)) return null;
   const p = (duze && k.pd) || (k.p && !(duze && !k.pd && k.id === 'razem') ? k.p : null);
   return { id: 'opowiada:' + k.id, t: losuj('op-' + k.id, duze ? k.d : k.t), p, r: (duze && k.rd) || k.r, o: k.o, n: k.n, g: k.g || 'kiwnij', gadka: 1 };
 }

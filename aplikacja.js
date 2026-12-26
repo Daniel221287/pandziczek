@@ -17,6 +17,7 @@ import { podlaczDoroslego } from './dorosly.js';
 import { uchoTelefonu } from './ucho.js';
 import { laczeTelefonu } from './lacze.js';
 import { odRodzica } from './poczta.js';
+import { PODPIS_WERSJI } from './wersja.js';
 import { bambus } from './bambus.js';
 import { figura } from './figury.js';
 import { hura, serduszka, wybrane } from './radosc.js';
@@ -84,19 +85,23 @@ function pokazPieczatki(l) {
   const r = $('rysunek'); r.className = 'pieczatki'; r.hidden = !l.length;
   r.replaceChildren(...l.map((x) => { const b = el('button', { type: 'button', className: x.jest ? 'jest' : '', title: x.tytul }, el('span', { textContent: x.znak })); b.setAttribute('aria-label', `${x.tytul}${x.jest ? ', zrobione' : ''}`); b.addEventListener('click', () => { glos.odblokuj(); zapytaj({ co: 'zabawa', nazwa: x.nazwa }); }); return b; })); ozdob(r); dymek();
 }
-/** Globus, flagi i porównania to osobny, większy plik. Wczytuje się w tle zaraz po pobudce, a najpóźniej przy pierwszym obrazie. */
-const wczytajObraz = () => (S.zObraz ||= import('./obraz.js').then(({ Obraz }) => (S.obraz = new Obraz($('rysunek'), (nazwa) => { if (S.stan === 'mysli' || S.stan === 'spi') return; glos.odblokuj(); zapytaj({ co: 'zabawa', nazwa }, { zostawObraz: true }); }))).catch(() => { S.zObraz = null; }));
+/** Co rysuje klasa Obraz, a z tego: na czym dziecko pracuje palcem. */
+const OBRAZ = /^(globus|flaga|porownanie|slad|kolorowanka|balony|farby)$/, RYSUJE = /^(slad|kolorowanka|balony)$/;
+/** Globus, flagi, porównania i rysowanie to osobny, większy plik. Wczytuje się w tle zaraz po pobudce, a najpóźniej przy pierwszym obrazie. */
+const wczytajObraz = () => (S.zObraz ||= import('./obraz.js').then(({ Obraz }) => (S.obraz = new Obraz($('rysunek'), (nazwa) => { if (S.stan === 'mysli' || S.stan === 'spi') return; glos.odblokuj(); zapytaj({ co: 'zabawa', nazwa }, { zostawObraz: true }); }, () => { if (!spokojnie()) glos.puk(); }))).catch(() => { S.zObraz = null; }));
 function bezObrazu() { S.wObrazie = null; S.obraz?.stop(); $('rysunek').removeAttribute('style'); $('dymek').classList.remove('obok'); $('dymek').style.removeProperty('--wt'); }      // wymiary obrazu nie mogą zostać dla obrazka z książeczki
 function pokazObraz(o) {
   const juz = S.wObrazie?.gotowy && S.wObrazie.nr === S.nr && JSON.stringify(S.wObrazie.e) === JSON.stringify(o.ekran);      // globus przyleciał tu już w czasie myślenia, więc drugi raz nie leci
-  const ob = (S.wObrazie = { e: o.ekran, nr: S.nr, teksty: (o.porcje || [{ t: o.tekst || '' }]).map((p) => naEkran(p.t)), tlum: o.tlum ? podpisDoPorcji(o.tlum.t, (o.porcje || [{ t: o.tekst }]).map((p) => p.t)) : [], wyborH: 0 }), r = $('rysunek');
-  if (o.wybor?.length) { pokazWybor(o.wybor, null, o.wyborTlum); ob.wyborH = $('wybor').offsetHeight; pokazWybor(null); }                       // przyciski przyjdą po ostatnim słowie, ale miejsce czeka na nie od razu
+  const przed = S.wObrazie, ob = (S.wObrazie = { e: o.ekran, nr: S.nr, teksty: (o.porcje || [{ t: o.tekst || '' }]).map((p) => naEkran(p.t)), tlum: o.tlum ? podpisDoPorcji(o.tlum.t, (o.porcje || [{ t: o.tekst }]).map((p) => p.t)) : [], wyborH: 0 }), r = $('rysunek');
+  const klucz = (e) => RYSUJE.test(e?.typ) && [e.typ, e.znak, e.id, e.lista].join(); if (przed && klucz(o.ekran) && klucz(przed.e) === klucz(o.ekran)) { ob.teksty.push(...przed.teksty); ob.trzyma = przed.wymiar; }                 // rysunek nie skacze dziecku pod palcem, gdy zmienia się zdanie: maleją litery, a nie obrazek
+  if (o.wybor?.length) { pokazWybor(o.wybor, null, o.wyborTlum); ob.wyborH = $('wybor').offsetHeight; pokazWybor(null); }
+  if (przed && ob.teksty.length > 1) ob.wyborH = Math.max(ob.wyborH, przed.wyborH);                       // przyciski przyjdą po ostatnim słowie, ale miejsce czeka na nie od razu
   const wloz = () => { if (S.wObrazie !== ob) return; if (!juz) S.obraz.pokaz(o.ekran, { spokoj: ust().spokojnie || malyRuch(), znaczek: typeof o.obrazek === 'string' ? o.obrazek : '' }); ob.gotowy = true; r.className = 'obraz'; r.hidden = false; dymek(); const k = r.getBoundingClientRect(); S.postac?.patrz?.(k.left + k.width / 2, k.top + k.height / 2); };
   if (S.obraz) wloz(); else { r.hidden = true; r.className = ''; wczytajObraz().then(() => S.obraz && wloz()); }
 }
 /** To, co w dymku nad tekstem: globus, flaga, porównanie, obrazek, kartki z kalendarza, tablica albo pieczątki. */
 function pokazEkran(o) {
-  const e = o.ekran || {}; if (/^(globus|flaga|porownanie)$/.test(e.typ)) return pokazObraz(o); bezObrazu();
+  const e = o.ekran || {}; if (OBRAZ.test(e.typ)) return pokazObraz(o); bezObrazu();
   if (e.typ === 'kalendarz') pokazKartki(e.wpisy); else if (e.typ === 'tablica') pokazTablice(e.wiersze); else if (e.typ === 'figura') pokazFigure(e); else if (e.typ === 'pieczatki') pokazPieczatki(e.lista);
   else { pokazRysunek(e.typ === 'pamiec' && !e.ms ? e.obrazki : o.obrazek); if (e.typ === 'obrazek') { $('rysunek').classList.add('wielki'); dymek(); } }
 }
@@ -124,7 +129,7 @@ const BARWA = /czerwon|zielon|niebiesk|żółt|różow|fiolet|pomarańczow|brąz
 function dopasujWybor(szer, max) {
   const w = $('wybor'), klucz = [w.dataset.klucz, w.className, Math.round(szer), Math.round(max), document.body.className, !!document.fonts?.check?.("800 20px 'Baloo 2'")].join(); if (w.klucz === klucz) return; w.klucz = klucz;
   const znaki = w.classList.contains('znaki'), m = Math.min(innerWidth, innerHeight), l = [...w.children], maly = grupa(ust().wiek) === 'male'; let r = znaki ? Math.min(76, Math.max(34, m * .105)) : (w.querySelector('.znak') ? 1 : 1.3) * Math.min(maly ? 38 : 34, Math.max(19, m * .038 + 7));
-  const zle = () => w.offsetHeight > max || l.some((b) => b.scrollWidth > b.clientWidth + 1 || [...b.children].some((s) => s.offsetWidth > b.clientWidth - 6 || s.scrollWidth > s.offsetWidth + 1));
+  const zle = () => w.offsetHeight > max || l.some((b) => b.scrollWidth > b.clientWidth + 1 || (document.body.classList.contains('rysuje') && (document.body.classList.contains('ciasno') ? Math.max : (...x) => x.reduce((s, y) => s + y, 0))(...[...b.children].map((x) => x.offsetHeight)) > b.clientHeight - 8) || [...b.children].some((s) => s.offsetWidth > b.clientWidth - 6 || s.scrollWidth > s.offsetWidth + 1));
   w.classList.add('mierzy'); for (; ; r = Math.max(16, r * .94)) { w.style.setProperty('--kp', r + 'px'); if (r <= 16 || !zle()) break; } w.classList.remove('mierzy');
 }
 
@@ -134,20 +139,20 @@ function uloz() {
   const P = S.postac; if (!P) return; if (S.pol) document.body.dataset.wiek = grupa(ust().wiek);
   const w = innerWidth, h = innerHeight, r = document.documentElement.style, px = (n, v) => r.setProperty(n, Math.round(v) + 'px'), poziom = w / h > 1.04, d = $('dymek'), wyb = $('wybor');
   // najpierw klasa układu, bo od niej zależą rozmiary przycisków. „ciasno”: telefon leży na boku, a w dymku jest tablica, pieczątki albo obraz
-  const ciasno = poziom && h < 460 && !$('rysunek').hidden && /tablica|pieczatki|obraz/.test($('rysunek').className), obraz = S.wObrazie?.gotowy && !$('rysunek').hidden; document.body.classList.toggle('poziom', poziom); document.body.classList.toggle('ciasno', ciasno); document.body.classList.toggle('pisze', !$('pisanie').hidden);
+  const ciasno = poziom && h < 460 && (!!S.wObrazie || (!$('rysunek').hidden && /tablica|pieczatki|obraz/.test($('rysunek').className))), obraz = S.wObrazie?.gotowy && !$('rysunek').hidden; document.body.classList.toggle('poziom', poziom); document.body.classList.toggle('ciasno', ciasno); document.body.classList.toggle('pisze', !$('pisanie').hidden); document.body.classList.toggle('rysuje', !!S.wObrazie && RYSUJE.test(S.wObrazie.e.typ));
   const pasek = Math.max($('zegar').offsetTop + 44, $('dorosly').offsetTop + $('dorosly').offsetHeight) + 8, dol = h < 460 ? 8 : 14, jestW = !wyb.hidden, spi = S.stan === 'spi' || S.stan === 'laduje', pisze = !$('pisanie').hidden;
-  const kol = poziom ? Math.max(w * (ciasno ? .5 : .4), Math.min(300, w * .5)) : 0;
-  if (jestW) { const ww = poziom ? kol - 20 : w < 700 ? w - 16 : Math.min(w - 2 * (Math.max(84, Math.min(122, w * .11)) + 30), 820); px('--ww', ww); dopasujWybor(ww, (h - pasek) * (ciasno ? .3 : poziom ? .56 : wyb.classList.contains('zdania') ? .4 : h < 500 ? .18 : .26)); }
+  const maluje = obraz && S.wObrazie.e.typ === 'kolorowanka', kol = poziom ? Math.max(w * (ciasno ? (maluje ? .65 : obraz && S.wObrazie.e.typ === 'farby' ? .6 : .5) : maluje ? .44 : .4), Math.min(300, w * .5)) : 0;            // kolorowanka jest najważniejsza na ekranie, więc dostaje więcej miejsca
+  if (jestW) { const ww = poziom ? kol - 20 : w < 700 ? w - 16 : Math.min(w - 2 * (Math.max(84, Math.min(122, w * .11)) + 30), 820); px('--ww', ww); dopasujWybor(ww, (h - pasek) * (ciasno ? .3 : poziom ? .56 : wyb.classList.contains('zdania') ? .4 : h < 500 ? .18 : .26)); if (S.wObrazie) S.wObrazie.wyborH = wyb.offsetHeight; }
   const stan = (gora) => P.uklad(poziom ? { gora: Math.min(24, h * .03), dol: 0, lewo: w > 700 ? 40 : 30, prawo: kol } : { gora, dol: 0, lewo: 0, prawo: 0 }); stan(pasek + Math.min(h * .25, 330));
   // telefon w przeglądarce ma mało miejsca: gdy tablica albo pieczątki nie mieszczą się nad głową nawet małymi literami, Pandziczek schodzi niżej
-  if (!poziom && obraz) { const dw = Math.min(w - 24, 720), zwykle = pasek + Math.min(h * .25, 330), H = miescObraz(dw, h * .62 - 12 - pasek, Math.max(150, h * .34)); px('--dw', dw); stan(Math.max(zwykle, Math.min(h * .62, pasek + 12 + H))); }
+  if (!poziom && obraz) { const dw = Math.min(w - 24, 720), zwykle = pasek + Math.min(h * .25, 330), typ = S.wObrazie.e.typ, naj = typ === 'kolorowanka' ? .69 : .62, H = miescObraz(dw, h * naj - 12 - pasek, Math.max(150, h * (typ === 'kolorowanka' ? .6 : RYSUJE.test(typ) ? .5 : .34))); px('--dw', dw); stan(Math.max(zwykle, Math.min(h * naj, pasek + 12 + H))); }
   else if (!poziom && !d.hidden && P.glowaEkran()) { px('--dw', Math.min(w - 24, 720)); const czubek = P.glowaEkran().gora, brak = dopasujTekst(czubek - 12 - pasek); if (brak > 0) stan(Math.min(czubek + brak, h * .62)); }
   const b = P.brzuszek(), g = P.glowaEkran(); if (!b) return;
   px('--mx', w - $('dorosly').offsetLeft + 8); const bs = Math.max(78, Math.min(b.rx * .92, 236)), pod = Math.max(34, bs * .06 + Math.max(16, Math.min(26, bs * .165)) * (poNiem() ? 2.4 : 1.5) + 2), by = Math.min(b.y, h - bs * .5 - (poziom ? pod : jestW ? wyb.offsetHeight + dol + 12 : pisze ? 90 : pod)), bok = !poziom && by - bs * .5 < g.y + g.r * .66;       // na małym ekranie przycisk schodzi na bok, żeby nie zasłaniał pyszczka
   S.brzuchX = bok ? w - bs * .5 - 12 : b.x; px('--bs', bs); px('--bx', S.brzuchX); px('--by', by); srodekPodpisu(); document.body.classList.toggle('bok', bok);
   if (poziom) {
     const x = w - kol + 4, szer = kol - 20; r.setProperty('--wtx', '0'); px('--wx', x); r.setProperty('--wy', 'auto'); px('--wd', pisze ? 84 : dol);
-    const kon = h - dol - (jestW ? wyb.offsetHeight + 14 : 0) - (pisze ? 74 : 0); r.setProperty('--dtx', '0'); r.setProperty('--dty', '0'); px('--dx', x); px('--dw', szer); px('--dh', kon - pasek); if (obraz) miescObraz(szer, kon - pasek - (jestW ? 0 : S.wObrazie.wyborH && S.wObrazie.wyborH + 14), h * .62, ciasno); else dopasujTekst(kon - pasek);
+    const kon = h - dol - (jestW ? wyb.offsetHeight + 14 : 0) - (pisze ? 74 : 0); r.setProperty('--dtx', '0'); r.setProperty('--dty', '0'); px('--dx', x); px('--dw', szer); px('--dh', kon - pasek); if (obraz) miescObraz(szer, kon - pasek - (jestW ? 0 : S.wObrazie.wyborH && S.wObrazie.wyborH + 14), h * (RYSUJE.test(S.wObrazie.e.typ) ? .8 : .62), ciasno && !maluje); else dopasujTekst(kon - pasek);
     const H = d.offsetHeight, y = Math.max(pasek, Math.min(kon - H, g.y - H * .45)); px('--dy', y); r.setProperty('--ox', '0'); px('--oy', Math.max(22, Math.min(H - 22, g.y + g.r * .3 - y)));
     px('--sx', x + szer / 2); px('--sy', Math.max(pasek, h * .3)); px('--sw', szer);
   } else {
@@ -161,14 +166,14 @@ const miara = el('p', { className: 'miara' });
 function wysokosc(teksty, szer, pismo) { let naj = 0; if (!teksty.length) return 0; miara.style.width = szer + 'px'; miara.style.fontSize = pismo + 'px'; document.body.append(miara); for (const t of teksty) { miara.textContent = t; naj = Math.max(naj, miara.offsetHeight); } miara.remove(); return naj; }
 function miescObraz(dw, max, chce, bok = false) {
   const ob = S.wObrazie, d = $('dymek'), u = $('uslyszane'), klucz = [dw, max, chce, bok, u.hidden, ust().napisy].map((x) => (typeof x === 'number' ? Math.round(x) : x)).join(); if (ob.klucz === klucz) return ob.H; ob.klucz = klucz; d.style.fontSize = '';
-  const duze = Math.min(parseFloat(getComputedStyle(d).fontSize), 32), teksty = ust().napisy ? ob.teksty : []; let w;
+  const rys = RYSUJE.test(ob.e.typ), maluje = ob.e.typ === 'kolorowanka', duze = Math.min(parseFloat(getComputedStyle(d).fontSize), maluje ? 22 : 32), teksty = ust().napisy ? ob.teksty : [], st = ob.trzyma?.dw === dw && ob.trzyma.bok === bok ? ob.trzyma : null; let w;
   for (let r = duze; ; r = Math.max(15.5, r * .93)) {
     const ramka = r * 1.15 + 6, wnetrze = dw - r * 1.7, tl = (sz) => wysokosc(ob.tlum, sz - r * .9, Math.max(12.5, r * .68)), slyszane = u.hidden ? 0 : r * .9;
-    if (bok) { const szer = Math.min(wnetrze * .54, max - ramka), t = wysokosc(teksty, wnetrze - szer - r * .6, r) + (ob.tlum.length ? tl(wnetrze - szer - r * .6) + r * .8 : 0) + slyszane; w = { r, t, szer, wys: max - ramka, dobrze: t <= max - ramka }; }
-    else { const t = wysokosc(teksty, wnetrze, r), reszta = ramka + t + r * .3 + 5 + slyszane + (ob.tlum.length ? tl(wnetrze) + r : 0), wys = Math.min(chce, max - reszta); w = { r, t, szer: wnetrze, wys, reszta, dobrze: wys >= Math.min(chce, dw) * (r > duze * .8 ? .8 : r > duze * .68 ? .66 : .56) }; }
+    if (bok) { const szer = st ? st.szer : Math.min(wnetrze * .54, max - ramka), t = wysokosc(teksty, wnetrze - szer - r * .6, r) + (ob.tlum.length ? tl(wnetrze - szer - r * .6) + r * .8 : 0) + slyszane; w = { r, t, szer, wys: st ? Math.min(st.wys, max - ramka) : max - ramka, dobrze: t <= max - ramka }; }
+    else { const t = wysokosc(teksty, wnetrze, r), reszta = ramka + t + r * .3 + 5 + slyszane + (ob.tlum.length ? tl(wnetrze) + r : 0), wys = Math.min(st ? st.wys : chce, max - reszta); w = { r, t, szer: st ? Math.min(st.szer, dw - 26) : wnetrze, wys, reszta, dobrze: st ? wys >= st.wys : wys >= Math.min(chce, dw) * (r > duze * .8 ? (rys ? .92 : .8) : r > duze * .68 ? (rys ? .8 : .66) : .56) }; }
     if (w.dobrze || r <= 15.5) break;
   }
-  d.style.fontSize = w.r + 'px'; const [sz, wy] = S.obraz.rozmiar(Math.max(90, w.szer), Math.max(90, w.wys)), s = $('rysunek').style; s.width = sz + 'px'; s.height = wy + 'px'; d.style.setProperty('--wt', Math.ceil(w.t) + 'px'); d.classList.toggle('obok', bok);
+  ob.wymiar = { dw, bok, szer: w.szer, wys: w.wys }; d.style.fontSize = w.r + 'px'; const [sz, wy] = S.obraz.rozmiar(Math.max(90, w.szer), Math.max(90, w.wys)), s = $('rysunek').style; s.width = sz + 'px'; s.height = wy + 'px'; d.style.setProperty('--wt', Math.ceil(w.t) + 'px'); d.classList.toggle('obok', bok);
   return (ob.H = Math.ceil(bok ? Math.max(wy, w.t) + w.r * 1.15 + 6 : wy + w.reszta));
 }
 /** Najpierw trochę maleje obrazek, potem litery, a na końcu jedno i drugie, aż treść się zmieści. Zwraca, ilu pikseli i tak brakuje. */
@@ -180,7 +185,7 @@ function dopasujTekst(max) {
 }
 
 /** Pokazuje gotową treść bez głosu i bez czasu; używa tego tylko test układu. */
-export async function pokazDoTestu(o) { ustaw('mowi'); bezObrazu(); if (/globus|flaga|porownanie/.test(o.ekran?.typ)) await wczytajObraz(); pokazEkran(o.kartki ? { ekran: { typ: 'kalendarz', wpisy: o.kartki } } : o); pokazTlum(o.tlum?.t, o.tlum?.j); pokazTekst(o.tekst); pokazWybor(o.wybor, null, o.wyborTlum); podpis(o.podpis || ''); }
+export async function pokazDoTestu(o) { ustaw('mowi'); bezObrazu(); if (OBRAZ.test(o.ekran?.typ)) await wczytajObraz(); pokazEkran(o.kartki ? { ekran: { typ: 'kalendarz', wpisy: o.kartki } } : o); pokazTlum(o.tlum?.t, o.tlum?.j); pokazTekst(o.tekst); pokazWybor(o.wybor, null, o.wyborTlum); podpis(o.podpis || ''); }
 
 let zegarOstatni = '';
 function zegar() {
@@ -221,7 +226,7 @@ async function oddech(e, nr) {
 function namysl(nr) { setTimeout(() => { if (nr === S.nr && S.stan === 'mysli') S.postac.ruch('mysli'); }, 900); }
 /** Po odpowiedzi, kiedy pyszczek już odpoczywa: radość po dobrej odpowiedzi (co trzeci raz) i łapka w stronę obrazka (co czwarty raz). Każde dotknięcie to przerywa. */
 function ruchPo(odp) {
-  if (!odp || odp.powazne || odp.ruch || odp.koniec) return; const co = odp.gest === 'brawo' ? 'radosc' : S.wObrazie || odp.ekran?.typ === 'obrazek' ? 'pokazuje' : null; if (!co || !S.postac.maRuch(co)) return;
+  if (!odp || odp.powazne || odp.ruch || odp.koniec) return; const co = odp.gest === 'brawo' ? 'radosc' : (S.wObrazie && !RYSUJE.test(S.wObrazie.e.typ)) || odp.ekran?.typ === 'obrazek' ? 'pokazuje' : null; if (!co || !S.postac.maRuch(co)) return;
   const n = (S.ruchy ||= {}); n[co] = (n[co] || 0) + 1; if (n[co] % (co === 'radosc' ? 3 : 4) === 1) S.postac.ruch(co);
 }
 /** Po „pa, pa!” Pandziczek odchodzi w głąb pokoju, macha i dopiero zasypia. */
@@ -308,7 +313,7 @@ async function poznanie() {
 let ekranCzuwa = null;
 async function czuwaj(tak) { if (document.featurePolicy?.allowsFeature('screen-wake-lock') === false) return; try { if (tak && !ekranCzuwa) { ekranCzuwa = await navigator.wakeLock?.request('screen'); ekranCzuwa?.addEventListener('release', () => { ekranCzuwa = null; }); } else if (!tak) { await ekranCzuwa?.release(); ekranCzuwa = null; } } catch { ekranCzuwa = null; } }
 export function zasnij() { nowaTura(); rodzic.koniec(); poznaje(false); S.obudzony = false; S.minuta = false; S.trzymaj = false; S.postac.nastroj('pogoda'); czuwaj(false); opisSnu(); ustaw('spi'); zegar(); wejdzNowa(); }
-function opisSnu() { const gotowy = S.pol.stan.stan === 'aktywna', pierwszy = pierwszyRaz(); $('obudz').textContent = pierwszy ? 'Dzień dobry!' : 'Obudź Pandziczka'; $('spi-opis').textContent = WYDANIE === 'link' ? 'To podgląd dla dorosłych. ' + (pierwszy ? 'Pandziczek się przedstawi i zapyta o dziecko.' : 'Pandziczek to bajkowa postać AI.') : pierwszy ? (WYDANIE === 'lekka' && IOS && !zIkonki() ? 'Dla dorosłego: najpierw dodaj ikonkę. Udostępnij ➜ Do ekranu początkowego.' : 'Pierwsze spotkanie jest dla dorosłego: Pandziczek się przedstawi i zapyta o dziecko.') : gotowy || S.pol.bezPinu ? 'Pandziczek to bajkowa postać AI. Już czeka na zabawę!' : 'Pandziczek to bajkowa postać AI. Żeby go obudzić, zawołaj kogoś dorosłego.'; const z = rodzic.naSen(); if (z) $('spi-opis').textContent = z; }
+function opisSnu() { $('spi-wersja').textContent = PODPIS_WERSJI; const gotowy = S.pol.stan.stan === 'aktywna', pierwszy = pierwszyRaz(); $('obudz').textContent = pierwszy ? 'Dzień dobry!' : 'Obudź Pandziczka'; $('spi-opis').textContent = WYDANIE === 'link' ? 'To podgląd dla dorosłych. ' + (pierwszy ? 'Pandziczek się przedstawi i zapyta o dziecko.' : 'Pandziczek to bajkowa postać AI.') : pierwszy ? (WYDANIE === 'lekka' && IOS && !zIkonki() ? 'Dla dorosłego: najpierw dodaj ikonkę. Udostępnij ➜ Do ekranu początkowego.' : 'Pierwsze spotkanie jest dla dorosłego: Pandziczek się przedstawi i zapyta o dziecko.') : gotowy || S.pol.bezPinu ? 'Pandziczek to bajkowa postać AI. Już czeka na zabawę!' : 'Pandziczek to bajkowa postać AI. Żeby go obudzić, zawołaj kogoś dorosłego.'; const z = rodzic.naSen(); if (z) $('spi-opis').textContent = z; }
 /** Pandziczek podchodzi z głębi pokoju i macha, a dopiero potem mówi „cześć”. Zwraca false, gdy w tym czasie ktoś zaczął coś innego. */
 async function wejdz() { ustaw('czeka'); const nr = nowaTura(); S.wchodzi = true; await S.postac.ruch('przychodzi', { czekaj: 1500 }); S.wchodzi = false; return nr === S.nr; }
 export async function obudz() {

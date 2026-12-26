@@ -24,3 +24,4 @@
 @media (prefers-reduced-motion: reduce) { .program details.pasek > summary::after { transition: none; } }
 .program > .postepy { margin: 0; } .program > .postepy p { margin: 0 0 5px; font-size: 16px; line-height: 1.35; } .program > .postepy p.teraz { margin-bottom: 9px; font-size: 21px; } .program > .postepy h3 { font-size: 17px; font-weight: 600; line-height: 1.3; }
 @media (max-width: 379px) { .program .opis .rzad > button { padding: 0 8px; font-size: 16px; } }
+.program .pismo { height: 92px; max-width: 100%; } .program .pismo polyline { fill: none; stroke: #7a2b4c; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; } .program .pismo circle { fill: #2e8b3d; }

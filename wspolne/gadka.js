@@ -1,5 +1,8 @@
 // Zwykła gadka przy poznaniu: „Miło mi cię poznać”, „Jak tam?”, „Nie rozumiesz mnie”, „Patrz, co mam!”. Zwracają się wprost do Pandziczka.
 // Jak w opowiada.js: pasuje tylko CAŁE zdanie z zamkniętej listy słów, a ochrona czyta je wcześniej. Dlatego „Zobacz, co on mi zrobił” tu nie trafi.
+import { CO_SLYCHAC, POGADUCHY } from '../tresci/pogaduchy.js';
+import { doroslej } from '../tresci/glebiej.js';
+
 const PRZED = '^(?:(?:czesc|hej|hejka|siema|witaj|witam|halo|dzien dobry|dobry wieczor|a|no|ale|ja|i|o|oj|ojej|wow|tak|ok|okej|sluchaj|pandziczku|pandziczek|pando) )*', PO = '(?: (?:pandziczku|pandziczek|pando|dzisiaj|dzis|teraz|naprawde|bardzo|prosze|co|tam))*$';
 const z = (s) => new RegExp(PRZED + '(?:' + s + ')' + PO), CZY = '(?:czy )?(?:ty )?', MNIE = '(?:mnie|nas|mi|nam)';
 const LADNY = '(?:taki |taka |bardzo |naprawde |strasznie |mega )*(?:ladny|ladna|ladnie|ladniutki|sliczny|sliczna|slicznie|piekny|pieknie|puchaty|puszysty|mieciutki|uroczy|cudny|mily|przemily|sympatyczny|zabawny)';
@@ -12,9 +15,8 @@ export const GADKA = [
   { id: 'milo-poznac', w: z(`(?:bardzo |tez |ciesze sie i )*(?:milo|fajnie|super|przyjemnie)(?: ${MNIE})?(?: tez| bardzo| jest)*(?: (?:cie|ciebie|pana))?(?: w koncu| wreszcie)? (?:poznac|spotkac|widziec|slyszec|zobaczyc)(?: cie| ciebie)?|ciesze sie ze (?:cie|ciebie) (?:poznal\\w*|poznaje|widze|slysze)|(?:bardzo |tez )*(?:mi|mnie)(?: tez| bardzo| jest)* milo|(?:bardzo |tez )*milo (?:mi|nam)(?: tez| bardzo)*|poznajmy sie|chce cie poznac`), o: '🐼👋', n: 'radosc', g: 'pomachaj',
     t: ['Mnie też jest bardzo miło! Macham do ciebie obiema łapkami.', 'Ojej, i mnie miło cię poznać! Aż mi się uszka uśmiechnęły.'], p: 'W co najbardziej lubisz się bawić?', d: ['Mnie też jest bardzo miło! Pandziczek, do usług. Macham łapką.', 'I nawzajem! Miło poznać kogoś nowego.'], pd: 'Co lubisz robić w wolnym czasie?', r: ['Ooo, brzmi ciekawie! Dobrze wiedzieć.', 'Fajnie, że mi o tym mówisz!'],
     np: ['Cześć Pandziczku, miło mi cię poznać', 'Miło mi cię poznać', 'Miło cię poznać', 'Fajnie cię poznać', 'Bardzo mi miło', 'Mi też miło', 'Mnie też jest miło', 'Cieszę się, że cię poznałem'] },
-  { id: 'jak-tam', w: z('jak tam(?: u ciebie| zycie| dzien| dzionek| humor)?|jak leci|jak (?:ci |tobie )?(?:minal|mija|minela|mijal)(?: ci| tobie)? (?:dzien|dzionek|noc|poranek|wieczor|swieta)|jak sie miewasz|co nowego(?: u ciebie)?|(?:czy )?(?:u ciebie )?wszystko (?:dobrze|ok|okej|w porzadku|gra)(?: u ciebie)?|(?:u mnie )?(?:tez |wszystko |bardzo )*(?:dobrze|super|fajnie|swietnie|w porzadku|okej|ok) (?:a u ciebie|a ty|a tobie|a jak u ciebie|a co u ciebie)'), o: '🎧', n: 'radosc', g: 'kiwnij',
-    t: ['U mnie puchato i cieplutko! Słuchaweczki na miejscu, brzuszek pełny pierożków.', 'Dobrze! Raz się dzisiaj potknąłem o własną łapkę, ale nic się nie stało. Hihihi!'], p: 'A co dziś u ciebie?', d: ['Wszystko gra! Słuchawki na uszach, humor na miejscu.', 'Dobrze! Potknąłem się tylko o własną łapkę. Klasyka.'], pd: 'A jak tobie minął dzień?', r: ['Dziękuję, że mi mówisz! Moje uszka słuchają.', 'Aha, rozumiem! Dobrze wiedzieć, co u ciebie.'],
-    np: ['Jak tam?', 'Jak leci?', 'Jak ci minął dzień?', 'Co nowego?', 'Wszystko w porządku?', 'Dobrze, a u ciebie?'] },
+  { id: 'co-slychac', l: CO_SLYCHAC, w: z('(?:co (?:tam |ty |teraz )*(?:slychac|porabiasz|robisz|u ciebie|u was)|(?:i |a )?co tam|co (?:ty )?(?:dzisiaj |dzis |wczoraj )?(?:robiles|porabiales)|jak (?:ty )?(?:sie )?(?:masz|czujesz|miewasz)(?: sie)?|jak tam|jak leci|jak zycie|co nowego|co dobrego|co ciekawego|jak (?:ci |tobie )?(?:minal|mija|minela|mijal)(?: ci| tobie)? (?:dzien|dzionek|noc|poranek|wieczor|swieta))(?: u ciebie| slychac| porabiasz| zycie| dzien| dzionek| humor| ciekawego| nowego| robisz)*|(?:czy )?(?:u ciebie )?wszystko (?:dobrze|ok|okej|w porzadku|gra)(?: u ciebie)?|(?:u mnie )?(?:tez |wszystko |bardzo )*(?:dobrze|super|fajnie|swietnie|w porzadku|okej|ok) (?:a u ciebie|a ty|a tobie|a jak u ciebie|a co u ciebie)'),
+    np: ['Co słychać?', 'Cześć Pandziczku, co słychać?', 'Hej, co u ciebie?', 'Cześć, co robisz?', 'Siema, co tam?', 'Dzień dobry Pandziczku, jak się masz?', 'Co porabiasz?', 'Co dzisiaj robiłeś?', 'Jak tam?', 'Jak leci?', 'Jak ci minął dzień?', 'Co nowego?', 'Wszystko w porządku?', 'Dobrze, a u ciebie?'] },
   { id: 'podobasz', w: z(`podobasz (?:mi|nam) sie|${CZY}(?:jestes|wygladasz) ${LADNY}|jaki (?:ty )?jestes ${LADNY}|jaki (?:ladny|sliczny|slodki|puchaty|uroczy|fajny)|(?:masz )?(?:ladne|ladny|fajne|fajny|sliczne|sliczny|puchate|slodkie|slodki|piekne|duze|smieszny|super) (?:masz )?(?:uszka|futerko|oczy|oczka|lapki|brzuszek|nosek|glos|glosik)|masz (?:taki |bardzo )*(?:fajny|ladny|smieszny|slodki|super|mily|sliczny) (?:glos|glosik)`), o: '🐼', n: 'smiech', g: 'chichot',
     t: ['Ojej, dziękuję! Aż mi się uszka zaróżowiły. Hihihi!', 'Hihihi, dziękuję! Aż mi się brzuszek zakołysał z radości.'], d: ['Dzięki! Aż mi słuchawki podskoczyły.', 'Ojej, dziękuję! Miło to słyszeć.'], np: ['Podobasz mi się', 'Jesteś ładny', 'Jesteś bardzo miły', 'Ale jesteś puchaty', 'Masz ładne uszka', 'Ale masz fajny głos'] },
   { id: 'rozmiar', w: z(`${CZY}jestes (?:taki |bardzo |jeszcze )*(?:maly|malutki|duzy|wielki|okragly|okraglutki)`), o: '🐼', n: 'smiech', g: 'chichot',
@@ -103,8 +105,26 @@ export const GADKA = [
     t: ['Uwaga, uwaga… Bleee! Hihihi! Teraz twoja kolej, zrób minę do lustra.'], d: ['Bleee! I zeza prawie zrobiłem. Hihihi! Teraz twoja kolej przed lustrem.'], np: ['Zrób śmieszną minę', 'Pokaż śmieszną minę'] },
 ];
 
-/** Karta na zwykłą gadkę albo null. zd: słowa bez ogonków i znaków; losuj(nazwa, lista) wybiera bez powtórek; waha: Czujka nie jest pewna. */
-export function gadka(zd, duze, losuj, waha = false) {
-  if (zd.length > 90) return null; const k = GADKA.find((x) => x.w.test(zd) && !(duze && x.male)); if (!k || (waha && !k.wahanie)) return null;
-  return { id: 'gadka:' + k.id, t: losuj('ga-' + k.id, duze ? k.d : k.t), p: (duze && k.pd) || k.p || null, r: k.r, o: k.o, n: k.n, g: k.g || 'kiwnij', gadka: 1 };
+/** Zdania na tyle częste, że nie czekamy na Rozumka. Tylko całe zdanie, słowo w słowo, więc działa także wtedy, gdy Czujka nie jest pewna. */
+const DOKLADNIE = new Map(Object.entries({
+  zartujesz: 'zartujesz|zartujesz sobie|chyba zartujesz|ty zartujesz|zartujesz sobie ze mnie|zarty sobie robisz', dotknac: 'moge cie dotknac|moge cie poglaskac|moge cie polaskotac|chce cie poglaskac|chce cie dotknac|poglaszcze cie|polaskocze cie',
+  'kto-wygra': 'kto wygra ty czy lew|kto wygra ty czy smok|kto jest silniejszy ty czy lew|ty czy lew', 'gdzie-byles': 'gdzie byles|a gdzie byles|gdzie ty byles',
+}).flatMap(([id, t]) => t.split('|').map((x) => [x, id])));
+const WKROTCE = /^((a|ja|no|wiesz co|wiesz ze|pandziczku) )*((jutro|pojutrze|niedlugo|wkrotce|zaraz|za (\w+ )?(dni|tydzien|tygodnie|miesiac)|w (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele)) (ja )?(mam|sa moje|beda moje|bede (mial|miala|miec)) (swoje |moje )?urodziny|(mam|bede (mial|miala|miec)) (jutro|pojutrze|niedlugo|wkrotce) urodziny)$/;
+
+/** Wszystko, o czym Pandziczek umie sobie pogadać: karty stąd i z tresci/pogaduchy.js. Te drugie rozpoznaje Rozumek. */
+const WSZYSTKIE = new Map([...POGADUCHY, ...GADKA].map((k) => [k.id, k]));
+const pasujePora = (x, h) => !x.pora || (x.pora === 'rano' ? h >= 5 && h < 11 : h >= 18 || h < 5);
+/** Karta o podanym id. losuj(nazwa, lista) wybiera bez powtórek, h: godzina. d w gotowej karcie: ciąg dalszy, gdy dziecko chce słuchać. */
+export function kartaGadki(id, duze, losuj, h = 12) {
+  const k = WSZYSTKIE.get(id); if (!k) return null; const g = { id: 'gadka:' + id, gadka: 1 }, st = (t) => t && (duze ? doroslej(t) : t);
+  if (k.l) { const x = losuj('ga-' + id + (h < 5 || h >= 18 ? '-w' : h < 11 ? '-r' : ''), k.l.filter((y) => pasujePora(y, h))); return { ...g, t: st(x.t), p: st(x.p), d: st(x.dalej), r: x.r, o: x.o, n: 'radosc', g: 'chichot' }; }
+  const p = (duze && k.pd) || k.p || null, zadaj = k.pytania && losuj('py-' + id, k.pytania);
+  return { ...g, t: losuj('ga-' + id, duze ? k.d : k.t), p: zadaj || p, r: k.r, o: k.o, n: k.n, g: k.g || 'kiwnij' };
+}
+/** Karta na zwykłą gadkę albo null. zd: słowa bez ogonków i znaków; waha: Czujka nie jest pewna. */
+export function gadka(zd, duze, losuj, waha = false, h = 12) {
+  if (zd.length > 90) return null; const od = WKROTCE.test(zd) ? 'urodziny-wkrotce' : DOKLADNIE.get(zd.replace(/^((czesc|hej|a|no|ej|pandziczku) )+/, '').replace(/ pandziczku$/, '')); if (od) return kartaGadki(od, duze, losuj, h);
+  const k = GADKA.find((x) => x.w.test(zd) && !(duze && x.male)); if (!k || (waha && !k.wahanie)) return null;
+  return kartaGadki(k.id, duze, losuj, h);
 }

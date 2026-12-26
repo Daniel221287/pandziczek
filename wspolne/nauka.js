@@ -2,16 +2,18 @@
 // Rachunki liczy program, a wiedza stoi w quizach ze źródłami. Model AI niczego tu nie układa i niczego nie ocenia.
 import { UKLADA } from './uklada.js';
 import { UKLADA_SLOWA } from './uklada-slowa.js';
+import { UKLADA_PALCEM } from './uklada-palcem.js';
+import { slad } from './rysowanie.js';
 import { etapWieku, TEMAT, TEMATY } from '../tresci/program.js';
 import { slownie, uprosc, Worek } from './tekst.js';
 import { zPulapka } from './lamiglowki.js';
 import { dobrzeIdzie, kluczDnia, stopien, trudnoIdzie } from './poziom.js';
 
-const U = { ...UKLADA, ...UKLADA_SLOWA };
+const U = { ...UKLADA, ...UKLADA_SLOWA, ...UKLADA_PALCEM };
 const wielkie = (t) => new RegExp(`(^|[^\\p{L}])${t}(?=$|[^\\p{L}])`, 'iu');
 /** Podpowiedź, w której pada wynik, to nie podpowiedź. */
 const zdradza = (z) => z.w !== undefined && z.h && ['m', 'k', 'n'].some((r) => wielkie(slownie(z.w, r)).test(z.h));
-const podpis = (z) => JSON.stringify([z.t, z.tab, z.wiersze, z.obr, z.fig, z.d ?? z.w]);
+const podpis = (z) => JSON.stringify([z.t, z.tab, z.wiersze, z.obr, z.fig, z.slad ?? z.d ?? z.w]);
 
 /** Jedno zadanie z tematu. `byly`: podpisy kilku ostatnich, żeby się nie powtarzały. */
 export function zadanieTematu(k, id, byly = []) {
@@ -71,7 +73,7 @@ export function nauka(m, nazwa) {
   const prowadzi = nazwa === 'nauka' || nazwa.endsWith('@nauka'); if (!prowadzi && !TEMAT[id]) return null;
   if (prowadzi) { if (!n.temat || n.ile >= PO_ILE) { n.temat = nastepny(m, n); n.byly.push(n.temat); n.ile = 0; } n.ile++; id = n.temat; }
   if (n.teraz !== id) zapowiedz = `${m.zWorka('nauka-start', ['Teraz ćwiczymy:', 'Nowy temat:', 'A teraz:'])} ${TEMAT[id].n}. `; n.teraz = id;
-  const z = zadanieTematu(kontekst(m.los, (x, l) => m.zWorka(x, l), stopien(wyniki(m, id), m.stopnie?.[id])), id, (n.ostatnie[id] ||= [])), co = `temat:${id}${prowadzi ? '@nauka' : ''}`, ekran = ekranZadania(z); n.s = z.s || [];
+  const z = zadanieTematu(kontekst(m.los, (x, l) => m.zWorka(x, l), stopien(wyniki(m, id), m.stopnie?.[id])), id, (n.ostatnie[id] ||= [])), co = `temat:${id}${prowadzi ? '@nauka' : ''}`, ekran = ekranZadania(z); n.s = z.s || []; if (z.slad) return slad(m, z.slad, co, zapowiedz);
   const r = z.d === undefined ? m.zadanie({ tekst: z.t, wynik: z.w, wybor: z.wybor || zPulapka(z.w, z.pul, m.los), raz: !z.h, ekran, h: z.h, po: z.po, obrazek: z.obr }, co)
     : m.pyta(co, z.t, m.mieszaj([z.d, ...z.zle]), z.d, { obrazek: z.obr, ekran, ekranPo: z.wierszePo && { typ: 'tablica', wiersze: z.wierszePo }, po: z.po, podpowiedz: z.h, raz: z.raz || !z.h, kolejnosc: z.kol, liczba: liczby(z), wz: (z.kol && !z.wz) || liczby(z) ? null : wzory(z), powaznie: TEMAT[id].przedmiot === 'zycie' });
   return { ...r, tekst: zapowiedz + r.tekst };

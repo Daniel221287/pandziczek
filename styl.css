@@ -77,6 +77,14 @@ body:not(.poziom) #podpis { font-size: min(clamp(16px, var(--bs, 120px) * .165, 
 .obraz .rog { position: absolute; right: 0; top: 0; width: 25%; border: 2px solid var(--lapka); border-radius: 5px; box-shadow: 0 2px 6px rgba(43, 35, 32, .3); }
 .obraz .ksztalt { border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 2px 3px rgba(43, 35, 32, .4)); } .obraz .rog.ksztalt { width: 18%; }
 .obraz .znaczek { width: auto; padding: 5px; border-radius: 50%; background: #fffdf9; font-size: clamp(26px, 6vmin, 46px); }
+/* rysowanie palcem: płótno śladu, kolorowanka z farbami i baloniki */
+.obraz canvas.slad { border-radius: 14px; cursor: crosshair; } .obraz canvas.slad:active { cursor: crosshair; }
+.malowanie { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 100%; height: 100%; } .malowanie.obok { flex-direction: row; } .malowanie > svg { width: var(--plansza); height: var(--plansza); overflow: visible; touch-action: manipulation; border-radius: 0; }
+.malowanie [data-i] { cursor: pointer; }
+.farby { display: grid; grid-template-columns: repeat(var(--kol), auto); } .farby button { width: calc(var(--f) + 6px); height: calc(var(--f) + 6px); padding: 3px; background: none; display: grid; place-items: center; }
+.farby button::before { content: ''; width: 74%; height: 74%; border-radius: 50%; background: var(--farba); border: 2px solid #4a3d37; transition: transform .14s; } .farby button[aria-pressed='true']::before { transform: scale(1.28); box-shadow: 0 0 0 3px #fffdf9, 0 0 0 6px #4a3d37; }
+.balony { display: flex; gap: 8px; } .balony button { width: var(--b); height: calc(var(--b) * 1.5); padding: 0; background: none; transition: opacity .3s; } .balony svg { width: 100%; height: 100%; overflow: visible; border-radius: 0; } .balony button:active svg { transform: scale(.93); } .balony .blady { opacity: .28; } .balony .jest svg { animation: hopka .62s ease-out 2; } @keyframes hopka { 50% { transform: translateY(-9%); } }
+.dwie-farby svg { width: 100%; height: 100%; overflow: visible; border-radius: 0; } .dwie-farby.po .plus { opacity: 0; } .dwie-farby .razem { transform-box: fill-box; transform-origin: center; transform: scale(1.12); animation: zlej .5s cubic-bezier(.2, .8, .25, 1); } .dwie-farby .razem.spokoj { animation: none; } @keyframes zlej { from { transform: scale(.1); } }
 .obraz ~ #tekst { min-height: var(--wt); align-content: center; } .miara { position: absolute; visibility: hidden; left: 0; top: 0; font-weight: 600; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
 #dymek.obok:has(.obraz:not([hidden])) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: .6em; } #dymek.obok .obraz { grid-row: 1 / -1; } #dymek.obok .obraz ~ *, #dymek.obok:has(.obraz) #uslyszane { grid-column: 2; } #dymek.obok .obraz ~ #tekst { grid-row: 2; } #dymek.obok .obraz ~ #tlum { grid-row: 3; } #dymek.obok:has(.obraz) #uslyszane { grid-row: 1; align-self: end; }
 #wybor { position: absolute; left: var(--wx, 50%); top: var(--wy, auto); bottom: var(--wd, auto); width: var(--ww, 92%); transform: translateX(var(--wtx, -50%)); display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -92,6 +100,11 @@ body:not(.poziom) #wybor { flex-wrap: nowrap; align-items: stretch; gap: 8px; } 
 body:not(.poziom) #wybor.zdania { flex-direction: column; } body:not(.poziom) #wybor.zdania button { flex: none; max-width: none; min-height: 54px; padding: 6px 12px 8px; }
 #wybor.znaki { flex-wrap: nowrap; } #wybor.znaki button { flex: 1 1 0; min-width: 0; min-height: clamp(76px, 11.5vh, 150px); padding: 4px 4px 7px; } #wybor.znaki .znak { font-size: 1.1em; }
 .poziom #wybor.trzy { flex-direction: column; flex-wrap: nowrap; } .poziom #wybor.trzy button { flex: none; max-width: none; width: 100%; }
+/* przy rysowaniu klawisze stoją zawsze w jednym rzędzie, więc rysunek ma tę samą wielkość przed i po */
+.poziom.rysuje #wybor { flex-wrap: nowrap; align-items: stretch; gap: 8px; } .poziom.rysuje #wybor button { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 0; padding: 4px 5px 8px; height: clamp(66px, 12.5vh, 108px); white-space: nowrap; }
+body.rysuje:not(.poziom) #wybor { flex-direction: row; } body.rysuje:not(.poziom) #wybor button { flex: 1 1 0; min-height: clamp(62px, 11.5vh, 150px); padding: 7px 5px 9px; }      /* także z długą niemiecką podpowiedzią: dwa klawisze obok siebie, bo obrazek potrzebuje wysokości */
+/* telefon leży na boku: ikonka obok napisu, a zaoszczędzone miejsce dostaje obrazek */
+.poziom.rysuje.ciasno #wybor button { flex-direction: row; justify-content: center; gap: 7px; height: 46px; padding: 2px 8px 6px; }
 .ciasno #wybor.trzy { flex-direction: row; align-items: stretch; gap: 7px; } .ciasno #wybor.trzy button { flex: 1 1 0; width: auto; min-width: 0; flex-direction: column; gap: 0; padding: 4px 5px 6px; } .ciasno .kaf .znak { font-size: 1.25em; }
 
 /* ---- trójwymiarowe obrazki: stoją w tekście tam, gdzie znak */
@@ -108,7 +121,7 @@ body:not(.poziom) #wybor.zdania { flex-direction: column; } body:not(.poziom) #w
 @keyframes wjazd { from { transform: translateY(100%); } }
 .dzial { position: relative; padding: 11px max(12px, env(safe-area-inset-right)) 36px max(12px, env(safe-area-inset-left)); margin-top: -26px; border-radius: 30px 30px 0 0; background: var(--kolor); box-shadow: 0 -3px 10px rgba(43, 35, 32, .13); }
 .dzial:first-child { margin-top: 0; box-shadow: none; } .dzial:last-child { padding-bottom: calc(var(--dolny) + 10px); }
-.rozmowa { --kolor: #f8b4ca; } .glowa { --kolor: #ffd479; } .nauka { --kolor: #a9d8ef; } .swiat { --kolor: #b9dfa4; } .dzien { --kolor: #cfc2f1; } .polski { --kolor: #ffb899; }
+.rozmowa { --kolor: #f8b4ca; } .glowa { --kolor: #ffd479; } .nauka { --kolor: #a9d8ef; } .palcem { --kolor: #a3e0d8; } .swiat { --kolor: #b9dfa4; } .dzien { --kolor: #cfc2f1; } .polski { --kolor: #ffb899; }
 .dzial h2 { padding: 0 10px; font-size: clamp(19px, 2.7vmin, 27px); line-height: 1.3; font-weight: 800; } .dzial h2 small { margin-left: .5em; font-size: .72em; font-weight: 600; }
 .rzad-zabaw { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .rzad-zabaw.duze { grid-template-columns: repeat(3, minmax(0, 1fr)); --rz: clamp(66px, 12.5vmin, 124px); }
@@ -131,7 +144,7 @@ body:not(.poziom) #wybor.zdania { flex-direction: column; } body:not(.poziom) #w
 #pisanie input { flex: 1; min-width: 0; height: 50px; border: 0; background: none; padding: 0 12px; font-size: 20px; font-weight: 600; } #pisanie input:focus-visible { outline: 3px solid var(--roz-cien); outline-offset: -3px; border-radius: 17px; box-shadow: none; } #pisanie button[type='submit'], .glowny { background: var(--roz-gleb); color: #fff; font-weight: 700; border-radius: 18px; padding: 0 16px; min-height: 50px; }
 
 /* ---- sen i pobudka */
-#spi-opis { text-wrap: balance; }
+#spi-opis { text-wrap: balance; } #spi-wersja { margin-top: 6px; font-size: 15px; font-weight: 500; opacity: .85; } #dor-wersja { margin-top: 14px; font-size: 15px; text-align: center; color: var(--ciszej, #6b5a52); }
 #cisza { position: absolute; left: var(--sx, 50%); top: var(--sy, 16%); transform: translateX(-50%); width: var(--sw, min(480px, 88%)); text-align: center; color: #fffaf2; text-shadow: 0 2px 10px rgba(15, 18, 45, .75); font-size: var(--pismo); font-weight: 600; line-height: 1.25; }
 #obudz { min-height: 52px; background: var(--roz-gleb); color: #fff; font-size: 1.12em; font-weight: 700; padding: .42em 1.1em; border-radius: 1.1em; box-shadow: 0 5px 0 #7d2748, 0 12px 26px rgba(15, 18, 45, .4); margin-bottom: .5em; } #obudz:active { transform: translateY(3px); box-shadow: 0 2px 0 #7d2748; }
 #wstazka { position: absolute; left: 50%; top: var(--gorny); transform: translateX(-50%); padding: 7px 14px; border-radius: 16px; background: rgba(43, 35, 32, .78); color: #fffaf2; font-size: 15px; line-height: 1.2; font-weight: 500; text-align: center; max-width: 46%; z-index: 4; }
@@ -183,4 +196,4 @@ blockquote { margin: 0 0 14px; padding: 12px 16px; border-radius: 16px; backgrou
 @media (max-width: 383px) { #rysunek.pieczatki { --pie: 44px; } }
 @media (max-height: 460px) { #zabawy, #pisz { font-size: 14px; padding: 3px 4px 2px; } .poziom #pisz { bottom: calc(var(--dolny) + var(--kafel) * 1.34); } :root { --pismo: clamp(17px, 5vh, 21px); --kafel: 66px; } body #wybor button, body:not(.poziom) #wybor button { min-height: 46px; border-radius: 17px; padding: 4px 5px 6px; } body:not(.poziom) .kaf .znak { font-size: 1.4em; line-height: 1; } body #wybor.znaki button, body:not(.poziom) #wybor.znaki button { min-height: 58px; } #rysunek.kartki { font-size: 15px; } #rysunek.tablica { font-size: 15px; } #rysunek.pieczatki { --pie: 44px; gap: 6px; max-width: none; } dialog { padding: 16px; } #pin-klawisze button { min-height: 44px; } }
 @media (max-width: 339px) { #zegar svg { height: 34px; } #rysunek.pieczatki { --pie: 36px; } }
-@media (prefers-reduced-motion: reduce) { #polka, #koperta, progress { animation: none; } #brzuch, .kaf { transition: none; } [data-stan='mysli'] #brzuch circle { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #polka, #koperta, progress, .balony .jest svg, .dwie-farby .razem { animation: none; } #brzuch, .kaf { transition: none; } [data-stan='mysli'] #brzuch circle { animation: none; } }
