@@ -18,7 +18,7 @@ import { uchoTelefonu } from './ucho.js';
 import { laczeTelefonu } from './lacze.js';
 import { widzetowi } from './widzet.js';
 import { odRodzica } from './poczta.js';
-import { PODPIS_WERSJI } from './wersja.js';
+import { NOWOSCI, PODPIS_WERSJI, WERSJA } from './wersja.js';
 import { bambus } from './bambus.js';
 import { wiersz, figura } from './figury.js';
 import { hura, serduszka, wybrane } from './radosc.js';
@@ -317,7 +317,7 @@ async function poznanie() {
 let ekranCzuwa = null;
 async function czuwaj(tak) { if (document.featurePolicy?.allowsFeature('screen-wake-lock') === false) return; try { if (tak && !ekranCzuwa) { ekranCzuwa = await navigator.wakeLock?.request('screen'); ekranCzuwa?.addEventListener('release', () => { ekranCzuwa = null; }); } else if (!tak) { await ekranCzuwa?.release(); ekranCzuwa = null; } } catch { ekranCzuwa = null; } }
 export function zasnij() { nowaTura(); rodzic.koniec(); poznaje(false); S.obudzony = false; S.minuta = false; S.trzymaj = false; S.postac.nastroj('pogoda'); czuwaj(false); opisSnu(); ustaw('spi'); zegar(); wejdzNowa(); }
-function opisSnu() { $('spi-wersja').textContent = PODPIS_WERSJI; const gotowy = S.pol.stan.stan === 'aktywna', pierwszy = pierwszyRaz(); $('obudz').textContent = pierwszy ? 'Dzień dobry!' : 'Obudź Pandziczka'; $('spi-opis').textContent = WYDANIE === 'link' ? 'To podgląd dla dorosłych. ' + (pierwszy ? 'Pandziczek się przedstawi i zapyta o dziecko.' : 'Pandziczek to bajkowa postać AI.') : pierwszy ? (WYDANIE === 'lekka' && IOS && !zIkonki() ? 'Dla dorosłego: najpierw dodaj ikonkę. Udostępnij ➜ Do ekranu początkowego.' : 'Pierwsze spotkanie jest dla dorosłego: Pandziczek się przedstawi i zapyta o dziecko.') : gotowy || S.pol.bezPinu ? 'Pandziczek to bajkowa postać AI. Już czeka na zabawę!' : 'Pandziczek to bajkowa postać AI. Żeby go obudzić, zawołaj kogoś dorosłego.'; const z = rodzic.naSen(); if (z) $('spi-opis').textContent = z; }
+function opisSnu() { $('spi-wersja').textContent = PODPIS_WERSJI + (S.wczytujeNowa ? ', wczytuję nowszą' : ''); const gotowy = S.pol.stan.stan === 'aktywna', pierwszy = pierwszyRaz(); $('obudz').textContent = pierwszy ? 'Dzień dobry!' : 'Obudź Pandziczka'; $('spi-opis').textContent = WYDANIE === 'link' ? 'To podgląd dla dorosłych. ' + (pierwszy ? 'Pandziczek się przedstawi i zapyta o dziecko.' : 'Pandziczek to bajkowa postać AI.') : pierwszy ? (WYDANIE === 'lekka' && IOS && !zIkonki() ? 'Dla dorosłego: najpierw dodaj ikonkę. Udostępnij ➜ Do ekranu początkowego.' : 'Pierwsze spotkanie jest dla dorosłego: Pandziczek się przedstawi i zapyta o dziecko.') : gotowy || S.pol.bezPinu ? 'Pandziczek to bajkowa postać AI. Już czeka na zabawę!' : 'Pandziczek to bajkowa postać AI. Żeby go obudzić, zawołaj kogoś dorosłego.'; const z = rodzic.naSen(); if (z) $('spi-opis').textContent = z; }
 /** Pandziczek podchodzi z głębi pokoju i macha, a dopiero potem mówi „cześć”. Zwraca false, gdy w tym czasie ktoś zaczął coś innego. */
 async function wejdz() { ustaw('czeka'); const nr = nowaTura(); S.wchodzi = true; await S.postac.ruch('przychodzi', { czekaj: 1500 }); S.wchodzi = false; return nr === S.nr; }
 export async function obudz() {
@@ -411,7 +411,8 @@ function pilnujObrazu() { setTimeout(() => { if (!document.hidden && S.postac.ut
 function pilnujWersji() {
   if (!('serviceWorker' in navigator) || WYDANIE === 'link' || APK || !isSecureContext) return; const sw = navigator.serviceWorker, byla = !!sw.controller;
   sw.register('sw.js').then((r) => {
-    if (!WYDANIE) return; const sprawdz = () => { if (!document.hidden) r.update().catch(() => {}); };       // przeglądarka sama pyta o nową wersję, kiedy chce, czasem wcale
+    if (!WYDANIE) return; if (byla) { const nowa = () => { const n = r.installing; if (!n) return; const stan = () => { S.wczytujeNowa = n.state === 'installing'; if (S.pol) opisSnu(); }; stan(); n.addEventListener('statechange', stan); }; nowa(); r.addEventListener('updatefound', nowa); }
+    const sprawdz = () => { if (!document.hidden) r.update().catch(() => {}); };       // przeglądarka sama pyta o nową wersję, kiedy chce, czasem wcale
     if (byla) setTimeout(sprawdz, 2000); document.addEventListener('visibilitychange', sprawdz);
   }).catch(() => {});
   if (WYDANIE && byla) sw.addEventListener('controllerchange', () => { S.nowaWersja = true; wejdzNowa(); });
@@ -423,6 +424,6 @@ async function start() {
   const wariant = swieta() ? 'swiateczny' : 'zwykly', laczenie = polaczSie();
   try { if (!Pandziczek.obslugiwane()) throw new Error('bez WebGL2'); S.postac = new Pandziczek($('postac'), { wariant }); await S.postac.wczytaj(); $('postac').addEventListener('webglcontextlost', pilnujObrazu); } catch { await naPlakat(wariant); }
   S.wariant = wariant; await laczenie; if (S.pol.stan.wariant !== S.wariant) { S.wariant = S.pol.stan.wariant; await S.postac.wariant(S.wariant); } S.postac.spokojnie = ust().spokojnie || malyRuch();
-  obsluga(); S.postac.stan('spi'); S.postac.start(); opisSnu(); ustaw('spi'); S.postac.wczytajRuchy('przychodzi'); document.fonts?.ready.then(uloz); globalThis.pandziczek = S; dorosly.wroc();
+  obsluga(); S.postac.stan('spi'); S.postac.start(); opisSnu(); ustaw('spi'); S.postac.wczytajRuchy('przychodzi'); document.fonts?.ready.then(uloz); globalThis.pandziczek = S; if (S.pol.nowaWersja?.(WERSJA)) wstazka(`${PODPIS_WERSJI[0].toUpperCase()}${PODPIS_WERSJI.slice(1)}. ${NOWOSCI[0][1][0]}`, 12000); dorosly.wroc();
 }
 start();

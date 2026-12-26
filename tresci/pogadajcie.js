@@ -68,10 +68,10 @@ export const ROZMOWY = [
     gdy: [['Ale tam jest nagroda!', 'Nagroda w konkursie, w którym nikt z nas nie brał udziału? Nie klikamy, tylko sprawdzamy.'], ['Ojej, kliknęło się…', 'Dobrze, że mówisz od razu. Niczego nie wpisujemy i razem zobaczymy, co dalej.']],
     wiedz: Array(3).fill('Podejrzany SMS przekaż na darmowy numer 8080. To pomaga zablokować fałszywą stronę.'),
     umowa: 'Nie klikamy w linki od nieznajomych. Najpierw pytamy w domu.', strony: ['sms'], cwicz: ['', '', 's-wiadomosc'] },
-  { id: 'telefon', o: '📱', n: 'Kiedy własny telefon?', po: 'Fundacja Dajemy Dzieciom Siłę radzi poczekać ze smartfonem do dwunastych urodzin. Pandziczek działa też na wspólnym telefonie albo tablecie.',
+  { id: 'telefon', o: '📱', n: 'Własny telefon', po: 'Kiedy dziecko dostanie telefon, decydujesz ty. Ta rozmowa pomaga ustalić zasady, które przyjmą obie strony. Do porównania: Fundacja Dajemy Dzieciom Siłę proponuje smartfon od dwunastu lat.',
     zacznij: ['', 'Do czego chcesz mieć telefon? Zróbmy listę i zobaczmy, co da się mieć już teraz.', 'Jakie zasady powinien mieć pierwszy własny telefon? Spiszmy twoje i moje.'],
-    gdy: [['Wszyscy w klasie mają!', 'Rozumiem, że to trudne. U nas decydujemy po swojemu i zaraz powiem ci dlaczego.'], ['To jak mam zadzwonić?', 'Do dzwonienia wystarczy prosty telefon bez internetu. Wybierzmy go razem.']],
-    wiedz: ['', 'Dobry pomysł na początek to jeden telefon rodzinny: wspólny i odkładany zawsze w to samo miejsce.', 'Przed pierwszym smartfonem ustalcie, kiedy, gdzie i jak długo oraz co się dzieje, gdy ktoś złamie zasady.'],
+    gdy: [['Wszyscy w klasie mają!', 'Rozumiem, że to trudne. U nas decydujemy po swojemu i zaraz powiem ci dlaczego.'], ['To mój telefon, po co mi zasady?', 'Telefon jest twój. Zasady są po to, żeby był bezpieczny, i ja też mam swoje.']],
+    wiedz: ['', 'Ustalcie, kiedy, gdzie i jak długo. Dobrze działa jedno stałe miejsce, w którym telefony odpoczywają.', 'Ustalcie, kiedy, gdzie i jak długo oraz co się dzieje, gdy ktoś złamie zasady. Najlepiej, zanim telefon trafi do ręki.'],
     umowa: 'Nowy telefon i nowe aplikacje wybieramy razem z dorosłym.', strony: ['smartfon', 'zasady'] },
 ];
 export const ROZMOWA = Object.fromEntries(ROZMOWY.map((r) => [r.id, r]));

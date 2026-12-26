@@ -48,7 +48,7 @@ export function zapiszTemat(m, co, odRazu) {
   if (m.dziecko?.pamiec) m.dzieci?.temat?.(m.dziecko.id, id, odRazu, kluczDnia(m.teraz())); else (m.tematy ||= {})[id] = (wyniki(m, id) + (odRazu ? '1' : '0')).slice(-10);
 }
 /** Do tygodniowej liczby zadań: rachunki i język. Reszta przedmiotów ma swoje miejsce na ekranie nauki. */
-export const dzialTematu = (co) => (/^temat:/.test(co) ? { mat: 'liczenie', pol: 'literki' }[TEMAT[co.slice(6).split('@')[0]]?.przedmiot] || null : null);
+export const dzialTematu = (co) => (/^temat:/.test(co) ? (TEMAT[co.slice(6).split('@')[0]] ? { mat: 'liczenie', pol: 'literki' }[TEMAT[co.slice(6).split('@')[0]].przedmiot] || 'inne' : null) : null);
 /** „To za łatwe!” i „To za trudne!” w środku tematu: tylko do końca tej zabawy. */
 export function zmienStopien(m, co, o) { const id = co.slice(6).split('@')[0], s = (m.stopnie ||= {}), przed = stopien(wyniki(m, id), s[id]); s[id] = Math.min(2, Math.max(-2, (s[id] || 0) + o)); return stopien(wyniki(m, id), s[id]) !== przed; }
 

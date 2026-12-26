@@ -2,6 +2,7 @@
 import { postepy, tydzien, ileZadan } from './postepy.js';
 import { program } from './nauka.js';
 import { pogadajcie } from './pogadajcie.js';
+import { kartki } from './kartki.js';
 import { sprawdzPandziczka } from './sprawdz.js';
 import { ozdob } from './obrazki3d.js';
 import { api } from './polaczenie.js';
@@ -13,7 +14,7 @@ import { sluchDlaDoroslego } from './ucho-strona.js';
 import { rozumDlaDoroslego } from './rozum-strona.js';
 import { telefonRodzica } from './lacze-strona.js';
 import { maWidzet, stronaWidzetu } from './widzet.js';
-import { PODPIS_WERSJI } from './wersja.js';
+import { NOWOSCI, PODPIS_WERSJI } from './wersja.js';
 
 const $ = (id) => document.getElementById(id);
 export const pinSlaby = (p) => !/^\d{4,8}$/.test(p) || /^(\d)\1+$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p);
@@ -74,10 +75,13 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
   const strona = (tytul, ...tresc) => { widok('dor-dziecko'); const wroc = el('button', { type: 'button', textContent: 'Wróć' }); wroc.addEventListener('click', () => { glos.stop(); sluch.schowaj(); ai.schowaj(); tel.schowaj(); wyjscie?.abort(); panel(); }); $('dor-dziecko').replaceChildren(el('h2', { textContent: tytul }), el('div', { className: 'rzad' }, wroc), ...tresc); wroc.focus(); };
   /** Temat wybrany przez dorosłego: w trakcie zabawy od razu zadanie, a śpiący Pandziczek zacznie od niego po obudzeniu. */
   function cwicz(id) { const nazwa = 'temat:' + id; if (S.pol.stan.stan === 'aktywna' && S.obudzony) { glos.odblokuj(); zamknij(); return poprosZabawe(nazwa); } S.naStart = nazwa; if (S.pol.stan.stan === 'aktywna') { glos.odblokuj(); zamknij(); return obudz(); } panel(); $('dor-start').click(); }
-  $('dor-postepy').addEventListener('click', () => { const d = kto(); if (d) strona(d.imie ? `Czego uczy się ${d.imie}` : 'Czego uczy się dziecko', program({ dziecko: d, zapisz: (plan) => S.pol.dziecko('zmien', { id: d.id, dziecko: { plan } }), cwicz, naGore: () => { okno.scrollTop = 0; }, pod: [el('h3', { className: 'naglowek', textContent: 'Trudność w zabawach' }), postepy({ dziecko: d, minuty: S.pol.minutyDzis?.() ?? null })] })); });
-  $('dor-pogadaj').addEventListener('click', () => strona('Pogadajcie', pogadajcie({ wiek: S.pol.stan.ust.wiek, cwicz: S.pol.zapas ? null : cwicz, naGore: () => { okno.scrollTop = 0; }, obraz: `ikony/umowa-${S.pol.stan.wariant === 'swiateczny' ? 'swiateczny' : 'zwykly'}.webp` })));
+  const naGore = () => { okno.scrollTop = 0; }, naKartke = () => `ikony/umowa-${S.pol.stan.wariant === 'swiateczny' ? 'swiateczny' : 'zwykly'}.webp`;
+  $('dor-postepy').addEventListener('click', () => { const d = kto(); if (d) strona(d.imie ? `Czego uczy się ${d.imie}` : 'Czego uczy się dziecko', program({ dziecko: d, zapisz: (plan) => S.pol.dziecko('zmien', { id: d.id, dziecko: { plan } }), cwicz, naGore, obraz: naKartke(), pod: [el('h3', { className: 'naglowek', textContent: 'Trudność w zabawach' }), postepy({ dziecko: d, minuty: S.pol.minutyDzis?.() ?? null })] })); });
+  $('dor-pogadaj').addEventListener('click', () => strona('Pogadajcie', pogadajcie({ wiek: S.pol.stan.ust.wiek, cwicz: S.pol.zapas ? null : cwicz, naGore, obraz: naKartke() })));
+  $('dor-kartki').addEventListener('click', () => { const d = kto(); strona('Kartki do druku', kartki({ dziecko: d || { wiek: S.pol.stan.ust.wiek }, naGore, obraz: naKartke() })); });
   $('dor-sprawdz').addEventListener('click', () => { wyjscie?.abort(); wyjscie = new AbortController(); strona('Sprawdź Pandziczka', sprawdzPandziczka({ S, wyjscie: wyjscie.signal })); });
   $('dor-zrodla').addEventListener('click', () => strona('Skąd Pandziczek to wie', listaZrodel()));
+  $('dor-wersja').addEventListener('click', () => strona('Co nowego', ...NOWOSCI.flatMap(([w, l], i) => [el('h3', { textContent: `Wersja ${w}${i ? '' : ', masz ją teraz'}` }), el('ul', { className: 'nowosci' }, ...l.map((x) => el('li', { textContent: x })))]), el('p', { textContent: 'PIN, profile i ustawienia zostają po każdej nowej wersji. Żeby zacząć od zera, wybierz w panelu „Wyczyść dane”.' })));
   const sluch = sluchDlaDoroslego({ S, el, mikrofon, glos, strona, nazwa: nazwaUrzadzenia, naPanelu: () => { if (okno.open && !$('dor-panel').hidden) oSluchu(); } }); for (const b of ['dor-ucho', 'dor-sluch']) $(b).addEventListener('click', () => sluch.otworz());
   const ai = rozumDlaDoroslego({ S, el, strona, nazwa: nazwaUrzadzenia, naPanelu: () => { if (okno.open && !$('dor-panel').hidden) oAI(); } }), oAI = () => { const t = ai.panel(); $('dor-ai').hidden = !t; $('dor-ai').textContent = t || ''; }; $('dor-ai').addEventListener('click', () => ai.otworz());
   const tel = telefonRodzica({ S, el, strona, naPanelu: () => { if (okno.open && !$('dor-panel').hidden) oTelefonie(); } }), oTelefonie = () => { const t = tel.panel(); $('dor-rodzic').hidden = !t; $('dor-rodzic').textContent = t || ''; }; $('dor-rodzic').addEventListener('click', () => tel.otworz());
@@ -106,7 +110,7 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
   function oSluchu() { const s = sluch.panel(), trwa = S.pol.stan.stan === 'aktywna'; $('dor-ucho').hidden = !s.duzy; $('dor-ucho').textContent = s.duzy; $('dor-sluch').hidden = !s.link; if (s.info && !trwa) $('dor-info').textContent = s.info + bezGlosu(); }
   const bezGlosu = () => (S.pol.rodzaj === 'sam' && !S.pol.zapas && !S.pol.wlasny?.dziala && !glos.opis().pl ? ' Nie widzę tu polskiego głosu: dotknij „Sprawdź głos”.' : '');
   function panel(odswiezony = false) {
-    odswiezony = odswiezony === true; widok('dor-panel'); $('dor-wersja').textContent = PODPIS_WERSJI; const jest = dzieci(), d = kto(), bez = S.pol.zapas; const u = S.pol.stan.ust, trwa = S.pol.stan.stan === 'aktywna', dom = S.pol.rodzaj === 'dom', sam = !dom && !bez; if (!odswiezony) minuty = [5, 10, 15, 20].includes(u.limitMin) ? u.limitMin : 10;
+    odswiezony = odswiezony === true; widok('dor-panel'); $('dor-wersja').textContent = `Co nowego (${PODPIS_WERSJI})`; const jest = dzieci(), d = kto(), bez = S.pol.zapas; const u = S.pol.stan.ust, trwa = S.pol.stan.stan === 'aktywna', dom = S.pol.rodzaj === 'dom', sam = !dom && !bez; if (!odswiezony) minuty = [5, 10, 15, 20].includes(u.limitMin) ? u.limitMin : 10;
     pola('dor-czas', 'czas', [[5, '5 min'], [10, '10 min'], [15, '15 min'], [20, '20 min']], minuty, (m) => { minuty = m; });
     $('dor-kto').replaceChildren(...(jest.length && !trwa ? [wybierak('Kto się bawi?', 'kto', jest.map((x) => [x.id, nazwaDziecka(x)]), d?.id, (id) => S.pol.dziecko('wybierz', { id }).then(panel).catch((e) => { $('dor-info').textContent = opisz(e); }))] : [])); $('dor-profil').hidden = bez || trwa; $('dor-postepy').hidden = bez || !d; if (d) { const w = Object.values(tydzien(d.cwiczyl)).reduce((a, [i]) => a + i, 0); $('dor-postepy-opis').textContent = d.pamiec && w ? `W tym tygodniu ${ileZadan(w)}` : 'Umiejętności krok po kroku'; $('dor-postepy-kto').textContent = d.imie ? `Czego uczy się ${d.imie}` : 'Czego uczy się dziecko'; } $('dor-zmien').hidden = $('dor-dni').hidden = !d;
     pola('dor-wariant', 'wariant', [['auto', 'Sam wybiera'], ['zwykly', 'Zwykły'], ['swiateczny', 'Świąteczny']], S.pol.stan.wariantUst || u.wariant || 'auto', (w) => ustaw({ wariant: w }));

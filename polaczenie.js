@@ -162,6 +162,8 @@ export class Sam extends EventTarget {
   /** Zapisujemy tylko skrót z solą. Gdy przeglądarka nie umie go policzyć, PIN zostaje w pamięci do zamknięcia strony i nigdzie się nie zapisuje. */
   async nowyPin(pin) { const sol = losowaSol(), s = await skrotPinu(pin, sol).catch(() => null); this.stan.maPin = true; if (!s) { this.pinNaChwile = pin; return; } this.#zapisz({ sol, pin: s, bezPinu: false }); }
   #zapisz(d) { this.z = { ...this.z, ...d }; magazyn.daj(this.z); }
+  /** Zapamiętuje numer wersji. Prawda, gdy od ostatniego razu weszła nowa: wtedy dorosły dowie się, co się zmieniło. */
+  nowaWersja(w) { const byla = this.z.wersja, ktosBywal = Object.keys(this.z).length > 0; if (byla === w) return false; this.#zapisz({ wersja: w }); return ktosBywal; }
   get bezPinu() { return this.wolnoBezPinu && !!this.z.bezPinu && !this.stan.maPin; }
   pominPin() { if (this.wolnoBezPinu && !this.stan.maPin) this.#zapisz({ bezPinu: true }); }
   /** ponadLimit: rodzic zdecydował o tych minutach na swoim telefonie, więc dzisiejszy limit rośnie, jeśli trzeba. */

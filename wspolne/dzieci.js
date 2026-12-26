@@ -2,7 +2,7 @@
 // Ten sam kod działa na domowym komputerze (dane w pliku) i na samym tablecie (dane w tej przeglądarce).
 // Nigdy nie trafiają tu wypowiedzi dziecka. Imię wstawia program, a model AI go nie dostaje.
 import { sprawdzWpis } from './kalendarz.js';
-import { DZIALY, TRUDNOSC, czysteUmie, czysteCwiczenia, czysteTematy, czystyPlan } from './poziom.js';
+import { LICZONE, TRUDNOSC, czysteUmie, czysteCwiczenia, czysteTematy, czystyPlan } from './poziom.js';
 
 /** 3-5 lat: male, 6-8 lat: srednie, 9-12 lat: duze. Od grupy zależą zabawy, trudność i sposób mówienia. */
 export const grupa = (wiek) => (wiek <= 5 ? 'male' : wiek <= 8 ? 'srednie' : 'duze');
@@ -85,7 +85,7 @@ export class Dzieci {
   /** O ile lat zadania różnią się od wieku. Zapisuje się tylko wtedy, gdy dorosły włączył pamięć. */
   ustawUmie(id, umie) { const d = this.wez(id); if (!d?.pamiec) return false; d.umie = czysteUmie(umie); this.#zmiana(); return true; }
   /** Jedno skończone zadanie: tylko dział i czy wyszło. */
-  cwiczenie(id, dzial, dobrze, dzis) { const d = this.wez(id); if (!d?.pamiec || !Object.hasOwn(DZIALY, dzial)) return false; const [i, o] = d.cwiczyl[dzis]?.[dzial] || [0, 0]; d.cwiczyl = czysteCwiczenia({ ...d.cwiczyl, [dzis]: { ...d.cwiczyl[dzis], [dzial]: [i + 1, o + (dobrze ? 1 : 0)] } }); this.#zmiana(); return true; }
+  cwiczenie(id, dzial, dobrze, dzis) { const d = this.wez(id); if (!d?.pamiec || !LICZONE.includes(dzial)) return false; const [i, o] = d.cwiczyl[dzis]?.[dzial] || [0, 0]; d.cwiczyl = czysteCwiczenia({ ...d.cwiczyl, [dzis]: { ...d.cwiczyl[dzis], [dzial]: [i + 1, o + (dobrze ? 1 : 0)] } }); this.#zmiana(); return true; }
   /** Jedno zadanie z tematu programu: tylko temat i to, czy wyszło za pierwszym razem. */
   temat(id, temat, odRazu, dzis) { const d = this.wez(id); if (!d?.pamiec) return false; const [n, s] = d.tematy[temat] || [0, '']; d.tematy = czysteTematy({ ...d.tematy, [temat]: [n + 1, (s + (odRazu ? '1' : '0')).slice(-10), dzis] }); this.#zmiana(); return true; }
   misja(id, nazwa, dzis) { const d = this.wez(id); if (!d?.pamiec || d.misje[nazwa]) return false; d.misje[nazwa] = dzis; this.#zmiana(); return true; }

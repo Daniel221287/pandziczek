@@ -2,11 +2,13 @@
 // Od poziomu zależą TYLKO zadania. Sposób mówienia, tematy i ochrona zawsze zostają przy prawdziwym wieku.
 export const DZIALY = { liczenie: 'liczenie', literki: 'literki', glowka: 'łamigłówki' };
 export const DZIAL = { liczymy: 'liczenie', tabliczka: 'liczenie', literki: 'literki', zagadka: 'glowka', lamiglowka: 'glowka', szyfr: 'glowka', pamiec: 'glowka' };
+/** Co liczymy dzień po dniu: działy z poziomem i „inne”, czyli przyroda, bezpieczeństwo, programowanie i angielski. */
+export const LICZONE = [...Object.keys(DZIALY), 'inne'];
 /** Ile zadań z którego działu było danego dnia: { '2026-12-24': { liczenie: [ile, dobrze] } }. Tylko liczby, najwyżej z dwóch tygodni. */
 export function czysteCwiczenia(x) {
   const n = (y) => (Number.isInteger(y) && y > 0 ? Math.min(y, 999) : 0);
   return Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([d]) => /^\d{4}-\d\d-\d\d$/.test(d)).sort(([a], [b]) => (a < b ? 1 : -1)).slice(0, 14)
-    .map(([d, w]) => [d, Object.fromEntries(Object.keys(DZIALY).map((k) => [k, [n(w?.[k]?.[0]), n(w?.[k]?.[1])]]).filter(([, y]) => y[0]).map(([k, [i, o]]) => [k, [i, Math.min(i, o)]]))]));
+    .map(([d, w]) => [d, Object.fromEntries(LICZONE.map((k) => [k, [n(w?.[k]?.[0]), n(w?.[k]?.[1])]]).filter(([, y]) => y[0]).map(([k, [i, o]]) => [k, [i, Math.min(i, o)]]))]));
 }
 /** Trudność ustawia dorosły: „auto” idzie za dzieckiem, reszta stoi w miejscu. */
 export const TRUDNOSC = { auto: 0, latwiej: -2, wiek: 0, trudniej: 2 };

@@ -49,7 +49,7 @@ export function rozumDlaDoroslego({ S, el, strona, naPanelu, nazwa }) {
       }
       l.push(zPotwierdzeniem('Usuń AI z urządzenia', 'Na pewno usunąć?', () => { klopot = wynik = ''; S.pol.ustaw({ ai: false }); r.p.usun(); }, 'link'));
     }
-    if (!prze) l.push(p('Model językowy: Bielik 1.5B v3 od SpeakLeash, licencja Apache 2.0. Pobiera go przeglądarka ze strony huggingface.co, a Pandziczek sprawdza, czy to dokładnie ten plik.', 'drobny'));
+    if (!prze) l.push(p('Model językowy: Bielik 1.5B v3 od SpeakLeash, licencja Apache 2.0. Według regulaminu twórców korzysta z niego osoba dorosła, dlatego to ty go włączasz i zatwierdzasz odpowiedzi. Pobiera go przeglądarka ze strony huggingface.co, a Pandziczek sprawdza, czy to dokładnie ten plik.', 'drobny'));
     calosc.replaceChildren(...l); naPanelu();
   }
   const opisPostepu = () => `Wczytuję i sprawdzam plik AI: ${ai().postep}%`;

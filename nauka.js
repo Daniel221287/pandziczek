@@ -9,6 +9,9 @@ import { PULE } from './wspolne/uklada-palcem.js';
 import { czystyPlan, dobrzeIdzie, MAKS_PLAN, trudnoIdzie } from './wspolne/poziom.js';
 import { odmien } from './wspolne/tekst.js';
 import { figura, wiersz } from './figury.js';
+import { kartkaZTematow, maKartke } from './kartki.js';
+import { naKartke, podsumowanie } from './wspolne/tydzien.js';
+import { bezPamieci, slupki, tydzienNauki, zdanie } from './tydzien.js';
 import { ozdob } from './obrazki3d.js';
 
 const el = (t, w = {}, ...d) => { const e = Object.assign(document.createElement(t), w); e.append(...d); return e; };
@@ -52,9 +55,9 @@ function przyklad(z) {
 
 /**
  * dziecko: { wiek, pamiec, tematy, plan }. zapisz(plan): zapamiętuje wybór dorosłego i może zwrócić obietnicę.
- * cwicz(id): zaczyna zabawę od tego tematu (tylko tam, gdzie dziecko jest obok). naGore(): przewija okno do początku. pod: co jeszcze pokazać pod spisem tematów.
+ * cwicz(id): zaczyna zabawę od tego tematu (tylko tam, gdzie dziecko jest obok). naGore(): przewija okno do początku. pod: co jeszcze pokazać pod spisem tematów. obraz: Pandziczek na kartkę do druku.
  */
-export function program({ dziecko: d, zapisz, cwicz = null, naGore = () => {}, pod = [] }) {
+export function program({ dziecko: d, zapisz, cwicz = null, naGore = () => {}, pod = [], obraz = '' }) {
   const k = el('div', { className: 'program' }), otwarte = new Set(); let plan = czystyPlan(d.plan).filter((id) => TEMAT[id]), etap = etapWieku(d.wiek);
   const wstaw = (...x) => { k.replaceChildren(...x); ozdob(k); };
   async function zmien(nowy, potem) { const przed = plan; plan = czystyPlan(nowy); try { await zapisz(plan); potem(); } catch { plan = przed; potem('Nie udało się zapisać. Spróbuj jeszcze raz.'); } }
@@ -64,7 +67,8 @@ export function program({ dziecko: d, zapisz, cwicz = null, naGore = () => {}, p
     const trudne = Object.keys(d.tematy || {}).filter((id) => TEMAT[id] && trudnoIdzie(d.tematy[id][1]) && !plan.includes(id)).slice(0, 4);
     const pas = (klasa, ...x) => el('section', { className: 'pasek ' + klasa }, ...x);
     const etapy = el('fieldset', { className: 'etapy' }, el('legend', { textContent: 'Program nauczania' }), ...Object.entries(ETAPY).map(([e, x]) => { const i = el('input', { type: 'radio', name: 'etap-nauki', value: e, checked: e === etap }); i.addEventListener('change', () => { etap = e; lista('etap'); }); return el('label', {}, i, el('span', {}, el('b', { textContent: x.lata }), el('small', { textContent: x.n }))); }));
-    wstaw(pas('plan', el('h3', { textContent: plan.length ? 'Teraz ćwiczymy' : 'Pandziczek sam wybiera tematy' }), p(plan.length ? '„Moja nauka” w menu Pandziczka prowadzi teraz tylko przez te tematy.' : `Dobiera je do wieku i do tego, co już wychodzi. Dziecko zaczyna od „Moja nauka” w menu. Możesz też wybrać tematy na ten tydzień, najwięcej ${MAKS_PLAN}.`), ...plan.map((id) => wiersz(id, false)), ...(plan.length ? [guzik('Niech znowu wybiera sam', () => zmien([], () => lista()), 'link')] : [])),
+    const t = podsumowanie({ ...d, plan });
+    wstaw(pas('tydzien', el('h3', { textContent: 'Ostatni tydzień' }), ...(d.pamiec ? [slupki(t), p(zdanie(t))] : [p(bezPamieci)]), guzik('Podsumowanie tygodnia', tydzien, 'inne')), pas('plan', el('h3', { textContent: plan.length ? 'Teraz ćwiczymy' : 'Pandziczek sam wybiera tematy' }), p(plan.length ? '„Moja nauka” w menu Pandziczka prowadzi teraz tylko przez te tematy.' : `Dobiera je do wieku i do tego, co już wychodzi. Dziecko zaczyna od „Moja nauka” w menu. Możesz też wybrać tematy na ten tydzień, najwięcej ${MAKS_PLAN}.`), ...plan.map((id) => wiersz(id, false)), ...(plan.length ? [guzik('Niech znowu wybiera sam', () => zmien([], () => lista()), 'link')] : [])),
       ...(trudne.length ? [pas('klopot', el('h3', { textContent: 'Tu przyda się twoja pomoc' }), p('W środku jest proste wytłumaczenie i zabawa do zrobienia razem.'), ...trudne.map((id) => wiersz(id)))] : []),
       pas('wybor-etapu', etapy),
       ...Object.entries(PRZEDMIOTY).map(([x, [znak, nazwa]]) => {
@@ -72,7 +76,14 @@ export function program({ dziecko: d, zapisz, cwicz = null, naGore = () => {}, p
         w.addEventListener('toggle', () => (w.open ? otwarte.add(x) : otwarte.delete(x))); return w;
       }),
       el('p', { className: 'stopka' }, 'Tematy i punkty: ', link(PODSTAWA.nazwa, PODSTAWA.adres), '. Klasy, które uczą się jeszcze według starszej podstawy, mogą mieć coś w innej kolejności. ', d.pamiec ? 'Zapisujemy tylko, ile było zadań i ile udało się od razu. Słów dziecka nie zapisujemy.' : 'Żeby widzieć, jak idzie, włącz pamięć w profilu dziecka.'), ...pod);
-    if (wrocDo === 'etap') k.querySelector('.etapy input:checked')?.focus(); else if (wrocDo) { const b = [...k.querySelectorAll(`[data-temat="${wrocDo}"]`)].at(-1); b?.scrollIntoView({ block: 'center' }); b?.focus({ preventScroll: true }); }
+    if (wrocDo === 'etap') k.querySelector('.etapy input:checked')?.focus(); else if (wrocDo === 'tydzien') { naGore(); k.querySelector('.tydzien .inne').focus({ preventScroll: true }); } else if (wrocDo) { const b = [...k.querySelectorAll(`[data-temat="${wrocDo}"]`)].at(-1); b?.scrollIntoView({ block: 'center' }); b?.focus({ preventScroll: true }); }
+  }
+
+  /** Przycisk, który pod sobą robi kartkę do druku z podanych tematów. */
+  function kartka(tematy, napis) { const m = el('div', { className: 'gotowe' }), b = guzik(napis, () => { b.hidden = true; m.replaceChildren(kartkaZTematow({ dziecko: { ...d, plan }, tematy, obraz })); }, 'inne'); return [b, m]; }
+  function tydzien() {
+    const t = podsumowanie({ ...d, plan }), wroc = guzik('Wszystkie tematy', () => lista('tydzien'), 'wroc'), tematy = naKartke(t, plan).filter(maKartke);
+    wstaw(...tydzienNauki(t, { imie: d.imie || '', pamiec: d.pamiec, wiersz: (id) => wiersz(id), kartka: el('div', {}, ...kartka(tematy.length ? tematy : null, 'Zrób kartkę')), wroc })); naGore(); wroc.focus({ preventScroll: true });
   }
 
   function temat(id, blad = '') {
@@ -81,7 +92,7 @@ export function program({ dziecko: d, zapisz, cwicz = null, naGore = () => {}, p
     wstaw(el('section', { className: 'pasek opis ' + KOLOR[t.przedmiot] }, wroc, el('h3', { textContent: t.n }), ...(opis ? [p(opis + '.', 'stan ' + klasa)] : []), p(t.umie),
       el('div', { className: 'rzad' }, ...(cwicz ? [guzik('Ćwicz teraz', () => cwicz(id), 'glowny')] : []), guzik(jest ? 'Usuń z planu' : 'Dodaj do planu', () => (pelny ? temat(id, `W planie jest już ${tematow(plan.length)}. Najpierw usuń któryś.`) : zmien(jest ? plan.filter((x) => x !== id) : [...plan, id], (zle) => temat(id, zle || (jest ? 'Usunięte z planu.' : 'Dodane. Pandziczek poćwiczy to w zabawie „Moja nauka”.')))), cwicz ? '' : 'glowny')), el('p', { className: 'wiesc', textContent: blad, role: 'status' })),
       el('section', { className: 'pasek jak' }, el('h3', { textContent: 'Jak to wytłumaczyć' }), p(t.jak)), el('section', { className: 'pasek razem' }, el('h3', { textContent: 'Razem, bez ekranu' }), p(t.razem)),
-      el('section', { className: 'pasek zadania' }, el('h3', { textContent: 'Takie zadania daje Pandziczek' }), p('Od łatwiejszego do trudniejszego.'), zadania, guzik('Pokaż inne', () => { losuj(); zadania.firstElementChild.scrollIntoView({ block: 'nearest' }); }, 'inne')),
+      el('section', { className: 'pasek zadania' }, el('h3', { textContent: 'Takie zadania daje Pandziczek' }), p('Od łatwiejszego do trudniejszego.'), zadania, guzik('Pokaż inne', () => { losuj(); zadania.firstElementChild.scrollIntoView({ block: 'nearest' }); }, 'inne'), ...(maKartke(id) ? kartka([id], 'Kartka z tego tematu') : [])),
       el('section', { className: 'pasek skad' }, el('h3', { textContent: 'Skąd to wiemy' }), p(zdanie), ...(strony.length ? [el('ul', {}, ...strony.map(([kto, tytul, adres]) => el('li', {}, link(tytul, adres), ` (${kto})`)))] : []), el('p', {}, t.punkt + '. ', link('Otwórz rozporządzenie', PODSTAWA.adres))));
     if (blad) [...k.querySelectorAll('.opis .rzad button')].at(-1).focus({ preventScroll: true }); else { naGore(); wroc.focus({ preventScroll: true }); }
   }

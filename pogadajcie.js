@@ -1,7 +1,8 @@
 // „Pogadajcie”: gotowe scenariusze rozmów dla dorosłego i umowa na lodówkę. Ten sam ekran jest w oknie dorosłego i w aplikacji rodzica.
 import { ETAPY, etapWieku } from './tresci/program.js';
 import { POMOC, ROZMOWA, ROZMOWY, STRONY } from './tresci/pogadajcie.js';
-import { adresObrazka, ozdob } from './obrazki3d.js';
+import { ozdob } from './obrazki3d.js';
+import { A4, czcionki, czysta, naStrone, obrazkiZ, pioro, wczytaj, wydaj } from './druk.js';
 
 const el = (t, w = {}, ...d) => { const e = Object.assign(document.createElement(t), w); e.append(...d); return e; };
 const p = (textContent, className = '') => el('p', { textContent, className }), guzik = (textContent, zrob, className = '') => { const b = el('button', { type: 'button', textContent, className }); b.addEventListener('click', zrob); return b; };
@@ -15,19 +16,15 @@ export const naWiek = (etap) => ROZMOWY.filter((r) => r.zacznij[KTORY[etap]]);
 /** Podpowiedź na ten tydzień: ta sama przez siedem dni, bez liczenia i bez przypominania. */
 export const naTenTydzien = (etap, teraz = new Date()) => { const l = naWiek(etap), dni = Math.floor((Date.UTC(teraz.getFullYear(), teraz.getMonth(), teraz.getDate()) / 864e5 + 3) / 7); return l[dni % l.length]; };
 
-const A4 = [1240, 1754], wczytaj = async (adres) => { if (!adres) return null; const o = new Image(); o.src = adres; return o.decode().then(() => o, () => null); };
 /** Kartka A4 na lodówkę: zasady wybrane przez dorosłego i dziecko, przy każdej obrazek (dla tych, co jeszcze nie czytają), miejsce na podpisy i Pandziczek. Powstaje w telefonie i nigdzie nie idzie. zasady: [{ o, t }]. */
 export async function kartka(zasady, obraz) {
-  const c = el('canvas', { width: A4[0], height: A4[1] }), x = c.getContext('2d'), [w, h] = A4, pismo = (ile, px) => { x.font = `${ile} ${px}px "Baloo 2", system-ui, sans-serif`; };
-  const lam = (t, szer) => { const l = ['']; for (const s of t.replace(/ ([aiouwz]) /gi, ' $1\u00a0').split(' ')) { const n = (l.at(-1) + ' ' + s).trim(); if (l.at(-1) && x.measureText(n).width > szer) l.push(s); else l[l.length - 1] = n; } return l; };
-  await Promise.all(['800 90px "Baloo 2"', '600 46px "Baloo 2"'].map((f) => document.fonts?.load(f, 'ąęłźżń').catch(() => {}))); const [panda, ...znaki] = await Promise.all([wczytaj(obraz), ...zasady.map((z) => wczytaj(adresObrazka(z.o)))]);
-  x.fillStyle = '#fffdf9'; x.fillRect(0, 0, w, h); x.fillStyle = '#cfe3d0'; x.beginPath(); x.ellipse(w / 2, h + 70, w * .78, 250, 0, 0, Math.PI * 2); x.fill();       // trawnik, na którym stoi Pandziczek
-  x.fillStyle = '#2b2320'; x.textBaseline = 'alphabetic'; pismo(800, 128); x.fillText('Nasza umowa', 90, 196);
-  const rowno = (t, szer) => { let l = lam(t, szer); for (let s = szer - 20; s > szer * .5; s -= 20) { const m = lam(t, s); if (m.length > l.length) break; l = m; } return l; };       // równe wiersze, bez jednego słowa w ostatnim
-  const n = zasady.length, px = n > 4 ? 50 : 56, wys = px * 1.2, od = 290, dol = h - 510, rog = n > 4 ? 124 : 140; pismo(600, px); const l = zasady.map((z) => rowno(z.t, w - 90 - rog - 40 - 90)), blok = l.map((z) => Math.max(rog, z.length * wys)), odstep = Math.min(80, Math.max(12, (dol - od - blok.reduce((a, b) => a + b, 0)) / Math.max(1, n - 1))); let y = od;
-  l.forEach((z, i) => { const b = blok[i], o = znaki[i]; if (o) x.drawImage(o, 90, y + (b - rog) / 2, rog, rog); else { pismo(600, rog * .8); x.fillText(zasady[i].o, 90, y + b / 2 + rog * .28); pismo(600, px); } z.forEach((t, k) => x.fillText(t, 90 + rog + 40, y + (b - z.length * wys) / 2 + wys * (k + .76))); y += b + odstep; });
+  await czcionki(); const [c, x] = czysta(), [w, h] = [1240, 1754], [panda, mapa] = await Promise.all([wczytaj(obraz), obrazkiZ(zasady.map((z) => z.o))]), P = pioro(x, mapa); x.scale(A4[0] / w, A4[1] / h);
+  x.fillStyle = '#cfe3d0'; x.beginPath(); x.ellipse(w / 2, h + 70, w * .78, 250, 0, 0, Math.PI * 2); x.fill();       // trawnik, na którym stoi Pandziczek
+  x.fillStyle = '#2b2320'; P.krojem(800, 128); x.fillText('Nasza umowa', 90, 196);
+  const n = zasady.length, px = n > 4 ? 50 : 56, wys = px * 1.2, od = 290, dol = h - 510, rog = n > 4 ? 124 : 140; P.krojem(600, px); const l = zasady.map((z) => P.rowno(z.t, w - 90 - rog - 40 - 90)), blok = l.map((z) => Math.max(rog, z.length * wys)), odstep = Math.min(80, Math.max(12, (dol - od - blok.reduce((a, b) => a + b, 0)) / Math.max(1, n - 1))); let y = od;
+  l.forEach((z, i) => { const b = blok[i], o = mapa.get(zasady[i].o); if (o) x.drawImage(o, 90, y + (b - rog) / 2, rog, rog); else { P.krojem(600, rog * .8); x.fillText(zasady[i].o, 90, y + b / 2 + rog * .28); P.krojem(600, px); } z.forEach((t, k) => x.fillText(t, 90 + rog + 40, y + (b - z.length * wys) / 2 + wys * (k + .76))); y += b + odstep; });
   if (panda) { const ph = 470, pw = ph * panda.naturalWidth / panda.naturalHeight; x.drawImage(panda, w - pw - 110, h - ph, pw, ph); }
-  pismo(700, 42); x.fillText('Podpisujemy wszyscy, duzi i mali:', 90, h - 400); x.lineWidth = 4; x.lineCap = 'round'; x.strokeStyle = '#6d625b'; for (const k of [0, 1]) { x.beginPath(); x.moveTo(90, h - 270 + k * 125); x.lineTo(690, h - 270 + k * 125); x.stroke(); }
+  P.krojem(700, 42); x.fillText('Podpisujemy wszyscy, duzi i mali:', 90, h - 400); x.lineWidth = 4; x.strokeStyle = '#6d625b'; for (const k of [0, 1]) { x.beginPath(); x.moveTo(90, h - 270 + k * 125); x.lineTo(690, h - 270 + k * 125); x.stroke(); }
   return c;
 }
 
@@ -59,9 +56,8 @@ export function pogadajcie({ wiek = 7, cwicz = null, naGore = () => {}, obraz })
     const pola = l.map((r) => { const i = el('input', { type: 'checkbox', checked: wybrane.has(r.id) }); i.addEventListener('change', () => { i.checked ? wybrane.add(r.id) : wybrane.delete(r.id); blad.textContent = ''; miejsce.replaceChildren(); }); return el('label', { className: 'zasada' }, i, el('span', { textContent: r.umowa })); });
     async function gotowa() {
       const z = l.filter((r) => wybrane.has(r.id)).map((r) => ({ o: r.o, t: r.umowa })); if (!z.length) { blad.textContent = 'Zaznaczcie chociaż jedną zasadę.'; return; } if (z.length > 5) { blad.textContent = 'Zaznaczcie najwyżej pięć. Kilka zasad łatwiej dotrzymać niż długą listę.'; return; }
-      zrob.disabled = true; const c = await kartka(z, obraz), plik = await new Promise((ok) => c.toBlob(ok, 'image/png')); zrob.disabled = false; if (!plik) { blad.textContent = 'Ten telefon nie umie zrobić obrazka.'; return; }
-      const adres = URL.createObjectURL(plik), o = el('img', { src: adres, alt: 'Nasza umowa: ' + z.map((x) => x.t).join(' ') }), f = globalThis.File ? new File([plik], 'nasza-umowa.png', { type: 'image/png' }) : null, sciagnij = el('a', { href: adres, download: 'nasza-umowa.png', textContent: 'Zapisz obrazek', className: 'inne' }), moze = f && navigator.canShare?.({ files: [f] });
-      miejsce.replaceChildren(o, ...(globalThis.PandziczekTelefon || globalThis.PandziczekRodzic ? [p('Zrób zrzut ekranu i wydrukuj go. Możecie też przepisać zasady ręcznie i dorysować obrazki.')] : [el('div', { className: 'rzad' }, sciagnij, ...(moze ? [guzik('Udostępnij', () => navigator.share({ files: [f] }).catch(() => {}), 'inne')] : []))])); o.decode?.().catch(() => {}).then(() => o.scrollIntoView({ block: 'nearest' }));
+      zrob.disabled = true; try { const s = await naStrone(await kartka(z, obraz)); miejsce.replaceChildren(wydaj([s], { nazwa: 'nasza-umowa', tytul: 'Nasza umowa', opisy: ['Nasza umowa: ' + z.map((x) => x.t).join(' ')] })); } catch { blad.textContent = 'Nie udało się zrobić kartki. Spróbuj jeszcze raz.'; } zrob.disabled = false;
+      const o = miejsce.querySelector('img'); o?.decode?.().catch(() => {}).then(() => o.scrollIntoView({ block: 'nearest' }));
     }
     wstaw(pas('opis glowa', w, el('h3', { textContent: 'Umowa na lodówkę' }), p('Usiądźcie do tego razem, na spokojnie. Dziecko chętniej pilnuje zasad, które samo pomogło ułożyć. Na początek wystarczą dwie albo trzy, najwyżej pięć.')), pas('jak', ...pola, blad, el('div', { className: 'rzad' }, zrob), miejsce), pas('skad', el('h3', { textContent: 'Skąd to wiemy' }), el('ul', {}, ...['umowa', 'konsekwentnie'].map((s) => el('li', {}, link(STRONY[s][1], STRONY[s][2]), ` (${STRONY[s][0]})`)))));
     naGore(); w.focus({ preventScroll: true });

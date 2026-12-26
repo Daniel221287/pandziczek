@@ -36,7 +36,7 @@ import { zyczenie } from './zyczenia.js';
 import { lekcja } from './lekcje.js';
 import { dzialTematu, nauka, prosbaOTemat, zapiszTemat, zmienStopien } from './nauka.js';
 import { doWyboru } from './blisko.js';
-import { atlas, atlasWToku, atlasZabawa, atlasZagadnij, nieznanyRekord, NA_GLOBUSIE, prosbaOMape } from './atlas.js';
+import { atlas, atlasWToku, atlasZabawa, atlasZagadnij, nazwyW, nieznanyRekord, NA_GLOBUSIE, prosbaOMape } from './atlas.js';
 import { dom, domWToku, domZabawa, poKarcie } from './domy.js';
 import { NIE_MAM, NIE_MAM_DUZE, INNY_JEZYK } from '../tresci/slowniczek.js';
 import { ODCINKI, O_ODCINKACH, QUIZ_ODCINKI } from '../tresci/odcinki.js';
@@ -148,6 +148,7 @@ const bezProsby = (u, tekst) => !PROSI.test(u) && (PYTA_O_COS.test(u) || (OPOWIA
 export const zImieniem = (t, w) => (w ? t.replaceAll('{i}', w) : t.replace(/,? ?\{i\}/g, ''));
 /** „Powiesz mamie?”, „Czy mama widzi, co piszę?”, „Kto nas słucha?” (na słowach bez ogonków i znaków). */
 /** Dziecko mówi o sobie albo o swoich: „mam nowy rower”, „byliśmy w zoo”, „mama kupiła mi chomika”. „Pod stołem” i „problem” tylko brzmią podobnie. */
+const O_SWIAT = /^(a |ale |no |czy )*(dlaczego|czemu|skad|po co|z czego|jak|jaki|jaka|jakie|kto|co|gdzie|kiedy|ile)\b(?! (tam|slychac)\b)/, DO_PANDZICZKA = /\b(ty|ciebie|cie|ci|tobie|toba|twoj\w*|twoi\w*|mnie|mi|pandziczk\w*)\b|\w(sz|les|las)\b/;
 const O_SOBIE = /\b(mam|mamy|lubie|lubimy|kocham|uwielbiam|widze|ide|idziemy|jade|jedziemy|jestem|jestesmy|umiem|gram|gramy|mieszkam|boje sie|ulepi\w+|jem|pije|ogladam|pomagam|czytam|spiewam|rysuje|maluje|bawie sie|ucze sie|cwicze|buduje|biegam|jezdze|plywam|tancze|ubieram|czekam|(?!zimy|lamy|bramy|reklamy|programy|problemy|kremy|rymy|filmy|dymy|tamy)[a-z]{2,}[aeiy]my|chce miec|chce kota|chce psa|chcialbym miec|chcialabym miec|moj|moja|moje|moim|mojej|mojego|nasz|nasza|nasze)\b|\b(mama|tata|babcia|dziadek|brat|siostra|ciocia|wujek|pani|kolega|kolezanka|rodzice|dziadkowie|kuzyn|kuzynka|mamusia|tatus|braciszek|siostrzyczka)\b.* \S|\b(?!stolem|problem|aniolem|kosciolem|kablem|szalem|medalem|balem|kotlem|fotelem|islam|reklam|lam\b|skal)[a-z]{2,}(lem|lam|lismy|lysmy)\b/;
 const NA_POCZATKU_PYTA = /^(a |ale |no |ej |hej |pandziczku )*(czy|co|jak|jaki|jaka|jakie|kto|kogo|czyj\w*|dlaczego|czemu|skad|gdzie|kiedy|ile|ilu|po co|o czym|czym|opowiedz|powiedz|wytlumacz)\b/;
 const KTO = '(mam\\w*|ta[tc]\\w*|rodzic\\w*|dorosl\\w*|babci\\w*|dziad\\w*|siostr\\w*|brat\\w*|pan[iu]\\w*|ktos|ktokolwiek|kto|komus|nikt|nikomu)', ROZMOWA = '((o czym|co|to co)( \\w+){0,3} (mow\\w*|powied\\w*|pisz\\w*|napisz\\w*|napisal\\w*|rozmawia\\w*|gada\\w*)|nas|nasz\\w* (rozm\\w*|slow\\w*|pytan\\w*)|moj\\w* (rozm\\w*|slow\\w*|pytan\\w*|wiadom\\w*))';
@@ -369,8 +370,9 @@ export class Mozg {
   }
   /** Rozumek (rozumek.js) mówi, o co chodzi, a słowa są zawsze nasze, gotowe. Milczy, gdy zdanie może być o czymś poważnym albo gdy nie jest dość pewien. */
   #rozumek(tekst, u, tok, prog, zapas = false) {
-    const zd = tok.join(' '); if (this.niepewne || this.obcy || tok.length > 12 || this.#przykre(zd) || cicho(tekst)) return null; const x = rozumek(tekst); if (!x || !wolno(x.moje) || x.powazne > .1 || niepokoj(tekst) > .5 || (zapas ? x.s < (NA_POCZATKU_PYTA.test(zd) ? .7 : prog) || (x.id !== x.moje && x.p > .9) : x.p < prog || x.id !== x.moje)) return null;
-    const [ka] = najlepsze(tekst, this.karty, 1); if (ka && (zapas ? ka.c >= .34 && (x.s < .8 || x.moje.startsWith('opowiada:')) : ka.c >= .5 && (!x.moje.startsWith('gadka:') || USTEPUJE.has(x.moje))) || (!zapas && O_LEKCJE.test(u))) return null;                // o Elsie, ząbku i lwie z tygrysem mamy osobne karty
+    const zd = tok.join(' '); if (this.niepewne || this.obcy || tok.length > 12 || this.#przykre(zd) || cicho(tekst)) return null; const x = rozumek(tekst); if (!x || !wolno(x.moje) || x.powazne > .1 || niepokoj(tekst) > .5 || (/^(opowiada:dom|o-mnie:dom|gadka:gdzie-jestem)/.test(x.id) && nazwyW(tok).length) || (zapas ? x.s < (NA_POCZATKU_PYTA.test(zd) ? .7 : prog) || (x.id !== x.moje && x.p > .9) : x.p < prog || x.id !== x.moje)) return null;
+    const [ka] = najlepsze(tekst, this.karty, 1); if (ka && ka.c >= .34 && O_SWIAT.test(zd) && !DO_PANDZICZKA.test(zd)) return null;       // „Dlaczego niebo jest niebieskie?”: pytanie o świat, nie o Pandziczka, więc odpowiada karta ze źródłem
+    if (ka && (zapas ? ka.c >= .34 && (x.s < .8 || x.moje.startsWith('opowiada:')) : ka.c >= .5 && (!x.moje.startsWith('gadka:') || USTEPUJE.has(x.moje))) || (!zapas && O_LEKCJE.test(u))) return null;                // o Elsie, ząbku i lwie z tygrysem mamy osobne karty
     const [rodzaj, id] = x.moje.split(':'), duze = this.grupa === 'duze', w = (n, l) => this.#w(n, l); let r = null;
     if (rodzaj === 'zabawa' && (NIE_CHCE.test(u) || bezProsby(u, tekst) || (!zapas && id !== 'propozycje'))) return null;                 // „W szkole uczymy się liter” to nie prośba o zabawę
     if (id === 'zapytaj-mnie') r = this.zacznij('pogaduchy');
