@@ -16,6 +16,7 @@ import { Plakat } from './plakat.js';
 import { podlaczDoroslego } from './dorosly.js';
 import { uchoTelefonu } from './ucho.js';
 import { laczeTelefonu } from './lacze.js';
+import { widzetowi } from './widzet.js';
 import { odRodzica } from './poczta.js';
 import { PODPIS_WERSJI } from './wersja.js';
 import { bambus } from './bambus.js';
@@ -324,9 +325,9 @@ export async function obudz() {
 let wstTimer = 0; export function wstazka(t, ms = 0) { clearTimeout(wstTimer); $('wstazka').textContent = t; $('wstazka').hidden = !t; if (ms) wstTimer = setTimeout(() => { $('wstazka').hidden = true; }, ms); }
 
 function podlacz(pol) {
-  S.pol = pol; if (pol.rodzaj === 'dom') S.dom = pol;
+  S.pol = pol; if (pol.rodzaj === 'dom') S.dom = pol; widzetowi(pol.stan);
   pol.addEventListener('stan', async ({ detail: d }) => {
-    if (pol !== S.pol) return; if (!S.postac?.opis) return; S.postac.spokojnie = d.ust.spokojnie || malyRuch(); if (d.wariant !== S.wariant) { S.wariant = d.wariant; S.postac.wariant(d.wariant).then(uloz); } dorosly.odswiez();
+    if (pol !== S.pol) return; widzetowi(d); if (!S.postac?.opis) return; S.postac.spokojnie = d.ust.spokojnie || malyRuch(); if (d.wariant !== S.wariant) { S.wariant = d.wariant; S.postac.wariant(d.wariant).then(uloz); } dorosly.odswiez();
     if (d.stan === 'aktywna') { if (!S.obudzony) { opisSnu(); uloz(); } else if (S.stan === 'czeka' && maMikrofon() === ($('brzuch').dataset.ik === 'klocki')) ustaw('czeka'); return; }      // dorosły właśnie włączył albo wyłączył mikrofon
     if (!S.obudzony) return S.poznaje ? undefined : opisSnu(); if (d.powod === 'pozegnanie') return;                                   // pożegnanie właśnie wybrzmiewa
     if (!d.odp) return zasnij(); const nr = nowaTura(); await odegraj(d.odp, nr); if (nr === S.nr) odejdz(nr);

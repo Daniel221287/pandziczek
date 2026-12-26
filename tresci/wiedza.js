@@ -649,7 +649,7 @@ export const O_MNIE = [
   { id: 'prezent', w: ['chcesz|chcialbys|dostales|dostaniesz|marzysz|poprosil|zyczysz+prezent|choink|gwiazdk|mikolaj|swieta|swiat|wigili'], n: 'radosc', g: 'podskok',
     t: 'Marzy mi się paczka świeżego bambusa z wielką kokardą! Albo skarpetki, bo mam aż cztery łapki. Hihihi!', p: 'A co tobie się marzy?' },
   { id: 'rysuje', w: ['=umiesz|potrafisz|lubisz|=chcesz+rysowa|malowa|narysowa|namalowa'], n: 'radosc', g: 'pomachaj',
-    t: 'Rysować moimi łapkami jeszcze nie umiem, wychodzą same kleksy! Hihihi! Ale mam mnóstwo obrazków. Powiedz na przykład: pokaż mi słonia!' },
+    t: 'Rysować moimi łapkami jeszcze nie umiem, wychodzą same kleksy! Hihihi! Ale mam kolorowanki i lubię, gdy ktoś mi je maluje. Powiedz: pokolorujmy coś!' },
   { id: 'swieta', w: ['robisz|spedzasz|bedziesz|lubisz|obchodzisz+swieta|swiet|wigili|gwiazdk', '=masz|ubierasz|=ubrales+=choinke|=choinka'], n: 'radosc', g: 'podskok',
     t: 'W święta ubieram bambusową choinkę i lepię pierogi. Tylko farsz jakoś znika, zanim trafi do pieroga. Hihihi!' },
   { id: 'latanie', w: ['umiesz|potrafisz|mozesz+lata|fruwa|polec'], n: 'smiech', g: 'podskok',

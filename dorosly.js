@@ -10,6 +10,7 @@ import { listaZrodel } from './zrodla.js';
 import { sluchDlaDoroslego } from './ucho-strona.js';
 import { rozumDlaDoroslego } from './rozum-strona.js';
 import { telefonRodzica } from './lacze-strona.js';
+import { maWidzet, stronaWidzetu } from './widzet.js';
 import { PODPIS_WERSJI } from './wersja.js';
 
 const $ = (id) => document.getElementById(id);
@@ -76,6 +77,7 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
   const sluch = sluchDlaDoroslego({ S, el, mikrofon, glos, strona, nazwa: nazwaUrzadzenia, naPanelu: () => { if (okno.open && !$('dor-panel').hidden) oSluchu(); } }); for (const b of ['dor-ucho', 'dor-sluch']) $(b).addEventListener('click', () => sluch.otworz());
   const ai = rozumDlaDoroslego({ S, el, strona, nazwa: nazwaUrzadzenia, naPanelu: () => { if (okno.open && !$('dor-panel').hidden) oAI(); } }), oAI = () => { const t = ai.panel(); $('dor-ai').hidden = !t; $('dor-ai').textContent = t || ''; }; $('dor-ai').addEventListener('click', () => ai.otworz());
   const tel = telefonRodzica({ S, el, strona, naPanelu: () => { if (okno.open && !$('dor-panel').hidden) oTelefonie(); } }), oTelefonie = () => { const t = tel.panel(); $('dor-rodzic').hidden = !t; $('dor-rodzic').textContent = t || ''; }; $('dor-rodzic').addEventListener('click', () => tel.otworz());
+  $('dor-widzet').hidden = !maWidzet(); $('dor-widzet').addEventListener('click', () => stronaWidzetu({ S, el, strona }));
 
   // ---- głos urządzenia i opinia testera
   $('dor-glos').addEventListener('click', () => {
