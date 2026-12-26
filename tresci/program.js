@@ -17,7 +17,7 @@ export const TEMATY = [
 p-licz | Liczenie | obszar matematyczny, pkt 6 i 9 | Liczy przedmioty do pięciu, a potem do dziesięciu, i wie, że ostatnia liczba mówi, ile ich jest. | Każdy przedmiot dotykamy tylko raz. Gdy dziecko się pomyli, nie poprawiaj wyniku, tylko policzcie jeszcze raz, przesuwając przedmioty na bok. | Policzcie schody, guziki albo łyżki przy stole. | licz do|policz
 p-wiecej | Gdzie jest więcej | obszar matematyczny, pkt 4 | Porównuje, gdzie jest więcej, mniej albo tyle samo. | Ułóżcie dwa rzędy, jeden pod drugim, w pary. Tam, gdzie coś zostaje bez pary, jest więcej. | Rozłóżcie talerzyki i łyżeczki: czy wystarczy dla wszystkich? | gdzie jest wiecej|wiecej czy mniej
 p-dodaj | Pierwsze dodawanie | obszar matematyczny, pkt 7 | Dodaje na palcach albo na przedmiotach. | Dodawanie to zsypywanie do jednej miski. Najpierw liczymy pierwszą gromadkę, a potem doliczamy drugą. | Zsypcie do miski dwa jabłka i trzy mandarynki. Ile jest owoców? | dodaw
-p-odejmij | Pierwsze odejmowanie | obszar matematyczny, pkt 7 | Odejmuje na palcach albo na przedmiotach. | Odejmowanie to zabieranie. Zakryj ręką to, co zabieramy, i policzcie to, co zostało. | Zjedzcie dwa winogrona z pięciu. Ile zostało? | odejmow
+p-odejmij | Pierwsze odejmowanie | obszar matematyczny, pkt 7 | Odejmuje na palcach albo na przedmiotach. | Odejmowanie to zabieranie. Zakryj ręką to, co zabieramy, i policzcie to, co zostało. | Połóżcie pięć plasterków banana i zjedzcie dwa. Ile zostało? | odejmow
 p-figury | Koło, kwadrat, trójkąt | obszar matematyczny, pkt 13 | Rozpoznaje koło, kwadrat, trójkąt i prostokąt. | Policzcie rogi. Trójkąt ma trzy, kwadrat i prostokąt cztery, a koło ani jednego. | Szukajcie figur w domu: talerz, okno, serwetka. | figur|kwadrat+trojkat
 p-wzor | Co będzie dalej | obszar matematyczny, pkt 14 | Zauważa, co się powtarza, i układa dalszy ciąg wzoru. | Powiedzcie wzór na głos jak piosenkę: czerwone, niebieskie, czerwone. Ucho słyszy, co ma być dalej. | Nawlekajcie korale albo makaron według wzoru. | wzor
 p-miary | Dłuższe i cięższe | obszar matematyczny, pkt 4 i 8 | Porównuje długość i ciężar. | Długość porównujemy, gdy dwie rzeczy zaczynają się w tym samym miejscu. Ciężar najlepiej poczuć w rękach. | Weźcie do rąk jabłko i piórko. Co jest cięższe? | dluzsz|ciezsz
@@ -132,7 +132,7 @@ s-net | Bezpiecznie w sieci | język polski, dział 6, pkt 5 | Rozpoznaje oszust
   ...czytaj('ang', `
 p-ang | Pierwsze angielskie słowa | obszar językowy, pkt 18–21 | Rozumie kilkanaście prostych słów. | Słuchanie jest teraz ważniejsze niż mówienie. Pokazuj rzecz i mów słowo, bez tłumaczenia. | Nazywajcie po angielsku kolory klocków. | angielsk
 m-ang | Angielskie słówka | język obcy nowożytny | Zna słowa o zwierzętach, kolorach, jedzeniu, ubraniach i dniach tygodnia. | Po pięć słów dziennie i powtórka następnego dnia. Małe porcje wygrywają z długą listą. | Naklejcie karteczki z angielskimi nazwami w kuchni. | angielsk
-s-ang | Angielskie zdania | język obcy nowożytny | Układa proste zdania i rozumie kilka powiedzonek. | Zacznijcie od am, is, are. I am, she is, we are: kto się zmienia, zmienia się słowo. | Przez pięć minut przy kolacji mówcie tylko po angielsku. | angielsk
+s-ang | Angielskie zdania | język obcy nowożytny | Układa proste zdania i rozumie kilka powiedzonek. | Zacznijcie od am, is, are. I am, she is, we are: gdy zmienia się osoba, zmienia się też słowo. | Przez pięć minut przy kolacji mówcie tylko po angielsku. | angielsk
 `),
 ];
 export const TEMAT = Object.fromEntries(TEMATY.map((t) => [t.id, t]));

@@ -33,7 +33,7 @@ const LEZA = {
 };
 
 const calosc = (W, H, w, opis) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(W)} ${f(H)}" width="${f(W)}" height="${f(H)}" role="img" aria-label="${esc(opis).replace(/"/g, '&quot;')}">${w}</svg>`;
-const liczbaZ = (x, j) => liczba(x) + (j ? ' ' + j : ''), pismo = (W, H) => max(12.5, min(19, W / 24, H / 11));
+const liczbaZ = (x, j) => liczba(x) + (j ? ' ' + j : ''), pismo = (W, H, na = 22) => max(13, min(23, W / na, H / (na * .46)));
 
 const RYSUJ = {
   /** Stoją obok siebie na jednej ziemi. */
@@ -45,7 +45,7 @@ const RYSUJ = {
   },
   /** Leżą jedno pod drugim, od tej samej kreski. */
   dlugosc({ l, j }, W, H) {
-    const p = pismo(W, H), naj = max(...l.map(([, m, , ile = 1]) => m * ile)), wys = l.reduce((a, [k, m]) => a + (LEZA[k].w + (LEZA[k].d || 0)) / 100 * m, 0), s = min((W - 12) / naj, (H - l.length * p * 1.750 - 6) / wys); let y = 2, w = `<path d="M5 0V${f(H)}" ${kr(1.500)} stroke-dasharray="5 6" opacity=".5"/>`;
+    const p = pismo(W, H, 17), naj = max(...l.map(([, m, , ile = 1]) => m * ile)), wys = l.reduce((a, [k, m]) => a + (LEZA[k].w + (LEZA[k].d || 0)) / 100 * m, 0), s = min((W - 12) / naj, (H - l.length * p * 1.750 - 6) / wys); let y = 2, w = `<path d="M5 0V${f(H)}" ${kr(1.500)} stroke-dasharray="5 6" opacity=".5"/>`;
     for (const [k, m, n, ile = 1] of l) { y += LEZA[k].w / 100 * m * s; for (let i = 0; i < ile; i++) w += `<g transform="translate(${f(6 + i * m * s)} ${f(y)}) scale(${(m * s / 100).toFixed(4)})">${cienko(LEZA[k].r, m * s * .5)}</g>`; y += (LEZA[k].d || 0) / 100 * m * s; w += napis(12, y + p * 1.250, `${n}: ${liczbaZ(m * ile, j)}`, { r: p, k: 'start' }); y += p * 1.750; }
     return w;
   },
@@ -56,7 +56,7 @@ const RYSUJ = {
   },
   /** Zwykłe paski: kto szybszy, co dłuższe. Trzecie pole to napis zamiast dokładnej liczby: przy rzekach źródła się różnią. */
   pasy({ l, j }, W, H) {
-    const ile = (x) => (x[2] ? `${x[2]} ${j}` : liczbaZ(x[1], j)), n = l.length, p = min(pismo(W, H) * (n < 3 ? 1.300 : 1), H / (n * 3.100)), naj = max(...l.map((x) => x[1])), wiersz = min(H / n, p * 4), gora = (H - wiersz * n) / 2, licz = max(...l.map((x) => szerNapisu(ile(x), p * 1.080))) + 10, barwy = [RC, N, Y];
+    const ile = (x) => (x[2] ? `${x[2]} ${j}` : liczbaZ(x[1], j)), n = l.length, p = min(pismo(W, H, 16) * (n < 3 ? 1.200 : 1), H / (n * 2.900)), naj = max(...l.map((x) => x[1])), wiersz = min(H / n, p * 3.600), gora = (H - wiersz * n) / 2, licz = max(...l.map((x) => szerNapisu(ile(x), p * 1.080))) + 10, barwy = [RC, N, Y];
     return l.map((wpis, i) => { const [kto, x] = wpis, y = gora + i * wiersz, d = max(10, (W - licz - 4) * x / naj), gr = wiersz * .4; return napis(3, y + p * 1.050, kto, { r: p, k: 'start' }) + `<rect x="2" y="${f(y + p * 1.450)}" width="${f(d)}" height="${f(gr)}" rx="${f(min(gr / 2, d / 2))}" fill="${barwy[i % 3]}" ${kr()}/>` + napis(d + 9, y + p * 1.450 + gr / 2 + p * .38, ile(wpis), { r: p * 1.080, k: 'start', g: 800 }); }).join('');
   },
   /** Kule obok siebie: planety. */

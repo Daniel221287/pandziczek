@@ -116,8 +116,13 @@ export class Glos {
   async #bezGlosu(widac, nr, tempo) { const ms = czasMowy(widac, .95 * tempo), t0 = performance.now(); this.zaczeto?.(); const stop = this.#animuj(osCzasu(widac, { ms }), () => performance.now() - t0, nr), ok = await this.#czekaj(ms + 250, nr); stop(); return ok; }
 
   /** Ciche „plim” na początku i końcu słuchania, żeby dziecko wiedziało, kiedy mówić. */
-  plim(wGore = true) {
+  plim(wGore = true) { this.#nuty(wGore ? [660, 880] : [740, 560], .09, .09, .16); }
+  /** Dobra odpowiedź: trzy krótkie nutki w górę, ciszej od głosu Pandziczka. */
+  hura() { this.#nuty([784, 988, 1319], .075, .07, .3, 'triangle'); }
+  /** Dotknięcie klawisza albo Pandziczka. */
+  puk() { this.#nuty([520], 0, .05, .07); }
+  #nuty(l, co, glosno, ile, typ = 'sine') {
     if (!this.ctx || this.ctx.state !== 'running') return; const t = this.ctx.currentTime;
-    for (const [i, f] of (wGore ? [660, 880] : [740, 560]).entries()) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .09); g.gain.linearRampToValueAtTime(.09, t + i * .09 + .015); g.gain.exponentialRampToValueAtTime(.0005, t + i * .09 + .16); o.connect(g).connect(this.ctx.destination); o.start(t + i * .09); o.stop(t + i * .09 + .18); }
+    for (const [i, f] of l.entries()) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(), s = t + i * co; o.type = typ; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(glosno, s + .015); g.gain.exponentialRampToValueAtTime(.0005, s + ile); o.connect(g).connect(this.ctx.destination); o.start(s); o.stop(s + ile + .02); }
   }
 }

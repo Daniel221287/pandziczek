@@ -19,6 +19,7 @@ import { laczeTelefonu } from './lacze.js';
 import { odRodzica } from './poczta.js';
 import { bambus } from './bambus.js';
 import { figura } from './figury.js';
+import { hura, serduszka, wybrane } from './radosc.js';
 
 const $ = (id) => document.getElementById(id), spij = (ms) => new Promise((r) => setTimeout(r, ms));
 export const el = (znacznik, wlasnosci = {}, ...dzieci) => { const e = Object.assign(document.createElement(znacznik), wlasnosci); e.append(...dzieci); return e; };
@@ -29,7 +30,7 @@ export const nazwaUrzadzenia = () => { const t = IOS || /Android/.test(navigator
 
 const S = { stan: 'laduje', nr: 0, obudzony: false, pol: null, postac: null, abort: null, minuta: false, slowa: [], uzycia: 0, bezMikrofonu: false, zabawy: {}, bezOdp: 0, bledy: [] };
 const glos = new Glos({ usta: (k, s) => S.postac?.usta(k, s), slowo: podswietl }), mikrofon = new Mikrofon();
-const malyRuch = () => matchMedia('(prefers-reduced-motion: reduce)').matches, ust = () => S.pol.stan.ust, poNiem = () => S.pol?.stan?.ust?.jezyk === 'de', maMikrofon = () => !S.bezMikrofonu && Mikrofon.mozliwy() && S.pol.maSluch();
+const spokojnie = () => ust().spokojnie || malyRuch(), malyRuch = () => matchMedia('(prefers-reduced-motion: reduce)').matches, ust = () => S.pol.stan.ust, poNiem = () => S.pol?.stan?.ust?.jezyk === 'de', maMikrofon = () => !S.bezMikrofonu && Mikrofon.mozliwy() && S.pol.maSluch();
 
 // ------------------------------------------------------------------ wygląd stanu
 
@@ -61,9 +62,16 @@ function pokazTekst(t, jezyk = 'pl') {
 }
 function pokazRysunek(o) {
   const r = $('rysunek'); r.className = ''; r.textContent = ''; r.hidden = !o; if (!o) return dymek();
-  if (Array.isArray(o)) { const k = el('div', { className: 'karty' }, ...o.map((x) => el('span', { textContent: x }))); k.style.setProperty('--ile', o.length > 5 ? Math.ceil(o.length / 2) : o.length); if (o.length < 5) r.classList.add('duze-karty'); r.append(k); }
-  else { r.textContent = o; if (/[\p{L}_]{2,}/u.test(o)) r.classList.add('napis'); else if ([...o].filter((z) => /\p{Extended_Pictographic}/u.test(z)).length > 8) r.classList.add('rzeczy-duzo'); }
+  if (Array.isArray(o)) { const k = el('div', { className: 'karty' }, ...o.map((x) => el('span', { textContent: x }))); k.style.setProperty('--ile', o.length > 5 ? Math.ceil(o.length / 2) : o.length); r.className = 'z-kartami'; r.append(k); }
+  else if (/[\p{L}_]/u.test(o)) { const s = (o.match(ZNAK) || []).join(''), t = o.replace(ZNAK, '').trim(); r.className = 'napis'; r.append(...(!s ? [t] : o.indexOf(s) ? [t, s] : [s, t]).map((x) => el('span', { textContent: x }))); }
+  else { const n = (o.match(ZNAK) || []).length; if (n > 1 && new Set(o.match(ZNAK)).size === 1) zbior(r, o); else { r.textContent = o; if (n === 1) r.className = 'solo'; } }
   ozdob(r); dymek();
+}
+/** Rzeczy do policzenia: rzędy po pięć, a przy dwóch i więcej grupach każda na swoim talerzyku, więc nie rozjeżdżają się między linijkami. */
+function zbior(r, o) {
+  const grupy = o.split(/\s{2,}/).map((g) => g.match(ZNAK)), ile = grupy.filter(Boolean).length, kol = (n) => (ile < 2 ? Math.min(5, n) : n < 4 ? n : Math.ceil(n / 2)), wRzedzie = ile < 4 ? ile : Math.ceil(ile / 2);
+  r.className = ile > 1 ? 'zbior wiele' : 'zbior'; r.style.setProperty('--kol', Math.max(...grupy.filter(Boolean).map((g) => kol(g.length))) * 1.26 * wRzedzie + .9 * wRzedzie + (grupy.length > ile ? .8 : 0));
+  r.replaceChildren(...grupy.map((g) => { if (!g) return el('span', { className: 'plus', textContent: '+' }); const t = el('span', { className: 'talerz' }, ...g.map((x) => el('span', { textContent: x }))); t.style.setProperty('--k', kol(g.length)); return t; }));
 }
 /** Ważne dni jako kartki ze zdzieranego kalendarza. */
 function pokazKartki(l) { const r = $('rysunek'), nisko = innerHeight < 460; r.className = l.length > 2 || nisko ? 'kartki duzo' : 'kartki'; r.hidden = !l.length; r.replaceChildren(...l.slice(0, nisko ? 2 : 4).map((k) => el('span', {}, el('span', { className: 'kartka' }, el('i', { textContent: k.gora }), el('b', { textContent: k.srodek })), el('span', {}, el('span', { textContent: k.co }), el('small', { textContent: k.kiedy }))))); dymek(); }
@@ -105,21 +113,31 @@ function pokazWybor(lista, klik = null, tlum = null) {
   let same = 0; klik ||= (i) => zapytaj({ wybor: i }, { zostawObraz: true }); w.lang = 'pl';
   lista.forEach((n, i) => {
     const znaki = n.match(ZNAK) || [], slowo = n.replace(ZNAK, '').replace(/\s+/g, ' ').trim(); if (!slowo || /^.{1,2}$/u.test(slowo)) same++;
-    const b = el('button', { type: 'button' }, ...(znaki.length ? [ozdob(el('span', { className: 'znak', textContent: znaki.join('') }))] : []), ...(slowo ? [tlum?.[i] ? el('span', {}, el('span', { textContent: slowo }), el('small', { lang: 'de', textContent: tlum[i] })) : el('span', { textContent: slowo })] : []));
-    b.addEventListener('click', () => { glos.odblokuj(); klik(i); }); w.append(b);
+    const b = el('button', { type: 'button', className: ['kaf', lista.length === 2 && /^(tak|prawda)\b/i.test(slowo) ? 'tak' : /^(nie|fałsz)(?![\p{L}\p{N}])/iu.test(slowo) ? 'nie' : /^(wystarczy|dość|pomiń|koniec)/i.test(slowo) ? 'dosc' : ''].join(' ').trim() }, ...(znaki.length ? [ozdob(el('span', { className: 'znak', textContent: znaki.join('') }))] : []), ...(slowo ? [tlum?.[i] ? el('span', {}, el('span', { textContent: slowo }), el('small', { lang: 'de', textContent: tlum[i] })) : el('span', { textContent: slowo })] : []));
+    b.addEventListener('click', () => { glos.odblokuj(); if (!spokojnie()) { glos.puk(); wybrane(b); } klik(i); }); w.append(b);
   });
-  w.className = same === lista.length ? 'znaki' : [lista.length > 2 ? 'trzy' : '', tlum?.some((t) => t?.length > 16) ? 'zdania' : ''].join(' ').trim(); uloz();
+  w.className = [...(same === lista.length ? ['znaki'] : [lista.length > 2 ? 'trzy' : '', tlum?.some((t) => t?.length > 16) ? 'zdania' : '']), lista.some((n) => BARWA.test(n)) ? 'bezbarw' : ''].join(' ').trim(); w.dataset.klucz = lista.join('|') + (tlum || ''); uloz();
+}
+/** Gdy pytanie jest o kolory, klawisze są białe, żeby niczego nie podpowiadały ani nie myliły. */
+const BARWA = /czerwon|zielon|niebiesk|żółt|różow|fiolet|pomarańczow|brązow|czarn|biał|szar|\b(red|green|blue|yellow|pink|orange|brown|black|white|purple)\b|[\u{1F534}\u{1F535}\u{1F7E0}-\u{1F7EB}\u{26AA}\u{26AB}\u{2B1B}\u{2B1C}]/iu;
+/** Litery na klawiszach: jak największe, jednakowe na wszystkich, bez łamania słów w środku. */
+function dopasujWybor(szer, max) {
+  const w = $('wybor'), klucz = [w.dataset.klucz, w.className, Math.round(szer), Math.round(max), document.body.className, !!document.fonts?.check?.("800 20px 'Baloo 2'")].join(); if (w.klucz === klucz) return; w.klucz = klucz;
+  const znaki = w.classList.contains('znaki'), m = Math.min(innerWidth, innerHeight), l = [...w.children], maly = grupa(ust().wiek) === 'male'; let r = znaki ? Math.min(76, Math.max(34, m * .105)) : (w.querySelector('.znak') ? 1 : 1.3) * Math.min(maly ? 38 : 34, Math.max(19, m * .038 + 7));
+  const zle = () => w.offsetHeight > max || l.some((b) => b.scrollWidth > b.clientWidth + 1 || [...b.children].some((s) => s.offsetWidth > b.clientWidth - 6 || s.scrollWidth > s.offsetWidth + 1));
+  w.classList.add('mierzy'); for (; ; r = Math.max(16, r * .94)) { w.style.setProperty('--kp', r + 'px'); if (r <= 16 || !zle()) break; } w.classList.remove('mierzy');
 }
 
 // ------------------------------------------------------------------ układ: telefon, tablet, pion i poziom
 
 function uloz() {
-  const P = S.postac; if (!P) return;
+  const P = S.postac; if (!P) return; if (S.pol) document.body.dataset.wiek = grupa(ust().wiek);
   const w = innerWidth, h = innerHeight, r = document.documentElement.style, px = (n, v) => r.setProperty(n, Math.round(v) + 'px'), poziom = w / h > 1.04, d = $('dymek'), wyb = $('wybor');
   // najpierw klasa układu, bo od niej zależą rozmiary przycisków. „ciasno”: telefon leży na boku, a w dymku jest tablica, pieczątki albo obraz
   const ciasno = poziom && h < 460 && !$('rysunek').hidden && /tablica|pieczatki|obraz/.test($('rysunek').className), obraz = S.wObrazie?.gotowy && !$('rysunek').hidden; document.body.classList.toggle('poziom', poziom); document.body.classList.toggle('ciasno', ciasno); document.body.classList.toggle('pisze', !$('pisanie').hidden);
   const pasek = Math.max($('zegar').offsetTop + 44, $('dorosly').offsetTop + $('dorosly').offsetHeight) + 8, dol = h < 460 ? 8 : 14, jestW = !wyb.hidden, spi = S.stan === 'spi' || S.stan === 'laduje', pisze = !$('pisanie').hidden;
   const kol = poziom ? Math.max(w * (ciasno ? .5 : .4), Math.min(300, w * .5)) : 0;
+  if (jestW) { const ww = poziom ? kol - 20 : w < 700 ? w - 16 : Math.min(w - 2 * (Math.max(84, Math.min(122, w * .11)) + 30), 820); px('--ww', ww); dopasujWybor(ww, (h - pasek) * (ciasno ? .3 : poziom ? .56 : wyb.classList.contains('zdania') ? .4 : h < 500 ? .18 : .26)); }
   const stan = (gora) => P.uklad(poziom ? { gora: Math.min(24, h * .03), dol: 0, lewo: w > 700 ? 40 : 30, prawo: kol } : { gora, dol: 0, lewo: 0, prawo: 0 }); stan(pasek + Math.min(h * .25, 330));
   // telefon w przeglądarce ma mało miejsca: gdy tablica albo pieczątki nie mieszczą się nad głową nawet małymi literami, Pandziczek schodzi niżej
   if (!poziom && obraz) { const dw = Math.min(w - 24, 720), zwykle = pasek + Math.min(h * .25, 330), H = miescObraz(dw, h * .62 - 12 - pasek, Math.max(150, h * .34)); px('--dw', dw); stan(Math.max(zwykle, Math.min(h * .62, pasek + 12 + H))); }
@@ -128,12 +146,12 @@ function uloz() {
   px('--mx', w - $('dorosly').offsetLeft + 8); const bs = Math.max(78, Math.min(b.rx * .92, 236)), pod = Math.max(34, bs * .06 + Math.max(16, Math.min(26, bs * .165)) * (poNiem() ? 2.4 : 1.5) + 2), by = Math.min(b.y, h - bs * .5 - (poziom ? pod : jestW ? wyb.offsetHeight + dol + 12 : pisze ? 90 : pod)), bok = !poziom && by - bs * .5 < g.y + g.r * .66;       // na małym ekranie przycisk schodzi na bok, żeby nie zasłaniał pyszczka
   S.brzuchX = bok ? w - bs * .5 - 12 : b.x; px('--bs', bs); px('--bx', S.brzuchX); px('--by', by); srodekPodpisu(); document.body.classList.toggle('bok', bok);
   if (poziom) {
-    const x = w - kol + 4, szer = kol - 20; r.setProperty('--wtx', '0'); px('--wx', x); px('--ww', szer); r.setProperty('--wy', 'auto'); px('--wd', pisze ? 84 : dol);
+    const x = w - kol + 4, szer = kol - 20; r.setProperty('--wtx', '0'); px('--wx', x); r.setProperty('--wy', 'auto'); px('--wd', pisze ? 84 : dol);
     const kon = h - dol - (jestW ? wyb.offsetHeight + 14 : 0) - (pisze ? 74 : 0); r.setProperty('--dtx', '0'); r.setProperty('--dty', '0'); px('--dx', x); px('--dw', szer); px('--dh', kon - pasek); if (obraz) miescObraz(szer, kon - pasek - (jestW ? 0 : S.wObrazie.wyborH && S.wObrazie.wyborH + 14), h * .62, ciasno); else dopasujTekst(kon - pasek);
     const H = d.offsetHeight, y = Math.max(pasek, Math.min(kon - H, g.y - H * .45)); px('--dy', y); r.setProperty('--ox', '0'); px('--oy', Math.max(22, Math.min(H - 22, g.y + g.r * .3 - y)));
     px('--sx', x + szer / 2); px('--sy', Math.max(pasek, h * .3)); px('--sw', szer);
   } else {
-    r.setProperty('--wtx', '-50%'); px('--wx', w / 2); px('--ww', w < 700 ? w - 16 : Math.min(w - 2 * (Math.max(84, Math.min(122, w * .11)) + 30), 820)); r.setProperty('--wy', 'auto'); px('--wd', pisze ? 84 : dol);
+    r.setProperty('--wtx', '-50%'); px('--wx', w / 2); r.setProperty('--wy', 'auto'); px('--wd', pisze ? 84 : dol);
     const kon = g.gora - 12; r.setProperty('--dtx', '-50%'); r.setProperty('--dty', '-100%'); px('--dx', w / 2); px('--dw', Math.min(w - 24, 720)); px('--dh', kon - pasek); px('--dy', kon); r.setProperty('--ox', '50%'); r.setProperty('--oy', '100%'); if (!obraz) dopasujTekst(kon - pasek);
     px('--sx', w / 2); px('--sy', Math.max(pasek + 6, spi ? (pasek + kon - $('cisza').offsetHeight) / 2 : 0)); px('--sw', Math.min(w * .9, 520));
   }
@@ -147,16 +165,18 @@ function miescObraz(dw, max, chce, bok = false) {
   for (let r = duze; ; r = Math.max(15.5, r * .93)) {
     const ramka = r * 1.15 + 6, wnetrze = dw - r * 1.7, tl = (sz) => wysokosc(ob.tlum, sz - r * .9, Math.max(12.5, r * .68)), slyszane = u.hidden ? 0 : r * .9;
     if (bok) { const szer = Math.min(wnetrze * .54, max - ramka), t = wysokosc(teksty, wnetrze - szer - r * .6, r) + (ob.tlum.length ? tl(wnetrze - szer - r * .6) + r * .8 : 0) + slyszane; w = { r, t, szer, wys: max - ramka, dobrze: t <= max - ramka }; }
-    else { const t = wysokosc(teksty, wnetrze, r), reszta = ramka + t + r * .3 + 5 + slyszane + (ob.tlum.length ? tl(wnetrze) + r : 0), wys = Math.min(chce, max - reszta); w = { r, t, szer: wnetrze, wys, reszta, dobrze: wys >= Math.min(chce, dw) * .8 }; }
+    else { const t = wysokosc(teksty, wnetrze, r), reszta = ramka + t + r * .3 + 5 + slyszane + (ob.tlum.length ? tl(wnetrze) + r : 0), wys = Math.min(chce, max - reszta); w = { r, t, szer: wnetrze, wys, reszta, dobrze: wys >= Math.min(chce, dw) * (r > duze * .8 ? .8 : r > duze * .68 ? .66 : .56) }; }
     if (w.dobrze || r <= 15.5) break;
   }
   d.style.fontSize = w.r + 'px'; const [sz, wy] = S.obraz.rozmiar(Math.max(90, w.szer), Math.max(90, w.wys)), s = $('rysunek').style; s.width = sz + 'px'; s.height = wy + 'px'; d.style.setProperty('--wt', Math.ceil(w.t) + 'px'); d.classList.toggle('obok', bok);
   return (ob.H = Math.ceil(bok ? Math.max(wy, w.t) + w.r * 1.15 + 6 : wy + w.reszta));
 }
-/** Zmniejsza litery w dymku, aż treść się zmieści. Zwraca, ilu pikseli i tak brakuje. */
+/** Najpierw trochę maleje obrazek, potem litery, a na końcu jedno i drugie, aż treść się zmieści. Zwraca, ilu pikseli i tak brakuje. */
 function dopasujTekst(max) {
-  const d = $('dymek'); d.style.fontSize = ''; if (d.hidden) return 0; const c = [...d.children].filter((x) => !x.hidden), st = getComputedStyle(d); if (!c.length) return 0; let r = parseFloat(st.fontSize);
-  const wys = () => c.at(-1).offsetTop + c.at(-1).offsetHeight - c[0].offsetTop + parseFloat(st.paddingTop) + parseFloat(st.paddingBottom); for (let i = 0; i < 12 && wys() > max && r > 15.5; i++) d.style.fontSize = (r = Math.max(15.5, r * .93)) + 'px'; return Math.ceil(Math.max(0, wys() - max));
+  const d = $('dymek'), o = $('rysunek'); d.style.fontSize = ''; o.style.removeProperty('--ob'); if (d.hidden) return 0; const c = [...d.children].filter((x) => !x.hidden), st = getComputedStyle(d); if (!c.length) return 0; let r = parseFloat(st.fontSize), ob = 1; const duze = r, zOb = !o.hidden && !/tablica|pieczatki|kartki|obraz/.test(o.className);
+  const wys = () => c.at(-1).offsetTop + c.at(-1).offsetHeight - c[0].offsetTop + parseFloat(st.paddingTop) + parseFloat(st.paddingBottom);
+  for (let i = 0; i < 40 && wys() > max; i++) { if (zOb && (ob > .62 || (r <= Math.max(18, duze * .72) && ob > .36))) o.style.setProperty('--ob', (ob *= .93).toFixed(3)); else if (r > 15.5) d.style.fontSize = (r = Math.max(15.5, r * .94)) + 'px'; else if (zOb && ob > .36) o.style.setProperty('--ob', (ob *= .93).toFixed(3)); else break; }
+  return Math.ceil(Math.max(0, wys() - max));
 }
 
 /** Pokazuje gotową treść bez głosu i bez czasu; używa tego tylko test układu. */
@@ -178,7 +198,7 @@ async function porcja(p, nr, nast) {
 }
 async function odegraj(odp, nr) {
   for (let o = odp; o && nr === S.nr; o = o.potem) {
-    S.postac.nastroj(o.nastroj || 'pogoda'); if (o.gest) S.postac.gest(o.gest); pokazEkran(o);
+    S.postac.nastroj(o.nastroj || 'pogoda'); if (o.gest) S.postac.gest(o.gest); pokazEkran(o); if (o.dobrze && o === odp && !o.powazne && !spokojnie()) { const g = S.postac.glowaEkran?.(); glos.hura(); if (g) hura(g); }
     const l = o.czesci ? [] : o.porcje, pod = o.tlum ? podpisDoPorcji(o.tlum.t, l.map((p) => p.t)) : [];
     for (let i = 0; i < l.length; i++) { pokazTlum(pod[i], o.tlum?.j); if (!(await porcja(l[i], nr, l[i + 1] || o.potem?.porcje?.[0]))) return; }
     if (o.powazne && o.tlum && (o.tlum.porcje || glos.maJezyk(o.tlum.j))) {                                              // przy ważnej sprawie dziecko słyszy to też w swoim języku
@@ -355,7 +375,7 @@ function obsluga() {
   $('pisanie').addEventListener('submit', (e) => { e.preventDefault(); const t = $('pole').value.trim(); if (!t) return; $('pole').value = ''; $('pole').blur(); pisanie(false); glos.odblokuj(); if (S.odpis) return void rodzic.uslyszane(t, { pewne: true }); zapytaj({ tekst: t }, { uslyszane: t, zostawObraz: true }); });
   $('postac').addEventListener('pointerdown', (e) => {
     if (!$('polka').hidden) return polka(false); if (S.stan === 'spi') return; S.postac.patrz(e.clientX, e.clientY); const g = S.postac.glowaEkran(), b = S.postac.brzuszek(); if (S.stan !== 'czeka' || !g) return;
-    const wGlowie = Math.hypot(e.clientX - g.x, e.clientY - g.y) < g.r; if (wGlowie) S.postac.gest(Math.abs(e.clientX - g.x) > g.r * .74 ? 'sluchawki' : ['chichot', 'wech', 'przechyl', 'glowka'][Math.floor(Math.random() * 4)]); else if (Math.hypot((e.clientX - b.x) / b.rx, (e.clientY - b.y) / b.ry) < 1) S.postac.gest('chichot');
+    const wGlowie = Math.hypot(e.clientX - g.x, e.clientY - g.y) < g.r; if (wGlowie) S.postac.gest(Math.abs(e.clientX - g.x) > g.r * .74 ? 'sluchawki' : ['chichot', 'wech', 'przechyl', 'glowka'][Math.floor(Math.random() * 4)]); else if (Math.hypot((e.clientX - b.x) / b.rx, (e.clientY - b.y) / b.ry) < 1) S.postac.gest('chichot'); else return; glos.odblokuj(); if (!spokojnie()) { glos.puk(); serduszka(e.clientX, e.clientY); }
   });
   addEventListener('resize', () => { uloz(); if (!$('polka').hidden) polka(true); }); addEventListener('contextmenu', (e) => { if (!e.target.closest?.('dialog, input')) e.preventDefault(); });
   document.addEventListener('visibilitychange', () => {                                     // schowana aplikacja nigdy nie słucha i nie mówi
