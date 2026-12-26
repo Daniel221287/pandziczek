@@ -3,13 +3,14 @@
 import { UKLADA } from './uklada.js';
 import { UKLADA_SLOWA } from './uklada-slowa.js';
 import { UKLADA_PALCEM } from './uklada-palcem.js';
+import { UKLADA_PROGRAM } from './uklada-program.js';
 import { slad } from './rysowanie.js';
 import { etapWieku, TEMAT, TEMATY } from '../tresci/program.js';
 import { slownie, uprosc, Worek } from './tekst.js';
 import { zPulapka } from './lamiglowki.js';
 import { dobrzeIdzie, kluczDnia, stopien, trudnoIdzie } from './poziom.js';
 
-const U = { ...UKLADA, ...UKLADA_SLOWA, ...UKLADA_PALCEM };
+const U = { ...UKLADA, ...UKLADA_SLOWA, ...UKLADA_PALCEM, ...UKLADA_PROGRAM };
 const wielkie = (t) => new RegExp(`(^|[^\\p{L}])${t}(?=$|[^\\p{L}])`, 'iu');
 /** Podpowiedź, w której pada wynik, to nie podpowiedź. */
 const zdradza = (z) => z.w !== undefined && z.h && ['m', 'k', 'n'].some((r) => wielkie(slownie(z.w, r)).test(z.h));
@@ -53,7 +54,7 @@ export function zmienStopien(m, co, o) { const id = co.slice(6).split('@')[0], s
 
 // ------------------------------------------------------------------ który temat
 
-const KOLEJ = ['mat', 'pol', 'swiat', 'mat', 'pol', 'zycie', 'mat', 'swiat', 'pol', 'ang'], LATA = { p: [3, 4], m: [7, 3], s: [10, 3] };
+const KOLEJ = ['mat', 'pol', 'swiat', 'mat', 'pol', 'zycie', 'inf', 'mat', 'swiat', 'pol', 'ang'], LATA = { p: [3, 4], m: [7, 3], s: [10, 3] };
 /** Tematy przedmiotu ułożone tak, żeby starsze dziecko nie zaczynało od samego początku etapu. */
 export function poKolei(wiek, przedmiot) { const e = etapWieku(wiek), l = TEMATY.filter((t) => t.e === e && t.przedmiot === przedmiot).map((t) => t.id), [od, lat] = LATA[e], i = Math.floor((l.length * Math.max(0, wiek - od)) / lat); return [...l.slice(i), ...l.slice(0, i)]; }
 /** Najpierw to, co sprawia kłopot, potem to, czego jeszcze nie było albo nie siedzi mocno, a na końcu powtórki. */
@@ -75,7 +76,7 @@ export function nauka(m, nazwa) {
   if (n.teraz !== id) zapowiedz = `${m.zWorka('nauka-start', ['Teraz ćwiczymy:', 'Nowy temat:', 'A teraz:'])} ${TEMAT[id].n}. `; n.teraz = id;
   const z = zadanieTematu(kontekst(m.los, (x, l) => m.zWorka(x, l), stopien(wyniki(m, id), m.stopnie?.[id])), id, (n.ostatnie[id] ||= [])), co = `temat:${id}${prowadzi ? '@nauka' : ''}`, ekran = ekranZadania(z); n.s = z.s || []; if (z.slad) return slad(m, z.slad, co, zapowiedz);
   const r = z.d === undefined ? m.zadanie({ tekst: z.t, wynik: z.w, wybor: z.wybor || zPulapka(z.w, z.pul, m.los), raz: !z.h, ekran, h: z.h, po: z.po, obrazek: z.obr }, co)
-    : m.pyta(co, z.t, m.mieszaj([z.d, ...z.zle]), z.d, { obrazek: z.obr, ekran, ekranPo: z.wierszePo && { typ: 'tablica', wiersze: z.wierszePo }, po: z.po, podpowiedz: z.h, raz: z.raz || !z.h, kolejnosc: z.kol, liczba: liczby(z), wz: (z.kol && !z.wz) || liczby(z) ? null : wzory(z), powaznie: TEMAT[id].przedmiot === 'zycie' });
+    : m.pyta(co, z.t, z.lista || m.mieszaj([z.d, ...z.zle]), z.d, { obrazek: z.obr, ekran, ekranPo: z.wierszePo && { typ: 'tablica', wiersze: z.wierszePo }, po: z.po, podpowiedz: z.h, raz: z.raz || !z.h, kolejnosc: z.kol, liczba: liczby(z), wz: (z.kol && !z.wz) || liczby(z) ? null : wzory(z), powaznie: TEMAT[id].przedmiot === 'zycie' });
   return { ...r, tekst: zapowiedz + r.tekst };
 }
 
@@ -84,13 +85,13 @@ export function nauka(m, nazwa) {
 const CWICZY = /\b(pocwicz\w*|cwicz|cwiczmy|cwiczymy|potrenuj\w*|trenuj\w*|poucz\w*|naucz|nauczysz|naucz\w* sie|przepytaj\w*|przepytasz|odpytaj\w*|odpytasz)\b|\b(daj|dasz|zadaj|zadasz|zrob\w*|chce|chcemy|poprosze|poprosimy|dawaj|masz|rozwiaz\w*)\b.*\b(zadan\w*|cwiczen\w*|quiz\w*|test\w*)\b.* (z|ze|o) /;
 const PRZED_SPRAWDZIANEM = /\b(mam|mamy|bede mial\w*|bedzie|jutro|pojutrze|przygotuj\w*)\b.*\b(kartkowk\w*|sprawdzian\w*|klasowk\w*|test\w*)\b.* (z|ze) /;
 const NIE_TERAZ = /\b(nie|nienawidze|bylo|byl|dostal\w*|mielismy|pomoz|pomocy|pomozesz|czemu|dlaczego|czegos|cos|boje|boi|stres\w*|smutn\w*)\b|\bo (czym|kim)\b/, SWOJE = new Set(['m-razy', 'm-orto', 's-orto', 'p-ang', 'm-ang', 's-ang']);      // tabliczka, dyktando i angielski mają własne zabawy
-const PRZEDMIOT = { mat: /\b(matematyk\w*|matm\w*|rachunk\w*)\b/, pol: /\b(jezyk\w* polski\w*|polskiego|gramatyk\w*)\b/, swiat: /\b(przyrod\w*)\b/ };
+const PRZEDMIOT = { mat: /\b(matematyk\w*|matm\w*|rachunk\w*)\b/, pol: /\b(jezyk\w* polski\w*|polskiego|gramatyk\w*)\b/, swiat: /\b(przyrod\w*)\b/, inf: /\b(informatyk\w*)\b/ };
 const pasuje = (s, tok, u) => s.split('+').every((x) => (x.includes(' ') ? ` ${u}`.includes(` ${x}`) : tok.some((t) => (x[0] === '=' ? t === x.slice(1) : t.startsWith(x)))));
 /** Temat, o który prosi dziecko: najpierw z jego etapu, potem z sąsiednich. null, gdy to nie prośba o ćwiczenie. */
 export function prosbaOTemat(m, u, tok) {
   const sprawdzian = PRZED_SPRAWDZIANEM.test(u); if ((!CWICZY.test(u) && !sprawdzian) || NIE_TERAZ.test(u) || tok.length > 12) return null;
   const e = etapWieku(m.wiek), etapy = { p: 'pms', m: 'mps', s: 'smp' }[e];
-  for (const x of etapy) { let naj = null, ile = 0; for (const t of TEMATY) if (t.e === x && !SWOJE.has(t.id)) for (const s of t.slowa.split('|')) if (s.length > ile && pasuje(s, tok, u)) { naj = t.id; ile = s.length; } if (naj) return { nazwa: `temat:${naj}`, sprawdzian }; }
+  for (const x of etapy) { let naj = null, ile = 0; for (const t of TEMATY) if (t.e === x && !SWOJE.has(t.id)) for (const s of t.slowa.split('|')) if (s.length > ile && pasuje(s, tok, u)) { naj = t.id; ile = s.length; } if (TEMAT[naj]?.przedmiot === 'inf' && /^(a |ale )?jak\b/.test(u)) return null; if (naj) return { nazwa: `temat:${naj}`, sprawdzian }; }
   // cały przedmiot: przed sprawdzianem odpowiada karta z życzeniami, a „daj mi zadanie z matematyki” to zabawa „Liczymy”
   if (!sprawdzian) for (const [p, wz] of Object.entries(PRZEDMIOT)) if (wz.test(u) && (p !== 'mat' || !/\bzadan/.test(u))) { const l = poKolei(m.wiek, p), id = l.find((y) => trudnoIdzie(wyniki(m, y))) || l.find((y) => !dobrzeIdzie(wyniki(m, y))) || l[0]; return { nazwa: `temat:${id}`, sprawdzian }; }
   return null;

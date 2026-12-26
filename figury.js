@@ -20,3 +20,10 @@ export function figura(klucz, nazwa) {
   return czesci ? el('svg', { viewBox: '0 0 180 130', role: 'img', 'aria-label': nazwa || klucz, class: 'figura' }, ...czesci) : null;
 }
 export const NARYSUJE = new Set([...Object.keys(PLASKIE), ...Object.keys(RYSUNKI)]);
+
+/** Jeden wiersz tablicy. „krata” to rząd pól, po których chodzi robocik: każdy znak ma swoje pole, a ⬜ jest puste. */
+export function wiersz(styl, tekst) {
+  const w = document.createElement('span'); w.className = styl; if (styl !== 'krata') { w.textContent = tekst; return w; }
+  w.setAttribute('role', 'img'); w.setAttribute('aria-label', tekst.replaceAll('⬜', ' pole '));
+  for (const [z] of tekst.matchAll(/\p{Extended_Pictographic}\uFE0F?/gu)) { const p = document.createElement('i'); if (z !== '⬜') p.textContent = z; w.append(p); } return w;
+}

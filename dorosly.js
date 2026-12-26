@@ -1,6 +1,8 @@
 // Wejście dla dorosłego na ekranie dziecka: PIN, czas zabawy, zgoda na odpowiedź i łączenie z komputerem.
 import { postepy, tydzien, ileZadan } from './postepy.js';
 import { program } from './nauka.js';
+import { pogadajcie } from './pogadajcie.js';
+import { sprawdzPandziczka } from './sprawdz.js';
 import { ozdob } from './obrazki3d.js';
 import { api } from './polaczenie.js';
 import { formularz, listaDni, wybierak, nazwaDziecka } from './profil.js';
@@ -24,7 +26,7 @@ const KOMUNIKAT = {
 const opisz = (e) => KOMUNIKAT[e.kod]?.(e.dane || {}) || (e.kod ? `Nie udało się (${e.kod}).` : 'Brak połączenia z domowym komputerem.');
 
 export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasnij, schowajPowazne, zamkniete, wstazka, glos, zegar, WYDANIE, IOS, zIkonki, Sam, start, poprosZabawe }) {
-  const okno = $('okno-dorosly'), zgoda = $('okno-zgody'), lacz = $('okno-laczenia'); let pin = '', nowy = null, zaproszenie = null, minuty = 10;
+  const okno = $('okno-dorosly'), zgoda = $('okno-zgody'), lacz = $('okno-laczenia'); let pin = '', nowy = null, zaproszenie = null, minuty = 10, wyjscie = null;
 
   const WIDOKI = ['dor-pin', 'dor-panel', 'dor-dziecko'], widok = (x) => { for (const w of WIDOKI) $(w).hidden = w !== x; okno.scrollTop = 0; };
 
@@ -69,10 +71,12 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
     $('dor-dziecko').replaceChildren(el('h2', { textContent: `Ważne dni: ${nazwaDziecka(d)}` }), listaDni({ dziecko: d, opisz, plik: zRodzica() ? 'api/rodzic/kalendarz?id=' + d.id : null, usun: async (wpis) => { await S.pol.dziecko('usun-date', { id: d.id, wpis }); wazneDni(); } }), el('div', { className: 'rzad' }, wroc));
   }
   $('dor-dodaj').addEventListener('click', () => profil()); $('dor-zmien').addEventListener('click', () => profil(kto())); $('dor-dni').addEventListener('click', wazneDni);
-  const strona = (tytul, ...tresc) => { widok('dor-dziecko'); const wroc = el('button', { type: 'button', textContent: 'Wróć' }); wroc.addEventListener('click', () => { glos.stop(); sluch.schowaj(); ai.schowaj(); tel.schowaj(); panel(); }); $('dor-dziecko').replaceChildren(el('h2', { textContent: tytul }), el('div', { className: 'rzad' }, wroc), ...tresc); wroc.focus(); };
+  const strona = (tytul, ...tresc) => { widok('dor-dziecko'); const wroc = el('button', { type: 'button', textContent: 'Wróć' }); wroc.addEventListener('click', () => { glos.stop(); sluch.schowaj(); ai.schowaj(); tel.schowaj(); wyjscie?.abort(); panel(); }); $('dor-dziecko').replaceChildren(el('h2', { textContent: tytul }), el('div', { className: 'rzad' }, wroc), ...tresc); wroc.focus(); };
   /** Temat wybrany przez dorosłego: w trakcie zabawy od razu zadanie, a śpiący Pandziczek zacznie od niego po obudzeniu. */
   function cwicz(id) { const nazwa = 'temat:' + id; if (S.pol.stan.stan === 'aktywna' && S.obudzony) { glos.odblokuj(); zamknij(); return poprosZabawe(nazwa); } S.naStart = nazwa; if (S.pol.stan.stan === 'aktywna') { glos.odblokuj(); zamknij(); return obudz(); } panel(); $('dor-start').click(); }
   $('dor-postepy').addEventListener('click', () => { const d = kto(); if (d) strona(d.imie ? `Czego uczy się ${d.imie}` : 'Czego uczy się dziecko', program({ dziecko: d, zapisz: (plan) => S.pol.dziecko('zmien', { id: d.id, dziecko: { plan } }), cwicz, naGore: () => { okno.scrollTop = 0; }, pod: [el('h3', { className: 'naglowek', textContent: 'Trudność w zabawach' }), postepy({ dziecko: d, minuty: S.pol.minutyDzis?.() ?? null })] })); });
+  $('dor-pogadaj').addEventListener('click', () => strona('Pogadajcie', pogadajcie({ wiek: S.pol.stan.ust.wiek, cwicz: S.pol.zapas ? null : cwicz, naGore: () => { okno.scrollTop = 0; }, obraz: `ikony/umowa-${S.pol.stan.wariant === 'swiateczny' ? 'swiateczny' : 'zwykly'}.webp` })));
+  $('dor-sprawdz').addEventListener('click', () => { wyjscie?.abort(); wyjscie = new AbortController(); strona('Sprawdź Pandziczka', sprawdzPandziczka({ S, wyjscie: wyjscie.signal })); });
   $('dor-zrodla').addEventListener('click', () => strona('Skąd Pandziczek to wie', listaZrodel()));
   const sluch = sluchDlaDoroslego({ S, el, mikrofon, glos, strona, nazwa: nazwaUrzadzenia, naPanelu: () => { if (okno.open && !$('dor-panel').hidden) oSluchu(); } }); for (const b of ['dor-ucho', 'dor-sluch']) $(b).addEventListener('click', () => sluch.otworz());
   const ai = rozumDlaDoroslego({ S, el, strona, nazwa: nazwaUrzadzenia, naPanelu: () => { if (okno.open && !$('dor-panel').hidden) oAI(); } }), oAI = () => { const t = ai.panel(); $('dor-ai').hidden = !t; $('dor-ai').textContent = t || ''; }; $('dor-ai').addEventListener('click', () => ai.otworz());
@@ -119,7 +123,7 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
   });
   $('dor-koniec').addEventListener('click', async () => { try { await S.pol.sesja('koniec'); } catch (e) { $('dor-info').textContent = opisz(e); return; } zamknij(); });
   $('dor-wyczysc').addEventListener('click', () => { if ($('dor-wyczysc').dataset.pewne) return odNowa(); $('dor-wyczysc').dataset.pewne = 1; $('dor-wyczysc').textContent = 'Na pewno? Usunie PIN, profile i ważne dni'; });
-  okno.addEventListener('close', async () => { if (!$('dor-wazne').hidden) { $('dor-wazne').hidden = true; await S.pol.przeczytane(); } sluch.schowaj(); ai.schowaj(); tel.schowaj(); S.pol.wyjdz(); zamkniete(); });
+  okno.addEventListener('close', async () => { if (!$('dor-wazne').hidden) { $('dor-wazne').hidden = true; await S.pol.przeczytane(); } sluch.schowaj(); ai.schowaj(); tel.schowaj(); wyjscie?.abort(); S.pol.wyjdz(); zamkniete(); });
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); zaproszenie = e; }); $('dor-zainstaluj').addEventListener('click', async () => { await zaproszenie?.prompt(); zaproszenie = null; $('dor-zainstaluj').hidden = true; });
 
   function otworz() { if (okno.open) return; schowajPowazne(); if (S.pol.bezPinu) { okno.showModal(); return poWejsciu(); } pokazPin(); okno.showModal(); }

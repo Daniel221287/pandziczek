@@ -8,13 +8,13 @@ import { ekranZadania, przyklady } from './wspolne/nauka.js';
 import { PULE } from './wspolne/uklada-palcem.js';
 import { czystyPlan, dobrzeIdzie, MAKS_PLAN, trudnoIdzie } from './wspolne/poziom.js';
 import { odmien } from './wspolne/tekst.js';
-import { figura } from './figury.js';
+import { figura, wiersz } from './figury.js';
 import { ozdob } from './obrazki3d.js';
 
 const el = (t, w = {}, ...d) => { const e = Object.assign(document.createElement(t), w); e.append(...d); return e; };
 const p = (textContent, className = '') => el('p', { textContent, className }), guzik = (textContent, zrob, className = '') => { const b = el('button', { type: 'button', textContent, className }); b.addEventListener('click', zrob); return b; };
 const link = (textContent, href) => el('a', { textContent, href, target: '_blank', rel: 'noopener noreferrer' });
-const KOLOR = { mat: 'nauka', pol: 'glowa', swiat: 'swiat', zycie: 'zycie', ang: 'dzien' }, tematow = (n) => `${n} ${odmien(n, ['temat', 'tematy', 'tematów'])}`, zadan = (n) => `${n} ${odmien(n, ['zadanie', 'zadania', 'zadań'])}`;
+const KOLOR = { mat: 'nauka', pol: 'glowa', swiat: 'swiat', zycie: 'zycie', inf: 'palcem', ang: 'dzien' }, tematow = (n) => `${n} ${odmien(n, ['temat', 'tematy', 'tematów'])}`, zadan = (n) => `${n} ${odmien(n, ['zadanie', 'zadania', 'zadań'])}`;
 
 /** Zdanie z zadania tak, jak ma je przeczytać dorosły: słowo z dyktanda widać, a przy angielskim stoi, jak je powiedzieć. */
 export const dlaDoroslego = (t) => String(t).replace(/\[\[[^|\]]+\|~([^\]]+)\]\]/g, '„$1”').replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, '$1 (czytaj: $2)');
@@ -27,7 +27,7 @@ export function jakIdzie(d, id) {
 export function skadZadania(id) {
   const q = QUIZY[id], str = [...new Map((q || []).flatMap((z) => z.s || []).flatMap((k) => SKAD[k] || []).filter((k) => ZRODLA[k]).map((k) => [ZRODLA[k][2], ZRODLA[k]])).values()];
   if (PULE[id]) return ['Dziecko jedzie palcem po śladzie, a program pilnuje, skąd zaczyna i w którą stronę jedzie. AI nie bierze w tym udziału.', str];
-  if (!q) return [TEMAT[id].przedmiot === 'mat' ? 'Zadania układa i liczy zwykły program. AI nie bierze w tym udziału.' : 'Zadania układa zwykły program z gotowej listy słów. AI nie bierze w tym udziału.', str];
+  if (!q) return [['mat', 'inf'].includes(TEMAT[id].przedmiot) && id !== 'p-kolejno' ? 'Zadania układa i liczy zwykły program. AI nie bierze w tym udziału.' : 'Zadania układa zwykły program z gotowej listy słów. AI nie bierze w tym udziału.', str];
   const bez = q.filter((z) => !z.s?.length).length;
   return [!bez ? 'Każde pytanie ma stronę, na której to potwierdziliśmy. AI nie bierze w tym udziału.' : bez === q.length ? 'To zasady i rzeczy z codziennego życia, napisane przez nas, a nie przez AI. Nie sprawdzał ich jeszcze specjalista.' : `Potwierdzone na stronach: ${zadan(q.length - bez)} z ${q.length}. Reszta to zasady i rzeczy z codziennego życia, napisane przez nas, a nie przez AI. Nie sprawdzał ich jeszcze specjalista.`, str];
 }
@@ -35,7 +35,7 @@ export function skadZadania(id) {
 function tablica(z) {
   const e = ekranZadania(z); if (!e) return z.obr ? [el('p', { className: 'obrazki', textContent: z.obr })] : [];
   if (e.typ === 'figura') { const f = figura(e.figura, 'Figura z zadania'); return f ? [el('div', { className: 'tablica' }, f)] : []; }
-  return [el('div', { className: 'tablica' }, ...e.wiersze.map(([styl, t]) => el('span', { className: styl, textContent: dlaDoroslego(t).replace(/(\d) (?=(?:cm|mm|dm|m|km|kg|dag|g|t|l|ml|zł|gr|°C|min|h|s)(?![\p{L}\d]))/gu, '$1\u00a0') }))), ...(z.obr && z.obr.length > 3 ? [el('p', { className: 'obrazki', textContent: z.obr })] : [])];
+  return [el('div', { className: 'tablica' }, ...e.wiersze.map(([styl, t]) => wiersz(styl, dlaDoroslego(t).replace(/(\d) (?=(?:cm|mm|dm|m|km|kg|dag|g|t|l|ml|zł|gr|°C|min|h|s)(?![\p{L}\d]))/gu, '$1\u00a0')))), ...(z.obr && z.obr.length > 3 ? [el('p', { className: 'obrazki', textContent: z.obr })] : [])];
 }
 /** Znak do napisania palcem: kreski, a przy każdej kropka tam, gdzie się zaczyna. */
 function pismo(co) {

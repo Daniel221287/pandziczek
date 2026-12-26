@@ -15,6 +15,8 @@ function adres(z) {
   const p = spis?.[z] || spis?.[z.replace(/\uFE0F/g, '')] || spis?.[z + '\uFE0F']; if (!p) return null;
   if (!adresy.has(z)) adresy.set(z, URL.createObjectURL(new Blob([dane.subarray(p[0], p[0] + p[1])], { type: 'image/webp' }))); return adresy.get(z);
 }
+/** Adres samego obrazka, do narysowania w grze; null, gdy obrazki się nie wczytały. */
+export const adresObrazka = (z) => (z ? adres(z) : null);
 /** `wlasny` to nazwa obrazka zrobionego dla Pandziczka (np. „zabawa-bajka”); gdyby go zabrakło, zostaje zwykły. */
 export function obrazek(z, klasa = '', wlasny = '') {
   const a = (wlasny && spis?.[wlasny] && adres(wlasny)) || adres(z); if (!a) { const s = document.createElement('span'); s.textContent = z; s.className = klasa; s.dataset.wlasny = wlasny; czeka.add(s); return s; }

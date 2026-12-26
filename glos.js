@@ -119,6 +119,10 @@ export class Glos {
   plim(wGore = true) { this.#nuty(wGore ? [660, 880] : [740, 560], .09, .09, .16); }
   /** Dobra odpowiedź: trzy krótkie nutki w górę, ciszej od głosu Pandziczka. */
   hura() { this.#nuty([784, 988, 1319], .075, .07, .3, 'triangle'); }
+  /** Gra: punkt (coraz wyższy ton), strata serduszka i odliczanie. */
+  punkt(n = 0) { this.#nuty([587 + 44 * (n % 8), 880 + 66 * (n % 8)], .05, .07, .16, 'triangle'); }
+  ojej() { this.#nuty([330, 247], .09, .08, .2); }
+  tik(start) { this.#nuty([start ? 880 : 494], 0, .07, start ? .24 : .1); }
   /** Dotknięcie klawisza albo Pandziczka. */
   puk() { this.#nuty([520], 0, .05, .07); }
   #nuty(l, co, glosno, ile, typ = 'sine') {

@@ -6,6 +6,7 @@ import { FLAGI } from './swiat/flagi.js';
 import { rysujPorownanie } from './porownania.js';
 import { Slad } from './slad.js';
 import { Balony, Farby, Kolorowanka } from './kolorowanka.js';
+import { Program } from './gra.js';
 
 const zrob = (co, wl) => Object.assign(document.createElement(co), wl);
 /** Flaga to tekst SVG albo, przy herbie z tysiącem kresek, gotowe zdjęcie rysunku: [szerokość, wysokość, dane WebP]. */
@@ -13,7 +14,7 @@ const flagaObr = (kod, klasa) => { const f = FLAGI[kod]; return f ? zrob('img', 
 /** Szerokość do wysokości, prosto z rysunku flagi: szwajcarska jest kwadratowa. */
 const proporcja = (kod) => { const f = FLAGI[kod], [w, h] = Array.isArray(f) ? f : (/viewBox="([^"]+)"/.exec(f || '')?.[1] || '0 0 3 2').split(/[\s,]+/).slice(2).map(Number); return w / h; };
 
-const PALCEM = /^(slad|kolorowanka|balony|farby)$/;
+const PALCEM = /^(slad|kolorowanka|balony|farby|program)$/;
 
 export class Obraz {
   /** zabawa(nazwa): dziecko dotknęło kraju na globusie, dokończyło literę albo wzięło farbę. dzwiek(): skończona kreska albo pomalowane pole. */
@@ -22,7 +23,7 @@ export class Obraz {
   #rysowanie(typ) {
     return (this.palcem[typ] ||= { slad: () => { const c = zrob('canvas', { className: 'slad' }); c.setAttribute('role', 'img'); return Object.assign(new Slad(c, { gotowe: (zjazdy) => this.zabawa('gotowe:slad:' + zjazdy), kreska: () => this.dzwiek() }), { e: c }); },
       kolorowanka: () => { const byly = new Set(), k = new Kolorowanka({ pole: () => this.dzwiek(), farba: (f) => { const co = this.e.id + f; if (!this.e.mowi || byly.has(co)) return; byly.add(co); this.zabawa('barwa:' + f); } }); return k; },
-      balony: () => new Balony((f) => this.zabawa('balon:' + f)), farby: () => new Farby() }[typ]());
+      balony: () => new Balony((f) => this.zabawa('balon:' + f)), farby: () => new Farby(), program: () => new Program((id) => { this.dzwiek(); this.zabawa('gra:klocek:' + id); }) }[typ]());
   }
   /** Wkłada obraz do ramki. znaczek: emoji z książeczki (🦘), gdy globus pokazuje, gdzie ktoś mieszka. */
   pokaz(e, { spokoj = false, znaczek = '' } = {}) {

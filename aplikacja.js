@@ -20,7 +20,7 @@ import { widzetowi } from './widzet.js';
 import { odRodzica } from './poczta.js';
 import { PODPIS_WERSJI } from './wersja.js';
 import { bambus } from './bambus.js';
-import { figura } from './figury.js';
+import { wiersz, figura } from './figury.js';
 import { hura, serduszka, wybrane } from './radosc.js';
 
 const $ = (id) => document.getElementById(id), spij = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -78,7 +78,7 @@ function zbior(r, o) {
 /** Ważne dni jako kartki ze zdzieranego kalendarza. */
 function pokazKartki(l) { const r = $('rysunek'), nisko = innerHeight < 460; r.className = l.length > 2 || nisko ? 'kartki duzo' : 'kartki'; r.hidden = !l.length; r.replaceChildren(...l.slice(0, nisko ? 2 : 4).map((k) => el('span', {}, el('span', { className: 'kartka' }, el('i', { textContent: k.gora }), el('b', { textContent: k.srodek })), el('span', {}, el('span', { textContent: k.co }), el('small', { textContent: k.kiedy }))))); dymek(); }
 /** Szkolna tablica: zagadki, szyfry, zadania i prośby do AI. */
-function pokazTablice(w) { const r = $('rysunek'); r.className = w.filter(([s]) => s === 'klocek').length > 9 ? 'tablica gesta' : 'tablica'; r.hidden = !w.length; r.replaceChildren(...w.map(([styl, t]) => el('span', { className: styl, textContent: t }))); ozdob(r); dymek(); }
+function pokazTablice(w) { const r = $('rysunek'); r.className = w.filter(([s]) => s === 'klocek').length > 9 ? 'tablica gesta' : 'tablica'; r.hidden = !w.length; r.replaceChildren(...w.map(([styl, t]) => wiersz(styl, t))); ozdob(r); dymek(); }
 /** Trójkąt, kwadrat albo kula narysowane kredą, z nazwą pod spodem. */
 function pokazFigure(e) { const s = figura(e.figura, e.nazwa), r = $('rysunek'); if (!s) return pokazRysunek(null); r.className = 'tablica z-figura'; r.hidden = false; r.replaceChildren(s, ...(e.nazwa ? [el('span', { className: 'male', textContent: e.nazwa })] : [])); dymek(); }
 /** Pieczątki za misje. Każdą można dotknąć i zagrać; zrobione poznaje się po ptaszku, nie tylko po kolorze. */
@@ -87,7 +87,7 @@ function pokazPieczatki(l) {
   r.replaceChildren(...l.map((x) => { const b = el('button', { type: 'button', className: x.jest ? 'jest' : '', title: x.tytul }, el('span', { textContent: x.znak })); b.setAttribute('aria-label', `${x.tytul}${x.jest ? ', zrobione' : ''}`); b.addEventListener('click', () => { glos.odblokuj(); zapytaj({ co: 'zabawa', nazwa: x.nazwa }); }); return b; })); ozdob(r); dymek();
 }
 /** Co rysuje klasa Obraz, a z tego: na czym dziecko pracuje palcem. */
-const OBRAZ = /^(globus|flaga|porownanie|slad|kolorowanka|balony|farby)$/, RYSUJE = /^(slad|kolorowanka|balony)$/;
+const OBRAZ = /^(globus|flaga|porownanie|slad|kolorowanka|balony|farby|program)$/, RYSUJE = /^(slad|kolorowanka|balony|program)$/;
 /** Globus, flagi, porównania i rysowanie to osobny, większy plik. Wczytuje się w tle zaraz po pobudce, a najpóźniej przy pierwszym obrazie. */
 const wczytajObraz = () => (S.zObraz ||= import('./obraz.js').then(({ Obraz }) => (S.obraz = new Obraz($('rysunek'), (nazwa) => { if (S.stan === 'mysli' || S.stan === 'spi') return; glos.odblokuj(); zapytaj({ co: 'zabawa', nazwa }, { zostawObraz: true }); }, () => { if (!spokojnie()) glos.puk(); }))).catch(() => { S.zObraz = null; }));
 function bezObrazu() { S.wObrazie = null; S.obraz?.stop(); $('rysunek').removeAttribute('style'); $('dymek').classList.remove('obok'); $('dymek').style.removeProperty('--wt'); }      // wymiary obrazu nie mogą zostać dla obrazka z książeczki
@@ -102,10 +102,13 @@ function pokazObraz(o) {
 }
 /** To, co w dymku nad tekstem: globus, flaga, porównanie, obrazek, kartki z kalendarza, tablica albo pieczątki. */
 function pokazEkran(o) {
-  const e = o.ekran || {}; if (OBRAZ.test(e.typ)) return pokazObraz(o); bezObrazu();
+  const e = o.ekran || {}; if (OBRAZ.test(e.typ)) return pokazObraz(o); bezObrazu(); if (e.typ === 'gra') zagraj(e.p);
   if (e.typ === 'kalendarz') pokazKartki(e.wpisy); else if (e.typ === 'tablica') pokazTablice(e.wiersze); else if (e.typ === 'figura') pokazFigure(e); else if (e.typ === 'pieczatki') pokazPieczatki(e.lista);
   else { pokazRysunek(e.typ === 'pamiec' && !e.ms ? e.obrazki : o.obrazek); if (e.typ === 'obrazek') { $('rysunek').classList.add('wielki'); dymek(); } }
 }
+/** Gra, którą ułożyło dziecko, zajmuje cały ekran. Kiedy się skończy, Pandziczek pyta, co w niej zmienić. */
+const wczytajGre = () => (S.zGra ||= import('./gra.js').then(({ Gra }) => (S.gra = new Gra({ koniec: (wynik, pkt, sek) => { S.postac?.start(); glos.odblokuj(); zapytaj({ co: 'zabawa', nazwa: `gra:koniec:${wynik}:${pkt}:${sek}` }); }, dzwiek: { tik: (start) => glos.tik(start), punkt: (n) => glos.punkt(n), ojej: () => glos.ojej(), hura: () => glos.hura() } }))).catch(() => { S.zGra = null; }));
+function zagraj(p) { const nr = S.nr; wczytajGre().then(() => { if (!S.gra || nr !== S.nr || S.stan === 'spi') return; S.postac?.stop(); S.gra.graj(p, { spokoj: spokojnie(), wariant: S.wariant }); }); }
 const dymek = () => { $('dymek').hidden = S.stan === 'spi' || ($('rysunek').hidden && ($('tekst').hidden || !$('tekst').textContent)); uloz(); };
 /** To samo po niemiecku, małymi literami pod zdaniem Pandziczka. */
 function pokazTlum(t, jezyk = 'de') { const p = $('tlum'); p.textContent = t || ''; p.lang = jezyk; p.hidden = !t; }
@@ -170,7 +173,7 @@ function miescObraz(dw, max, chce, bok = false) {
   const rys = RYSUJE.test(ob.e.typ), maluje = ob.e.typ === 'kolorowanka', duze = Math.min(parseFloat(getComputedStyle(d).fontSize), maluje ? 22 : 32), teksty = ust().napisy ? ob.teksty : [], st = ob.trzyma?.dw === dw && ob.trzyma.bok === bok ? ob.trzyma : null; let w;
   for (let r = duze; ; r = Math.max(15.5, r * .93)) {
     const ramka = r * 1.15 + 6, wnetrze = dw - r * 1.7, tl = (sz) => wysokosc(ob.tlum, sz - r * .9, Math.max(12.5, r * .68)), slyszane = u.hidden ? 0 : r * .9;
-    if (bok) { const szer = st ? st.szer : Math.min(wnetrze * .54, max - ramka), t = wysokosc(teksty, wnetrze - szer - r * .6, r) + (ob.tlum.length ? tl(wnetrze - szer - r * .6) + r * .8 : 0) + slyszane; w = { r, t, szer, wys: st ? Math.min(st.wys, max - ramka) : max - ramka, dobrze: t <= max - ramka }; }
+    if (bok) { const szer = st ? st.szer : ob.e.typ === 'program' ? wnetrze * .64 : Math.min(wnetrze * .54, max - ramka), t = wysokosc(teksty, wnetrze - szer - r * .6, r) + (ob.tlum.length ? tl(wnetrze - szer - r * .6) + r * .8 : 0) + slyszane; w = { r, t, szer, wys: st ? Math.min(st.wys, max - ramka) : max - ramka, dobrze: t <= max - ramka }; }
     else { const t = wysokosc(teksty, wnetrze, r), reszta = ramka + t + r * .3 + 5 + slyszane + (ob.tlum.length ? tl(wnetrze) + r : 0), wys = Math.min(st ? st.wys : chce, max - reszta); w = { r, t, szer: st ? Math.min(st.szer, dw - 26) : wnetrze, wys, reszta, dobrze: st ? wys >= st.wys : wys >= Math.min(chce, dw) * (r > duze * .8 ? (rys ? .92 : .8) : r > duze * .68 ? (rys ? .8 : .66) : .56) }; }
     if (w.dobrze || r <= 15.5) break;
   }
@@ -240,7 +243,7 @@ class Kolejka {
 
 // ------------------------------------------------------------------ rozmowa
 
-function nowaTura({ zostaw = false, zostawObraz = false } = {}) { S.nr++; S.abort?.abort(); S.abort = null; glos.stop(); S.pol?.cisza?.(); mikrofon.przerwij(); dorosly.zgoda(null); S.postac.oddychaj(null); if (!zostaw) wyczysc({ zostawObraz }); return S.nr; }
+function nowaTura({ zostaw = false, zostawObraz = false } = {}) { S.nr++; S.abort?.abort(); S.abort = null; glos.stop(); S.pol?.cisza?.(); mikrofon.przerwij(); if (S.gra?.otwarta) { S.gra.zamknij(); S.postac.start(); } dorosly.zgoda(null); S.postac.oddychaj(null); if (!zostaw) wyczysc({ zostawObraz }); return S.nr; }
 function przerwij() { const praca = S.stan === 'mysli'; nowaTura({ zostaw: S.stan === 'mowi' }); if (praca) S.pol.przerwij(); podswietl(-1); ustaw('czeka'); }
 
 /** Dorosły otwiera swoje okno zaraz po poważnej sprawie: słowa dziecka i odpowiedź znikają z ekranu, a Pandziczek milknie. Dorosły widzi tylko znak. */
@@ -270,7 +273,7 @@ export async function zapytaj(dane, { uslyszane = '', czasy = null, zostawObraz 
   if (blad === 'spi') return zasnij(); if (final?.odp.koniec) return odejdz(nr); poTurze(final?.odp);
 }
 async function poTurze(odp) {
-  S.zachec = !!odp?.zachec; podswietl(-1); ustaw('czeka'); const nr = S.nr;              // po „jasne, mów!” podpowiadamy, jak mówić dalej
+  S.zachec = !!odp?.zachec; podswietl(-1); ustaw('czeka'); if (S.gra?.otwarta || odp?.ekran?.typ === 'gra') return; const nr = S.nr;              // po „jasne, mów!” podpowiadamy, jak mówić dalej
   if (S.zachec && !maMikrofon()) pisanie(true);                                                       // bez mikrofonu dziecko pisze, więc pole czeka gotowe
   if (!S.trzymaj) setTimeout(() => { if (nr === S.nr) S.postac.nastroj('pogoda'); }, 2500);
   if (S.minuta) { S.minuta = false; return zapytaj({ co: 'minuta' }); }
@@ -333,7 +336,7 @@ function podlacz(pol) {
     if (!d.odp) return zasnij(); const nr = nowaTura(); await odegraj(d.odp, nr); if (nr === S.nr) odejdz(nr);
   });
   pol.addEventListener('ucho', () => { if (pol === S.pol && S.stan === 'czeka') ustaw('czeka'); });                                // mikrofon na brzuszku pojawia się i znika razem ze słuchem
-  pol.addEventListener('minuta', () => { if (pol === S.pol && S.obudzony) { if (S.stan === 'czeka') zapytaj({ co: 'minuta' }); else S.minuta = true; } });
+  pol.addEventListener('minuta', () => { if (pol === S.pol && S.obudzony) { if (S.stan === 'czeka' && !S.gra?.otwarta) zapytaj({ co: 'minuta' }); else S.minuta = true; } });
   pol.addEventListener('polaczenie', ({ detail: jest }) => { clearTimeout(S.przerwa); if (jest && S.dom && S.pol !== S.dom) { S.pol = S.dom; wstazka('Domowy komputer wrócił. Można znowu rozmawiać.', 5000); if (S.stan !== 'spi') { if (S.dom.stan.stan !== 'aktywna') zasnij(); else if (S.stan === 'czeka') ustaw('czeka'); } } else if (!jest) S.przerwa = setTimeout(() => { if (S.pol === S.dom && !S.dom.jest && S.stan !== 'mysli') bezDomu(); }, 3500); });      // krótkie zacięcie Wi-Fi to jeszcze nie rozłączenie
   pol.polacz(); if (pol.lacze) rodzic.podlacz(pol.lacze);
 }
@@ -385,7 +388,7 @@ function obsluga() {
   });
   addEventListener('resize', () => { uloz(); if (!$('polka').hidden) polka(true); }); addEventListener('contextmenu', (e) => { if (!e.target.closest?.('dialog, input')) e.preventDefault(); });
   document.addEventListener('visibilitychange', () => {                                     // schowana aplikacja nigdy nie słucha i nie mówi
-    if (document.hidden) { if (['slucha', 'mysli', 'mowi'].includes(S.stan)) przerwij(); S.postac.stop(); S.obraz?.stop(); czuwaj(false); clearTimeout(S.ukryte); S.ukryte = setTimeout(() => S.pol.ucho?.uspij(), 30000); } else { clearTimeout(S.ukryte); S.postac.start(); pilnujObrazu(); if (S.obudzony) { czuwaj(true); if (S.pol.ucho && S.pol.maSluch()) S.pol.ucho.obudz().catch(() => {}); } }
+    if (document.hidden) { if (['slucha', 'mysli', 'mowi'].includes(S.stan)) przerwij(); S.postac.stop(); S.obraz?.stop(); czuwaj(false); clearTimeout(S.ukryte); S.ukryte = setTimeout(() => S.pol.ucho?.uspij(), 30000); } else { clearTimeout(S.ukryte); if (!S.gra?.otwarta) S.postac.start(); pilnujObrazu(); if (S.obudzony) { czuwaj(true); if (S.pol.ucho && S.pol.maSluch()) S.pol.ucho.obudz().catch(() => {}); } }
   });
   setInterval(zegar, 1000);
 }
