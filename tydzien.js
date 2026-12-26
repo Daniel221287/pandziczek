@@ -13,12 +13,14 @@ export function slupki(t) {
 }
 /** Jedno zdanie o tygodniu. */
 export const zdanie = (t) => (t.ile ? `${zadan(t.ile)}, z tego ${t.dobrze} dobrze. Zabawa była w ${t.zZabawa} ${odmien(t.zZabawa, ['dniu', 'dniach', 'dniach'])}, a przerwy są w porządku.` : 'W tym tygodniu nie było zadań. Przerwy są w porządku.');
+/** Wykres pokazujemy dopiero, gdy ma co pokazać. Przed pierwszym zadaniem rodzic czyta, co tu znajdzie. */
+export const oTygodniu = (t, pierwszy = false) => [...(t.ile ? [slupki(t)] : []), p(pierwszy && !t.ile ? 'Po pierwszych zadaniach zobaczysz tu, co dziecko ćwiczyło, co już idzie i gdzie przyda się twoja pomoc.' : zdanie(t))];
 export const bezPamieci = 'Pamięć w profilu dziecka jest wyłączona, więc nie wiemy, co było ćwiczone. Możesz ją tam włączyć: zapisze same liczby, bez słów dziecka.';
 
 /** t: z podsumowanie(). wiersz(id): przycisk do tematu. kartka(): przycisk, który robi kartkę do druku. */
 export function tydzienNauki(t, { imie = '', pamiec = true, wiersz, kartka, wroc }) {
   const pas = (klasa, ...x) => el('section', { className: 'pasek ' + klasa }, ...x), h = (textContent) => el('h3', { textContent }), T = TEMAT[t.pomysl], czego = Object.entries(t.dzialy).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${CZEGO[k]} (${n})`);
-  return [pas('opis tydzien', wroc, h(imie ? `Tydzień: ${imie}` : 'Ostatni tydzień'), p(t.daty, 'daty'), ...(pamiec ? [slupki(t), p(zdanie(t)), ...(czego.length > 1 ? [p(`Najwięcej: ${czego.join(', ')}.`)] : [])] : [p(bezPamieci)])),
+  return [pas('opis tydzien', wroc, h(imie ? `Tydzień: ${imie}` : 'Ostatni tydzień'), p(t.daty, 'daty'), ...(pamiec ? [...oTygodniu(t),  ...(czego.length > 1 ? [p(`Najwięcej: ${czego.join(', ')}.`)] : [])] : [p(bezPamieci)])),
     ...(t.pomoc.length ? [pas('klopot', h('Tu przyda się twoja pomoc'), p('Dotknij, a zobaczysz, jak to wytłumaczyć.'), ...t.pomoc.slice(0, 4).map(wiersz))] : []),
     ...(t.idzie.length ? [pas('swiat', h('To już idzie dobrze'), ...t.idzie.slice(0, 5).map(wiersz))] : []),
     ...(t.trakcie.length ? [pas('nauka', h('W trakcie nauki'), ...t.trakcie.slice(0, 5).map(wiersz))] : []),

@@ -4,7 +4,7 @@ import { Glos } from './glos.js';
 import { wlasnyGlos } from './glos-telefon.js';
 import { rozumTelefonu } from './rozum-telefon.js';
 import { Mikrofon } from './mikrofon.js';
-import { Dom, Sam, api, swieta } from './polaczenie.js';
+import { Dom, Sam, api, rozgrzej, swieta } from './polaczenie.js';
 import { IKONY, dzialyDla } from './ikony.js';
 import { ZNAK, obrazek, ozdob, wczytajObrazki } from './obrazki3d.js';
 import { grupa } from './wspolne/dzieci.js';
@@ -148,6 +148,7 @@ function uloz() {
   const maluje = obraz && S.wObrazie.e.typ === 'kolorowanka', kol = poziom ? Math.max(w * (ciasno ? (maluje ? .65 : obraz && S.wObrazie.e.typ === 'farby' ? .6 : .5) : maluje ? .44 : .4), Math.min(300, w * .5)) : 0;            // kolorowanka jest najważniejsza na ekranie, więc dostaje więcej miejsca
   if (jestW) { const ww = poziom ? kol - 20 : w < 700 ? w - 16 : Math.min(w - 2 * (Math.max(84, Math.min(122, w * .11)) + 30), 820); px('--ww', ww); dopasujWybor(ww, (h - pasek) * (ciasno ? .3 : poziom ? .56 : wyb.classList.contains('zdania') ? .4 : h < 500 ? .18 : .26)); if (S.wObrazie) S.wObrazie.wyborH = wyb.offsetHeight; }
   const stan = (gora) => P.uklad(poziom ? { gora: Math.min(24, h * .03), dol: 0, lewo: w > 700 ? 40 : 30, prawo: kol } : { gora, dol: 0, lewo: 0, prawo: 0 }); stan(pasek + Math.min(h * .25, 330));
+  if (spi && !poziom && document.body.classList.contains('pierwszy') && !$('cisza').hidden) plakat(P, stan);
   // telefon w przeglądarce ma mało miejsca: gdy tablica albo pieczątki nie mieszczą się nad głową nawet małymi literami, Pandziczek schodzi niżej
   if (!poziom && obraz) { const dw = Math.min(w - 24, 720), zwykle = pasek + Math.min(h * .25, 330), typ = S.wObrazie.e.typ, naj = typ === 'kolorowanka' ? .69 : .62, H = miescObraz(dw, h * naj - 12 - pasek, Math.max(150, h * (typ === 'kolorowanka' ? .6 : RYSUJE.test(typ) ? .5 : .34))); px('--dw', dw); stan(Math.max(zwykle, Math.min(h * naj, pasek + 12 + H))); }
   else if (!poziom && !d.hidden && P.glowaEkran()) { px('--dw', Math.min(w - 24, 720)); const czubek = P.glowaEkran().gora, brak = dopasujTekst(czubek - 12 - pasek); if (brak > 0) stan(Math.min(czubek + brak, h * .62)); }
@@ -164,6 +165,11 @@ function uloz() {
     const kon = g.gora - 12; r.setProperty('--dtx', '-50%'); r.setProperty('--dty', '-100%'); px('--dx', w / 2); px('--dw', Math.min(w - 24, 720)); px('--dh', kon - pasek); px('--dy', kon); r.setProperty('--ox', '50%'); r.setProperty('--oy', '100%'); if (!obraz) dopasujTekst(kon - pasek);
     px('--sx', w / 2); px('--sy', Math.max(pasek + 6, spi ? (pasek + kon - $('cisza').offsetHeight) / 2 : 0)); px('--sw', Math.min(w * .9, 520));
   }
+}
+/** Pierwszy ekran jest jak plakat filmu: tytuł u góry, cała buzia pośrodku, obietnice i przycisk na dole. */
+function plakat(P, stan) {
+  const gora = $('szyld').offsetTop + $('szyld').offsetHeight + 4, lada = $('lada'), max = lada.offsetHeight - 20; stan(gora); let g = P.glowaEkran(); if (!g) return; let dol = Math.max(0, Math.min(max, g.gora - gora)); P.uklad({ dol });
+  for (let i = 0; i < 40 && (g = P.glowaEkran()).y + g.r > lada.offsetTop; i++) P.uklad({ dol: dol += 10 });
 }
 /** Obraz dostaje tyle miejsca, ile zostaje przy najdłuższym zdaniu tej odpowiedzi, więc nie skacze między zdaniami. `bok`: tekst stoi obok obrazu. Zwraca wysokość całego dymka. */
 const miara = el('p', { className: 'miara' });
@@ -317,7 +323,7 @@ async function poznanie() {
 let ekranCzuwa = null;
 async function czuwaj(tak) { if (document.featurePolicy?.allowsFeature('screen-wake-lock') === false) return; try { if (tak && !ekranCzuwa) { ekranCzuwa = await navigator.wakeLock?.request('screen'); ekranCzuwa?.addEventListener('release', () => { ekranCzuwa = null; }); } else if (!tak) { await ekranCzuwa?.release(); ekranCzuwa = null; } } catch { ekranCzuwa = null; } }
 export function zasnij() { nowaTura(); rodzic.koniec(); poznaje(false); S.obudzony = false; S.minuta = false; S.trzymaj = false; S.postac.nastroj('pogoda'); czuwaj(false); opisSnu(); ustaw('spi'); zegar(); wejdzNowa(); }
-function opisSnu() { $('spi-wersja').textContent = PODPIS_WERSJI + (S.wczytujeNowa ? ', wczytuję nowszą' : ''); const gotowy = S.pol.stan.stan === 'aktywna', pierwszy = pierwszyRaz(); $('obudz').textContent = pierwszy ? 'Dzień dobry!' : 'Obudź Pandziczka'; $('spi-opis').textContent = WYDANIE === 'link' ? 'To podgląd dla dorosłych. ' + (pierwszy ? 'Pandziczek się przedstawi i zapyta o dziecko.' : 'Pandziczek to bajkowa postać AI.') : pierwszy ? (WYDANIE === 'lekka' && IOS && !zIkonki() ? 'Dla dorosłego: najpierw dodaj ikonkę. Udostępnij ➜ Do ekranu początkowego.' : 'Pierwsze spotkanie jest dla dorosłego: Pandziczek się przedstawi i zapyta o dziecko.') : gotowy || S.pol.bezPinu ? 'Pandziczek to bajkowa postać AI. Już czeka na zabawę!' : 'Pandziczek to bajkowa postać AI. Żeby go obudzić, zawołaj kogoś dorosłego.'; const z = rodzic.naSen(); if (z) $('spi-opis').textContent = z; }
+function opisSnu() { $('spi-wersja').textContent = PODPIS_WERSJI + (S.wczytujeNowa ? ', wczytuję nowszą' : ''); const gotowy = S.pol.stan.stan === 'aktywna', pierwszy = pierwszyRaz(); document.body.classList.toggle('pierwszy', pierwszy); $('obudz').textContent = pierwszy ? 'Poznaj Pandziczka' : 'Obudź Pandziczka'; $('spi-opis').textContent = WYDANIE === 'link' ? 'To podgląd dla dorosłych. ' + (pierwszy ? 'Pandziczek się przedstawi i zapyta o dziecko.' : 'Pandziczek to bajkowa postać AI.') : pierwszy ? (WYDANIE === 'lekka' && IOS && !zIkonki() ? 'Dla dorosłego: najpierw dodaj ikonkę. Udostępnij ➜ Do ekranu początkowego.' : 'Zaczyna dorosły. Pandziczek się przedstawi i zapyta o dziecko.') : gotowy || S.pol.bezPinu ? 'Pandziczek to bajkowa postać AI. Już czeka na zabawę!' : 'Pandziczek to bajkowa postać AI. Żeby go obudzić, zawołaj kogoś dorosłego.'; const z = rodzic.naSen(); if (z) $('spi-opis').textContent = z; }
 /** Pandziczek podchodzi z głębi pokoju i macha, a dopiero potem mówi „cześć”. Zwraca false, gdy w tym czasie ktoś zaczął coś innego. */
 async function wejdz() { ustaw('czeka'); const nr = nowaTura(); S.wchodzi = true; await S.postac.ruch('przychodzi', { czekaj: 1500 }); S.wchodzi = false; return nr === S.nr; }
 export async function obudz() {
@@ -330,7 +336,7 @@ let wstTimer = 0; export function wstazka(t, ms = 0) { clearTimeout(wstTimer); $
 function podlacz(pol) {
   S.pol = pol; if (pol.rodzaj === 'dom') S.dom = pol; widzetowi(pol.stan);
   pol.addEventListener('stan', async ({ detail: d }) => {
-    if (pol !== S.pol) return; widzetowi(d); if (!S.postac?.opis) return; S.postac.spokojnie = d.ust.spokojnie || malyRuch(); if (d.wariant !== S.wariant) { S.wariant = d.wariant; S.postac.wariant(d.wariant).then(uloz); } dorosly.odswiez();
+    if (pol !== S.pol) return; widzetowi(d); if (!S.postac?.opis) return; S.postac.spokojnie = d.ust.spokojnie || malyRuch(); if (d.wariant !== S.wariant) { S.wariant = d.wariant; doWstepu(); S.postac.wariant(d.wariant).then(uloz); } dorosly.odswiez();
     if (d.stan === 'aktywna') { if (!S.obudzony) { opisSnu(); uloz(); } else if (S.stan === 'czeka' && maMikrofon() === ($('brzuch').dataset.ik === 'klocki')) ustaw('czeka'); return; }      // dorosły właśnie włączył albo wyłączył mikrofon
     if (!S.obudzony) return S.poznaje ? undefined : opisSnu(); if (d.powod === 'pozegnanie') return;                                   // pożegnanie właśnie wybrzmiewa
     if (!d.odp) return zasnij(); const nr = nowaTura(); await odegraj(d.odp, nr); if (nr === S.nr) odejdz(nr);
@@ -349,13 +355,17 @@ function podlaczZapas(n) { const stary = S.pol; podlacz(n); S.pol = stary; }
 
 // ------------------------------------------------------------------ półka, pisanie, dotyk
 
-const schowajPolke = () => { $('polka').hidden = true; $('postac').style.transform = ''; document.body.classList.remove('z-polka'); };
+/** Pandziczek zostaje na widoku nad półką albo panelem: w pionie wygląda znad krawędzi, w poziomie stoi obok. */
+function wyjrzyj(kto) {
+  document.body.classList.toggle('z-panelem', !!kto && kto.id !== 'polka'); const c = $('postac').style, g = kto && S.postac?.glowaEkran(); if (!g) { c.transform = ''; return; }
+  const { offsetLeft: x, offsetTop: y } = kto, bok = x > 60; c.transform = bok ? `translateX(${Math.round(Math.min(0, x / 2 - g.x))}px)` : `translateY(${Math.round(Math.min(0, y - g.y - g.r * .3))}px)`;      // offset, bo krawędź właśnie wjeżdża
+  S.postac.patrz(bok ? x + 60 : g.x, bok ? innerHeight * .55 : innerHeight);
+}
+const schowajPolke = () => { $('polka').hidden = true; wyjrzyj(null); document.body.classList.remove('z-polka'); };
 /** Półka z zabawami. Pandziczek zostaje na widoku: w pionie wygląda znad półki, w poziomie stoi obok niej. */
 function polka(pokaz) {
   if (pokaz) { budujPolke(); pisanie(false); $('polka').hidden = false; document.body.classList.add('z-polka'); } else schowajPolke(); $('zabawy').setAttribute('aria-expanded', pokaz); $('zabawy').hidden = pokaz || S.stan === 'spi'; uloz();
-  const c = $('postac').style, g = pokaz && S.postac?.glowaEkran(); if (!g) return;
-  const { offsetLeft: x, offsetTop: y } = $('polka'), bok = x > 60; c.transform = bok ? `translateX(${Math.round(Math.min(0, x / 2 - g.x))}px)` : `translateY(${Math.round(Math.min(0, y - g.y - g.r * .3))}px)`;      // offset, bo półka właśnie wjeżdża
-  S.postac.patrz(bok ? x + 60 : g.x, bok ? innerHeight * .55 : innerHeight);
+  if (pokaz) wyjrzyj($('polka'));
 }
 function pisanie(pokaz) { $('pole').placeholder = poNiem() ? 'Pisz tutaj · Schreib hier' : 'Pisz tutaj'; $('pisanie').hidden = !pokaz; $('pisz').setAttribute('aria-expanded', pokaz); uloz(); }
 /** Zabawy zależą od wieku, więc półka układa się na nowo, gdy bawi się inne dziecko. */
@@ -372,10 +382,10 @@ function brzuszek() {
 }
 
 const rodzic = odRodzica({ S, el, glos, odegraj, nowaTura, pokazWybor, ustaw, zapytaj, zasnij, obudz, opisSnu, uloz, wstazka, pisanie, podswietl, maMikrofon, schowajPolke, czuwaj });
-const dorosly = podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasnij, schowajPowazne, zamkniete: () => { if (S.poznaje && S.pol.stan.stan !== 'aktywna') zasnij(); }, wstazka, glos, zegar, WYDANIE, IOS, zIkonki, Sam, start: polaczSie, poprosZabawe: (nazwa) => { nowaTura(); zapytaj({ co: 'zabawa', nazwa }); } });
+const dorosly = podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasnij, schowajPowazne, zamkniete: () => { if (S.poznaje && S.pol.stan.stan !== 'aktywna') zasnij(); }, wstazka, glos, zegar, WYDANIE, IOS, zIkonki, Sam, wyjrzyj, start: polaczSie, poprosZabawe: (nazwa) => { nowaTura(); zapytaj({ co: 'zabawa', nazwa }); } });
 
 function obsluga() {
-  wczytajObrazki(); for (const e of document.querySelectorAll('.obr')) ozdob(e);
+  wczytajObrazki(); for (const e of document.querySelectorAll('.obr, .przedmiot')) ozdob(e); $('szyld').firstElementChild.append(...[...'Pandziczek'].map((l) => el('span', { textContent: l })));
   for (const e of document.querySelectorAll('[data-ik]')) if (e.classList.contains('ik')) e.innerHTML = IKONY[e.dataset.ik];
   $('brzuch').addEventListener('click', brzuszek); $('obudz').addEventListener('click', () => (rodzic.pytanie() ? rodzic.popros() : obudz()));
   $('zabawy').addEventListener('click', () => { if (S.stan === 'mowi' || S.stan === 'slucha') przerwij(); polka(true); }); $('polka').querySelector('.schowaj').addEventListener('click', () => polka(false));
@@ -386,7 +396,7 @@ function obsluga() {
     if (!$('polka').hidden) return polka(false); if (S.stan === 'spi') return; S.postac.patrz(e.clientX, e.clientY); const g = S.postac.glowaEkran(), b = S.postac.brzuszek(); if (S.stan !== 'czeka' || !g) return;
     const wGlowie = Math.hypot(e.clientX - g.x, e.clientY - g.y) < g.r; if (wGlowie) S.postac.gest(Math.abs(e.clientX - g.x) > g.r * .74 ? 'sluchawki' : ['chichot', 'wech', 'przechyl', 'glowka'][Math.floor(Math.random() * 4)]); else if (Math.hypot((e.clientX - b.x) / b.rx, (e.clientY - b.y) / b.ry) < 1) S.postac.gest('chichot'); else return; glos.odblokuj(); if (!spokojnie()) { glos.puk(); serduszka(e.clientX, e.clientY); }
   });
-  addEventListener('resize', () => { uloz(); if (!$('polka').hidden) polka(true); }); addEventListener('contextmenu', (e) => { if (!e.target.closest?.('dialog, input')) e.preventDefault(); });
+  addEventListener('resize', () => { uloz(); if (!$('polka').hidden) polka(true); else if ($('okno-dorosly').matches('.szeroka[open]')) wyjrzyj($('okno-dorosly')); }); addEventListener('contextmenu', (e) => { if (!e.target.closest?.('dialog, input')) e.preventDefault(); });
   document.addEventListener('visibilitychange', () => {                                     // schowana aplikacja nigdy nie słucha i nie mówi
     if (document.hidden) { if (['slucha', 'mysli', 'mowi'].includes(S.stan)) przerwij(); S.postac.stop(); S.obraz?.stop(); czuwaj(false); clearTimeout(S.ukryte); S.ukryte = setTimeout(() => S.pol.ucho?.uspij(), 30000); } else { clearTimeout(S.ukryte); if (!S.gra?.otwarta) S.postac.start(); pilnujObrazu(); if (S.obudzony) { czuwaj(true); if (S.pol.ucho && S.pol.maSluch()) S.pol.ucho.obudz().catch(() => {}); } }
   });
@@ -405,25 +415,29 @@ export async function polaczSie() {
 
 /** Telefon potrafi odebrać stronie grafikę. Zwykle zaraz ją oddaje; gdy nie odda, zostaje ten sam Pandziczek jako obrazek. */
 async function naPlakat(wariant) { S.postac?.stop(); S.postac = new Plakat($('obrazek-zapas'), $('postac'), wariant); await S.postac.wczytaj(); }
+/** Pierwszy ekran (wstep.js) nie zna ustawień, więc dostaje samą nazwę stroju. */
+function doWstepu() { try { S.wariant === (swieta() ? 'swiateczny' : 'zwykly') ? localStorage.removeItem('pandziczek-wstep') : localStorage.setItem('pandziczek-wstep', S.wariant); } catch { /* pamięć zablokowana */ } }
 function pilnujObrazu() { setTimeout(() => { if (!document.hidden && S.postac.utracony) naPlakat(S.wariant).then(uloz); }, 4000); }
 
 /** Kopia do zabawy bez sieci. Strona z internetu sama się odświeża: nowa wersja pobiera się w tle, a wchodzi dopiero, gdy Pandziczek śpi. */
 function pilnujWersji() {
   if (!('serviceWorker' in navigator) || WYDANIE === 'link' || APK || !isSecureContext) return; const sw = navigator.serviceWorker, byla = !!sw.controller;
   sw.register('sw.js').then((r) => {
-    if (!WYDANIE) return; if (byla) { const nowa = () => { const n = r.installing; if (!n) return; const stan = () => { S.wczytujeNowa = n.state === 'installing'; if (S.pol) opisSnu(); }; stan(); n.addEventListener('statechange', stan); }; nowa(); r.addEventListener('updatefound', nowa); }
+    if (!WYDANIE) return; if (byla) { const nowa = () => { const n = r.installing; if (!n) return; const stan = () => { S.wczytujeNowa = ['installing', 'installed'].includes(n.state); if (n.state === 'installed') r.active?.postMessage('dosc'); if (S.pol) opisSnu(); }; stan(); n.addEventListener('statechange', stan); }; nowa(); r.addEventListener('updatefound', nowa); }
+    setTimeout(() => sw.ready.then((x) => x.active?.postMessage('dobierz')), 4000);      // filmiki i obrazki, których nowa wersja nie wzięła ze starej
     const sprawdz = () => { if (!document.hidden) r.update().catch(() => {}); };       // przeglądarka sama pyta o nową wersję, kiedy chce, czasem wcale
     if (byla) setTimeout(sprawdz, 2000); document.addEventListener('visibilitychange', sprawdz);
   }).catch(() => {});
+  sw.addEventListener('message', ({ data: d }) => { const t = d?.kopia; try { if (!WYDANIE || !t || t === 'pandziczek-' + WERSJA || sessionStorage.getItem('pandziczek-kopia') === t) return; sessionStorage.setItem('pandziczek-kopia', t); S.nowaWersja = true; wejdzNowa(); } catch { /* pamięć zablokowana */ } });      // zaraz po zmianie na serwerze przeglądarka potrafi podać stare części strony; w kopii jest już komplet
   if (WYDANIE && byla) sw.addEventListener('controllerchange', () => { S.nowaWersja = true; wejdzNowa(); });
 }
 function wejdzNowa() { if (S.nowaWersja && !S.poznaje && (S.stan === 'spi' || S.stan === 'laduje') && !document.querySelector('dialog[open]')) location.reload(); }
 
 async function start() {
-  pilnujWersji();
+  const znana = !!navigator.serviceWorker?.controller; if (znana) pilnujWersji();       // pierwszy raz najpierw ekran, a kopia do telefonu dopiero potem: na wolnym internecie nie zabierają sobie łącza
   const wariant = swieta() ? 'swiateczny' : 'zwykly', laczenie = polaczSie();
   try { if (!Pandziczek.obslugiwane()) throw new Error('bez WebGL2'); S.postac = new Pandziczek($('postac'), { wariant }); await S.postac.wczytaj(); $('postac').addEventListener('webglcontextlost', pilnujObrazu); } catch { await naPlakat(wariant); }
-  S.wariant = wariant; await laczenie; if (S.pol.stan.wariant !== S.wariant) { S.wariant = S.pol.stan.wariant; await S.postac.wariant(S.wariant); } S.postac.spokojnie = ust().spokojnie || malyRuch();
-  obsluga(); S.postac.stan('spi'); S.postac.start(); opisSnu(); ustaw('spi'); S.postac.wczytajRuchy('przychodzi'); document.fonts?.ready.then(uloz); globalThis.pandziczek = S; if (S.pol.nowaWersja?.(WERSJA)) wstazka(`${PODPIS_WERSJI[0].toUpperCase()}${PODPIS_WERSJI.slice(1)}. ${NOWOSCI[0][1][0]}`, 12000); dorosly.wroc();
+  S.wariant = wariant; await laczenie; if (S.pol.stan.wariant !== S.wariant) { S.wariant = S.pol.stan.wariant; await S.postac.wariant(S.wariant); } S.postac.spokojnie = ust().spokojnie || malyRuch(); doWstepu();
+  obsluga(); S.postac.stan('spi'); S.postac.start(); opisSnu(); ustaw('spi'); S.postac.wczytajRuchy('przychodzi'); document.fonts?.ready.then(uloz); globalThis.pandziczek = S; if (S.pol.nowaWersja?.(WERSJA)) wstazka(`${PODPIS_WERSJI[0].toUpperCase()}${PODPIS_WERSJI.slice(1)}. ${NOWOSCI[0][1][0]}`, 12000); dorosly.wroc(); if (!znana) pilnujWersji(); if (S.pol.rodzaj !== 'dom') setTimeout(rozgrzej, 900);
 }
 start();

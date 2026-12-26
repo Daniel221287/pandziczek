@@ -24,6 +24,7 @@ import { rozmowki, rozmowkiWToku, slowka, slowkoPoNiemiecku, slowkoNiemieckie, n
 import { POWITANIA_DE, POWITANIA_DE_DUZE, POZNANIE_PODPIS, DOROSLY_SPRAWDZA_PODPIS, PRZYCISKI_DE, TROSKA_DE, PO_NIEMIECKU, ZDROBNIENIA_DE } from '../tresci/niemiecki.js';
 import { GLEBIEJ, doroslej } from '../tresci/glebiej.js';
 import { PISOWNIA_DUZE, POWIEDZONKA, LAMIGLOWKI } from '../tresci/glowka.js';
+import { ZNACZENIA, znaczenie } from './znaczenie.js';
 import { KARTY, O_MNIE, GRZECZNOSCI, WSTEPY, WSTEPY_DUZE, DZIECIECE_ZARTY } from '../tresci/wiedza.js';
 import { tlumaczenie, liczbaPoAngielsku, ZESTAW } from './slownik.js';
 import { KARTY_DUZE, POGADUCHY, POGADUCHY_DUZE } from '../tresci/starsze.js';
@@ -127,6 +128,7 @@ const ZABAWY = [
   ['misje', ['szkol|misj|nauk|lekcj|naucz|poucz|uczymy|=ucz+=ai', 'szkol|nauk|lekcj|naucz|poucz+sztuczn+inteligen', '=misja|=misje|=misji']], ['prawda', ['prawda czy|=prawda|=prawde+fals']],
   ['szyfr', ['szyfr', 'tajn+kod|wiadomosc|haslo|pismo']], ['wyzwanie', ['wyzwani', 'zadani|=misja+od pandziczka|bez ekranu|poza ekranem']], ['lamiglowka', ['lamiglow', 'zagadk|zagadek+logiczn|trudn|matematyczn', 'ciag|=ciagi+liczb']],
   ['oddech', ['oddech|oddychaj|oddychamy|wdech', '=uspokoic|uspokoj|wycisz']], ['pamiec', ['gra|gre|zagra|zabaw+pamiec|obrazk|zapamiet', '=pamiec', 'zapamiet']],
+  ['madre', ['=slowo|=slowa|=slowko|=slowek|=slow+madr|trudn|nowe|nowego|nowych|ciekaw', 'powiedzonk|przyslow']],
   ['zagadka', ['zagadk|zagadek']], ['angielski', ['angielsk|english', 'po angielsku']], ['uczucia', ['minki|=miny|=mina|emocj|uczuc']],
   ['literki', ['literk|liter|alfabet|czyta+ucz|pobaw|poucz|chce|naucz', '=literki|=litery|alfabet', 'naucz|pocwicz|ucz+czyta|pisa']],
   ['liczymy', ['policzmy|liczymy|=liczyc|matematyk|liczenie', 'zadani+matem|licz|=zadanie', 'daj|zadaj+zadanie', 'pobaw|chce|naucz+licz']],
@@ -284,6 +286,7 @@ export class Mozg {
     if (this.czeka?.typ === 'rozmowki' && (naszeZdanie || zEkranu((o) => o === tok.join(' ')))) return this.#wToku(tekst, tok);                                   // „Pa, pa!” z ekranu to jeszcze nie pożegnanie
     if ((this.de || this.obcy === 'de') && this.czeka?.typ !== 'rozmowki') { const x = slowkoPoNiemiecku(this, tekst) || pomost(this, tekst); if (x) return x; }              // „Ich habe Hunger!” ➜ „Chce mi się jeść!”
     const nie = slowkoNiemieckie(this, tekst); if (nie) return nie; if (nie === null) { this.czeka = null; return this.maModel ? null : nieMamNiemieckiego(this); }
+    const zn = !this.niepewne && !this.de && znaczenie(tekst); if (zn) { this.czeka = null; return this.#madre(zn); }                                       // „Co znaczy oszczędny?”
     const slo = this.#slownik(tekst); if (slo !== undefined) return slo;                                                     // „jak jest do widzenia po angielsku” też nie
     if (KONIEC.test(u) && !/\b(lazienk\w*|toalet\w*|ubikacj\w*|siku|siusiu|kupe)\b/.test(u) && !/^((a|ale|no|pandziczku) )*(czemu|dlaczego|po co|kiedy|czy)\b/.test(u)) return this.pozegnanie();                  // „Czemu muszę iść spać tak wcześnie?” to pytanie
     if (STOP.test(u)) { this.czeka = null; return this.#r('Dobrze, już cichutko siedzę. Jak będziesz mieć ochotę, dotknij mojego brzuszka.', { zrodlo: 'stop', gest: 'kiwnij' }); }
@@ -443,6 +446,8 @@ export class Mozg {
     const [pl, en, f] = x.w, ang = `[[${en}|${f}]]`; o.ekran = { typ: 'tablica', wiersze: [['duze', en], ['male', pl]] }; o.tlum = this.#poNiem([[pl, en]]);
     return this.#r(x.naPolski ? `${ang} to po polsku ${pl}.` : `${wielka(pl)} to po angielsku ${ang}. ${en === 'I love you' ? 'Powiedz to dziś komuś w domu' : 'Powiedz to na głos'}: ${ang}!`, o);
   }
+  /** Trudniejsze słowo albo powiedzonko wyjaśnione po ludzku. */
+  #madre(z, reszta = {}) { return this.#r(z.t, { zrodlo: 'znaczenie:' + z.id, nastroj: 'radosc', gest: 'glowka', ekran: { typ: 'tablica', wiersze: [[z.slowo.length > 14 ? 'male' : 'duze', z.slowo], ['duze', z.o]] }, ...reszta }); }
   #ciag(l) { return `[[${l.map((x) => x[0]).join(', ')}|${l.map((x) => x[1]).join(', ')}]]`; }
   /** Kilka słówek naraz: „kolory po angielsku”, „kot i pies po angielsku”. */
   #slowka(l, przed = '', reszta = {}) {
@@ -485,6 +490,8 @@ export class Mozg {
     if (co === 'buduj') { this.czeka = null; return this.#r(this.#w('buduj', Z.BUDUJEMY), { zrodlo: 'zyczenie', nastroj: 'radosc', gest: 'brawo', obrazek: '🧱' }); }
     return this.zacznij(co);
   }
+  /** Bajka na temat: najpierw słowa z `s`, a gdy pasuje kilka, wygrywa ta, której dziecko dawno nie słyszało. */
+  #bajkaO(temat) { const l = Z.BAJKI.filter((x) => ocen({ w: [x.s] }, temat.split(' '), temat)); return l.find((x) => x.id !== this.ostatniaBajka) || l[0]; }
   #jakaZabawa(tok, u, tekst = '') {
     if (O_LEKCJE.test(u) && /\b(zadan|lekcj)/.test(u)) return null;                                          // „pomóż mi w zadaniu z matematyki”: dziecko ma swoje zadanie, a nie czeka na nasze
     if (/\bna pamiec\b/.test(u) && !/\b(gr[aey]|za?gra\w*|pogra\w*)\b/.test(u)) return null;                       // „Muszę nauczyć się wiersza na pamięć” to nie gra w pamięć
@@ -494,7 +501,7 @@ export class Mozg {
     if (bezProsby(u, tekst) || /^(a |czy )*(ty )?(do ilu )?(umiesz|potrafisz) (liczyc|policzyc)$/.test(u)) return null;
     if (/\b(bajk\w*|bajecz\w*|histori\w*)\b/.test(u) && !/\b(odcin|filmik|kanal)|\b(czyta(l\w*|my|m)|oglada\w*|widzia\w*|lubie|byla)\b/.test(u)) {
       const temat = /\b(?:bajk\w*|bajecz\w*|histori\w*) o (.+)$/.exec(u);
-      const b = temat && Z.BAJKI.find((x) => temat[1].split(' ').some((s) => s.length > 3 && uprosc(x.tytul).includes(s.slice(0, 5))));
+      const b = temat && this.#bajkaO(temat[1]);
       if (temat && !b) return null;                       // bajka na zamówienie: tylko model (a offline: awaryjnie)
       return this.zacznij('bajka', b?.id);
     }
@@ -518,6 +525,7 @@ export class Mozg {
       case 'zagadka': return this.grupa === 'duze' || this.poziom('glowka') >= 9 ? lamiglowka(this) : this.#zagadka();
       case 'pogaduchy': { const x = this.#w('pogaduchy', this.grupa === 'duze' ? POGADUCHY_DUZE : POGADUCHY); return this.#r(x.q, { zrodlo: 'pogaduchy', nastroj: 'radosc', gest: 'przechyl', zadanie: true, czeka: { typ: 'pogaduchy', x, krok: 1, wybor: [{ n: 'Inne pytanie 🔁', inne: 1 }] } }); }
       case 'odglosy': { const o = this.#w('odglosy', Z.ODGLOSY); return this.#r(`${o[1]} robi: ${o[2]}! ${this.#w('razem', Z.RAZEM_ZE_MNA)}`, { zrodlo: 'odglosy', nastroj: 'smiech', gest: 'chichot', obrazek: o[3], ...this.#jeszcze('odglosy') }); }
+      case 'madre': return this.#madre(this.#w('madre', ZNACZENIA.filter((z) => z.od <= Math.max(6, this.wiek))), this.#jeszcze('madre', 'Chcesz poznać następne słowo?'));
       case 'rozmowki': return rozmowki(this);
       case 'slowka': return this.de ? slowka(this) : this.#angielski();
       case 'misje': return szkola(this);
@@ -538,7 +546,7 @@ export class Mozg {
         return this.#r((duze ? '' : 'A to ciekawe! ') + k.t, { zrodlo: 'karta:' + k.id, nastroj: k.n || 'zdziwienie', gest: k.g || 'glowka', obrazek: k.o, ekran: po?.ekran, p: k.p, czeka: k.p ? { typ: k.d ? 'dalej' : 'rozmowka', pytanie: k.p, d: k.d, o: k.o, n: k.n, temat: k.id, zPytaniem: 1, wybor: dalejCzyNie(k.d) } : po?.czeka || null });
       }
       case 'bajka': {
-        const b = (co && Z.BAJKI.find((x) => x.id === co)) || this.#w('bajki', Z.BAJKI.filter((x) => x.od <= Math.max(3, this.wiek)));
+        const b = (co && Z.BAJKI.find((x) => x.id === co)) || this.#w('bajki', Z.BAJKI.filter((x) => x.od <= Math.max(3, this.wiek))); this.ostatniaBajka = b.id;
         return this.#scena(b, 'start', `${b.tytul}. `);
       }
       default: return this.zacznij('ciekawostka');
@@ -772,6 +780,7 @@ export class Mozg {
     const brak = tlumaczenie(tekst)?.nieznane; if (brak) return this.#r(brak === 'inny' ? INNY_JEZYK : this.#w('nie-mam', this.grupa === 'duze' ? NIE_MAM_DUZE : NIE_MAM), { zrodlo: 'slowniczek', nastroj: 'pogoda', gest: 'glowka', p: 'Nauczyć cię jakiegoś angielskiego słówka?', czeka: { typ: 'jeszcze', co: 'angielski', zPytaniem: 1, wybor: [{ n: 'Tak ▶️', tak: 1 }, { n: 'Nie teraz ✋', nie: 1 }] } });
     if (this.echo && /\b(nic|nikt|nikim|nigdy|nigdzie|zle|slabo|srednio|nudno|kiepsko|beznadziejnie)\b/.test(zd)) this.echo = null;
     else if (this.echo) { const c = this.echo, gdzies = atlasZagadnij(this, tok, false); this.echo = null; if (gdzies) return gdzies; return this.#r(c.r ? this.#w('echo-' + c.temat, c.r) : this.grupa === 'duze' ? this.#w('echo', ['O, dobry wybór!', 'Brzmi ciekawie! Też bym się skusił.', 'Fajnie! Lubię się dowiadywać takich rzeczy.']) : this.#w('echo', ['Ooo, świetny wybór! Aż mi się uszka uśmiechnęły.', 'Brzmi wspaniale! Też tak lubię.', 'Ale fajnie! Lubię się dowiadywać, co lubisz.']), { zrodlo: 'echo', nastroj: 'radosc', gest: 'kiwnij' }); }
+    if (/\b(bajk\w*|bajecz\w*|histori\w*) o /.test(u) && !bezProsby(u, tekst)) { const r = this.zacznij('bajka'); return { ...r, tekst: 'Takiej bajki jeszcze nie znam, ale mam inną! ' + r.tekst }; }
     const ro = this.#rozumek(tekst, u, tok, .5, true); if (ro) return ro;                                    // zanim powiemy „nie łapię”, zgadujemy z Rozumkiem
     if (/\b(bajk|bajecz|histori)/.test(u) && !bezProsby(u, tekst)) { const r = this.zacznij('bajka'); return { ...r, tekst: 'Takiej bajki jeszcze nie znam, ale mam inną! ' + r.tekst }; }
     const tak = tok.length <= 2 && (TAK.test(u) || NIE.test(u));

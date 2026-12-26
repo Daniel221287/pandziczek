@@ -11,7 +11,7 @@ import { odmien } from './wspolne/tekst.js';
 import { figura, wiersz } from './figury.js';
 import { kartkaZTematow, maKartke } from './kartki.js';
 import { naKartke, podsumowanie } from './wspolne/tydzien.js';
-import { bezPamieci, slupki, tydzienNauki, zdanie } from './tydzien.js';
+import { bezPamieci, oTygodniu, tydzienNauki } from './tydzien.js';
 import { ozdob } from './obrazki3d.js';
 
 const el = (t, w = {}, ...d) => { const e = Object.assign(document.createElement(t), w); e.append(...d); return e; };
@@ -68,7 +68,7 @@ export function program({ dziecko: d, zapisz, cwicz = null, naGore = () => {}, p
     const pas = (klasa, ...x) => el('section', { className: 'pasek ' + klasa }, ...x);
     const etapy = el('fieldset', { className: 'etapy' }, el('legend', { textContent: 'Program nauczania' }), ...Object.entries(ETAPY).map(([e, x]) => { const i = el('input', { type: 'radio', name: 'etap-nauki', value: e, checked: e === etap }); i.addEventListener('change', () => { etap = e; lista('etap'); }); return el('label', {}, i, el('span', {}, el('b', { textContent: x.lata }), el('small', { textContent: x.n }))); }));
     const t = podsumowanie({ ...d, plan });
-    wstaw(pas('tydzien', el('h3', { textContent: 'Ostatni tydzień' }), ...(d.pamiec ? [slupki(t), p(zdanie(t))] : [p(bezPamieci)]), guzik('Podsumowanie tygodnia', tydzien, 'inne')), pas('plan', el('h3', { textContent: plan.length ? 'Teraz ćwiczymy' : 'Pandziczek sam wybiera tematy' }), p(plan.length ? '„Moja nauka” w menu Pandziczka prowadzi teraz tylko przez te tematy.' : `Dobiera je do wieku i do tego, co już wychodzi. Dziecko zaczyna od „Moja nauka” w menu. Możesz też wybrać tematy na ten tydzień, najwięcej ${MAKS_PLAN}.`), ...plan.map((id) => wiersz(id, false)), ...(plan.length ? [guzik('Niech znowu wybiera sam', () => zmien([], () => lista()), 'link')] : [])),
+    wstaw(pas('tydzien', el('h3', { textContent: 'Ostatni tydzień' }), ...(d.pamiec ? oTygodniu(t, !Object.keys({ ...d.cwiczyl, ...d.tematy }).length) : [p(bezPamieci)]), guzik('Podsumowanie tygodnia', tydzien, 'inne')), pas('plan', el('h3', { textContent: plan.length ? 'Teraz ćwiczymy' : 'Pandziczek sam wybiera tematy' }), p(plan.length ? '„Moja nauka” w menu Pandziczka prowadzi teraz tylko przez te tematy.' : `Dobiera je do wieku i do tego, co już wychodzi. Dziecko zaczyna od „Moja nauka” w menu. Możesz też wybrać tematy na ten tydzień, najwięcej ${MAKS_PLAN}.`), ...plan.map((id) => wiersz(id, false)), ...(plan.length ? [guzik('Niech znowu wybiera sam', () => zmien([], () => lista()), 'link')] : [])),
       ...(trudne.length ? [pas('klopot', el('h3', { textContent: 'Tu przyda się twoja pomoc' }), p('W środku jest proste wytłumaczenie i zabawa do zrobienia razem.'), ...trudne.map((id) => wiersz(id)))] : []),
       pas('wybor-etapu', etapy),
       ...Object.entries(PRZEDMIOTY).map(([x, [znak, nazwa]]) => {

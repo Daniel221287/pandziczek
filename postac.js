@@ -2,6 +2,13 @@
 // Pyszczek, powieczki i tęczówki liczy shader na prawdziwych pikselach postaci,
 // dzięki czemu bohater wygląda dokładnie tak jak w odcinkach.
 
+import { Plynnosc, WOLNO } from './wspolne/plynnosc.js';
+
+/** Jeden zgubiony plik na słabym internecie nie może zostawić dziecka z nieruchomym obrazkiem zamiast Pandziczka: próbujemy trzy razy. */
+async function dajPlik(adres) {
+  for (let i = 0; ; i++) try { const o = await fetch(adres); if (!o.ok) throw new Error(`${adres}: ${o.status}`); return o; } catch (e) { if (i > 1) throw e; await new Promise((r) => setTimeout(r, 700 + i * 1600)); }
+}
+
 const WARSTWY = ['tulow', 'lapka_dol', 'glowa', 'lapka_gora'];
 
 const WIERZCHOLEK = `#version 300 es
@@ -314,18 +321,18 @@ export class Pandziczek {
     this.skok = { y: 0, v: 0 };
     this.mrug = { t: 2, faza: 0, podwojne: false };
     this.wzrok = { x: 0, y: 0, t: 0 }; this.patrzNa = null;
-    this.ciemno = 0; this.zleFilmy = 0; this.film = null; this.skalaRenderu = 1; this.klatki = []; this.nasluch = new Set();
+    this.ciemno = 0; this.zleFilmy = 0; this.film = null; this.skalaRenderu = 1; this.pilnuje = new Plynnosc(); this.nasluch = new Set();
   }
 
   /** Dla testera: ile klatek na sekundę i z jaką ostrością (sama się obniża na słabszym telefonie). */
-  plynnosc() { return { klatek: this.klatkaS ? Math.round(1 / this.klatkaS) : 0, ostrosc: Math.round(this.skalaRenderu * 100) }; }
+  plynnosc() { return { klatek: this.pilnuje.klatkaS ? Math.round(1 / this.pilnuje.klatkaS) : 0, film: this.film?.v?.videoHeight || 0, plotno: `${this.plotno.width}×${this.plotno.height}`, ostrosc: Math.round(this.skalaRenderu * 100) }; }
 
   static obslugiwane() {
     try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
   }
 
   async wczytaj() {
-    this.opis = await (await fetch(this.baza + 'postac.json')).json();
+    this.opis = await (await dajPlik(this.baza + 'postac.json')).json();
     const gl = this.plotno.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
     if (!gl) throw new Error('Brak WebGL2');
     this.gl = gl;
@@ -388,7 +395,7 @@ export class Pandziczek {
     if (this.obrazy.has(plik)) return this.obrazy.get(plik);
     const gl = this.gl;
     const obietnica = (async () => {
-      const dane = await (await fetch(this.baza + plik)).blob();
+      const dane = await dajPlik(this.baza + plik).then((o) => o.blob());
       const obraz = await createImageBitmap(dane, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });
       const t = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, t);
@@ -504,12 +511,20 @@ export class Pandziczek {
   /** Pobiera film wcześniej, żeby ruch zaczął się bez czekania. Trzyma same dane: dekoder rusza dopiero na czas ruchu. */
   async #daneFilmu(nazwa) {
     const o = this.opis.ruchy[this.nazwaWariantu][nazwa], plik = (await this.#maleFilmy(o)) ? o.maly : o.plik, stare = (this.filmy ||= new Map()).get(plik); if (stare) return stare;
+    return this.#pobierzFilm(plik);
+  }
+  #pobierzFilm(plik) {
     const d = (async () => { const r = await fetch(this.baza + plik); if (!r.ok) throw new Error('brak ruchu'); return { plik, url: URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })) }; })();
     this.filmy.set(plik, d); d.catch(() => this.filmy.delete(plik)); return d;
   }
+  /** Pełny film, a gdy na wolnym internecie jeszcze jedzie, tym razem mniejszy. Pełny dochodzi w tle i jest na następny raz. */
+  async #daneNaCzas(nazwa) {
+    const o = this.opis.ruchy[this.nazwaWariantu][nazwa], pelny = this.#daneFilmu(nazwa); if (!o.maly) return pelny; const d = await Promise.race([pelny, new Promise((r) => setTimeout(r, 700, null))]); if (d) return d;
+    if (!this.filmy.has(o.maly)) this.#pobierzFilm(o.maly); return Promise.any([pelny, this.filmy.get(o.maly)]);
+  }
   async #filmDoRuchu(nazwa) {
     try {
-      const d = await this.#daneFilmu(nazwa), v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+      const d = await this.#daneNaCzas(nazwa), v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' }); v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
       v.src = d.url; await new Promise((tak, nie) => { v.onloadeddata = tak; v.onerror = () => nie(new Error('film')); setTimeout(() => nie(new Error('film za wolno')), 8000); v.load(); }).catch((e) => { this.#zwolnij(v); throw e; }); return v;
     } catch (e) { if (this.maly || !this.opis.ruchy[this.nazwaWariantu]?.[nazwa]?.maly) throw e; this.maly = true; return this.#filmDoRuchu(nazwa); }   // pełny się nie udał: od teraz mniejsze
   }
@@ -568,11 +583,8 @@ export class Pandziczek {
   stop() { this.dziala = false; cancelAnimationFrame(this.raf); if (this.film) { this.film.koniec(false); this.film = null; } }
 
   pilnujPlynnosci(dt) {
-    if (dt > .5) return;
-    this.klatki.push(dt);
-    if (this.klatki.length < 90) return;
-    const m = this.klatki.sort((a, b) => a - b)[60]; this.klatki = []; this.klatkaS = m; if (this.film?.gra && m > .042) this.maly = true;
-    if (m > .030 && this.skalaRenderu > .55) { this.skalaRenderu *= .82; this.dopasuj(); }
+    const p = this.pilnuje, zmiana = p.klatka(dt); if (!p.okno.length && p.klatkaS > WOLNO && this.film?.gra) this.maly = true;
+    if (zmiana) { this.skalaRenderu = p.skala; this.dopasuj(); }
   }
 
   krok(dt) {

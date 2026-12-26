@@ -2,8 +2,10 @@
 // więc działa bez sieci, bez modelu i nigdy nie zmyśla.
 // [[słowo|zapis]] = słowo angielskie: czyta je angielski głos, a gdy go nie ma, polski czyta „zapis”.
 
+import { BAJKI_NOWE } from './bajki-nowe.js';
+
 export const BAJKI = [
-  { id: 'sluchaweczka', tytul: 'O zgubionej słuchaweczce', o: '🎧', od: 3, sceny: {
+  { id: 'sluchaweczka', tytul: 'O zgubionej słuchaweczce', o: '🎧', od: 3, s: 'sluchaw|zgubion', sceny: {
     start: { t: 'Był sobie cichy wieczór. Sięgnąłem po moje różowe słuchawki, a tu ojej! Jednej mięciutkiej poduszeczki brakuje! Gdzie szukamy najpierw?', n: 'zdziwienie', g: 'sluchawki', o: '🎧❓', w: [['Pod łóżkiem 🛏️', 'lozko', 'lozk'], ['W koszu z zabawkami 🧸', 'kosz', 'kosz|zabaw']] },
     lozko: { t: 'Zajrzałem pod łóżko. Była tam skarpetka w kropki i śpiący pluszowy zajączek. Zajączek szepnął: coś różowego poturlało się do okna! Co robimy?', n: 'zdziwienie', o: '🛏️🐰', w: [['Biegniemy do okna 🪟', 'okno', 'okn|bieg'], ['Przykrywamy zajączka 🧣', 'kocyk', 'przykr|zajac|koc']] },
     kocyk: { t: 'Przykryłem zajączka cieplutkim kocykiem. Uśmiechnął się przez sen i dał mi małą latarkę. Z latarką od razu widać więcej!', n: 'radosc', g: 'kiwnij', o: '🐰🔦', d: 'okno' },
@@ -12,7 +14,7 @@ export const BAJKI = [
     okno: { t: 'Na parapecie siedział wróbelek i opierał się o moją poduszeczkę, bo była taka mięciutka. Podziękowałem mu i dałem w zamian garść ziarenek.', n: 'radosc', g: 'kiwnij', o: '🐦🩷', d: 'koniec' },
     koniec: { t: 'Słuchawki znowu były całe! Włączyłem cichutką melodię i wszyscy posłuchaliśmy razem. Koniec bajeczki!', n: 'duma', g: 'sluchawki', o: '🎧🎵', koniec: 1 } } },
 
-  { id: 'chmurka', tytul: 'Chmurka, która nie mogła zasnąć', o: '☁️', od: 3, sceny: {
+  { id: 'chmurka', tytul: 'Chmurka, która nie mogła zasnąć', o: '☁️', od: 3, s: 'chmur|=sen|=snie|spani|zasyp|dobranoc', sceny: {
     start: { t: 'Wysoko nad domkiem mieszkała mała chmurka. Wszystkie chmurki już spały, a ona ciągle się wierciła. Co jej powiemy?', n: 'troska', o: '☁️🌙', w: [['Żeby policzyła gwiazdki ⭐', 'gwiazdki', 'gwiazd|licz'], ['Żeby przytuliła księżyc 🌙', 'ksiezyc', 'ksiezyc|przytul']] },
     gwiazdki: { t: 'Chmurka zaczęła liczyć: jedna gwiazdka, dwie gwiazdki, trzy gwiazdki... Każda mrugała do niej cichutko. Chmurka zrobiła się lżejsza i spokojniejsza.', n: 'pogoda', o: '⭐⭐⭐', d: 'wiatr' },
     ksiezyc: { t: 'Chmurka wtuliła się w okrągły księżyc. Był chłodny i spokojny. Księżyc zaczął ją kołysać: w prawo... i w lewo...', n: 'pogoda', g: 'przechyl', o: '🌙☁️', d: 'wiatr' },
@@ -21,7 +23,7 @@ export const BAJKI = [
     piosenka: { t: 'Wiaterek zanucił najcichszą piosenkę świata: szuuu, szuuu, szuuu. Listki na drzewach nuciły razem z nim.', n: 'pogoda', o: '🎵🍃', d: 'koniec' },
     koniec: { t: 'Chmurka ziewnęła, zwinęła się w kłębuszek i zasnęła. A rano obudziła się różowa od słoneczka. Koniec bajeczki. Pora na odpoczynek!', n: 'pogoda', g: 'przechyl', o: '☁️💤', koniec: 1 } } },
 
-  { id: 'gwiazdka', tytul: 'Wyprawa po gwiazdkę', o: '🌟', od: 4, sceny: {
+  { id: 'gwiazdka', tytul: 'Wyprawa po gwiazdkę', o: '🌟', od: 4, s: 'gwiazd|swiat|swiet|choin|zimie|zima|sniegu|mikolaj|wiewior', sceny: {
     start: { t: 'Ubierałem bambusową choinkę, ale na czubku nie było gwiazdki! Zabrałem plecak i ruszyłem na wyprawę. Którędy idziemy?', n: 'zdziwienie', g: 'glowka', o: '🎋🎄', w: [['Przez śnieżny las 🌲', 'las', '=las|lasem|=lasu|sniezn'], ['Przez lodowy mostek 🧊', 'mostek', 'most|lodow']] },
     las: { t: 'W lesie było cichutko. Nagle usłyszałem: hop, hop! To wiewiórka zgubiła orzeszek i nie mogła go znaleźć. Pomagamy jej?', n: 'troska', o: '🌲🐿️', w: [['Tak, szukamy orzeszka 🌰', 'orzeszek', '=tak|szuk|pomag|orzesz'], ['Pytamy ją o drogę 🗺️', 'droga', 'drog|pyta']] },
     orzeszek: { t: 'Orzeszek schował się pod śnieżną czapą. Wiewiórka podskoczyła z radości i zdradziła mi drogę: idź tam, gdzie błyszczy najmocniej!', n: 'radosc', g: 'podskok', o: '🌰✨', d: 'polana' },
@@ -31,7 +33,7 @@ export const BAJKI = [
     polana: { t: 'Na polanie świeciła malutka gwiazdka. Powiedziała: spadłam z papierowego łańcucha i czekam na kogoś, kto mnie zawiesi. Delikatnie wziąłem ją na łapki.', n: 'zdziwienie', o: '🌟', d: 'koniec' },
     koniec: { t: 'W domku stanąłem na stołeczku i zawiesiłem gwiazdkę na czubku. Cały pokoik zrobił się złoty! Koniec bajeczki. Dziękuję, że poszliśmy razem!', n: 'duma', g: 'brawo', o: '🎄🌟', koniec: 1 } } },
 
-  { id: 'pierog', tytul: 'Pieróg większy ode mnie', o: '🥟', od: 3, sceny: {
+  { id: 'pierog', tytul: 'Pieróg większy ode mnie', o: '🥟', od: 3, s: 'pierog|pierozk|gotowan|kucharz|jedzen', sceny: {
     start: { t: 'Postanowiłem ulepić największego pieroga na świecie. Ciasto rosło i rosło, aż zajęło cały stół! Co wkładamy do środka?', n: 'smiech', o: '🥟📏', w: [['Truskawki 🍓', 'truskawki', 'truskaw'], ['Ser i ziemniaki 🥔', 'ser', '=ser|ziemnia']] },
     truskawki: { t: 'Wsypałem całe wiaderko truskawek. Jedna uciekła i poturlała się po podłodze, a ja za nią! Bęc! Wylądowałem w mące. Hihihi!', n: 'smiech', g: 'podskok', o: '🍓🍓🍓', d: 'klejenie' },
     ser: { t: 'Wymieszałem ser i ziemniaki wielką łyżką. Tak mocno kręciłem, że kręciłem się razem z nią! Aż zakręciło mi się w główce. Hihihi!', n: 'smiech', g: 'glowka', o: '🥔🧀', d: 'klejenie' },
@@ -39,6 +41,7 @@ export const BAJKI = [
     misie: { t: 'Przyszło dziesięć misiów. Raz, dwa, trzy, ściskamy! I pieróg był sklejony. Tylko jeden miś przykleił się uszkiem. Już go odklejamy!', n: 'smiech', g: 'chichot', o: '🧸🧸🧸', d: 'koniec' },
     ptaszki: { t: 'Przyleciały ptaszki i dziobkami zrobiły śliczną falbankę dookoła. Tak pięknego brzegu nie miał jeszcze żaden pieróg!', n: 'radosc', o: '🐦🥟', d: 'koniec' },
     koniec: { t: 'Pieróg wystarczył dla wszystkich i jeszcze został kawałek na jutro. Najlepiej smakuje to, co robimy razem! Koniec bajeczki.', n: 'duma', g: 'brawo', o: '🥟❤️', koniec: 1 } } },
+  ...BAJKI_NOWE,
 ];
 
 // t: zagadka, o: obrazek odpowiedzi, a: odpowiedź, w: wzorce trafienia, h: podpowiedź, z: zmyłki do wyboru

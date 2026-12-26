@@ -56,6 +56,12 @@ export class Dom extends EventTarget {
 
 // ------------------------------------------------------------------ sam tablet
 
+/** Pierwsze pytanie uruchamia setki reguł naraz i na słabszym telefonie potrafiło zatrzymać Pandziczka na sekundę. Dlatego przechodzimy je na sucho, po kawałku, dopóki Pandziczek śpi. */
+export function rozgrzej(wiek = 7) {
+  const kroki = ['dlaczego niebo jest niebieskie', 'co słychać', 'opowiedz bajkę'].flatMap((z) => [() => sprawdzWejscie(z), () => new Mozg({ wiek }).odpowiedz(z)]);
+  const dalej = () => { const k = kroki.shift(); if (!k) return; try { k(); } catch { /* to tylko rozgrzewka */ } setTimeout(dalej, 250); }; dalej();
+}
+
 /** Co dziecko może teraz powiedzieć: napisy z przycisków, a przy pytaniu „tak czy nie” także same „Tak” i „Nie”. null: czekamy na coś własnego (imię, notatkę, żart), tam niczego nie podpowiadamy. */
 export function coTeraz(c) {
   if (['imie', 'kal', 'twoja'].includes(c?.typ)) return null; const w = c?.wybor || [], l = w.map((x) => x.n), ma = (s) => l.some((n) => n.startsWith(s));
