@@ -9,7 +9,7 @@ export const CECHY = [
   ['nowy', 'new', 'nju'], ['stary', 'old', 'ołld'], ['młody', 'young', 'jang'], ['długi', 'long', 'long'], ['krótki', 'short', 'szort'], ['wysoki', 'tall', 'tol'], ['silny', 'strong', 'strong'], ['mądry', 'clever', 'klewer'], ['śmieszny', 'funny', 'fani', 'zabawny|zabawna'],
   ['mój', 'my', 'maj', 'moja|moje'], ['twój', 'your', 'jor', 'twoja|twoje'], ['miły', 'nice', 'najs'], ['słodki', 'sweet', 'słit'], ['łatwy', 'easy', 'izi'], ['trudny', 'difficult', 'difikelt'], ['ulubiony', 'favourite', 'fejwrit'], ['ciekawy', 'interesting', 'intresting'], ['lewy', 'left', 'left', 'lewo'], ['prawy', 'right', 'rajt', 'prawo'],
 ];
-const RZECZY = [
+export const RZECZY = [
   // zwierzęta
   ['pies', 'dog', 'dog', '=piesek|pieski|pieska|psa|psy'], ['szczeniak', 'puppy', 'papi', 'szczeniaczek'], ['kot', 'cat', 'ket', 'kotek|kotki|kotka|kicia|koteczek'], ['koń', 'horse', 'hors', 'konik|koniki'], ['krowa', 'cow', 'kau', 'krowka|krowki'], ['świnka', 'pig', 'pig', 'swinia|swinie|prosiaczek'],
   ['świnka morska', 'guinea pig', 'gini pig'], ['owca', 'sheep', 'szip', 'owieczka|owieczki|baranek'], ['koza', 'goat', 'gołt', 'kozka|koziolek'], ['kura', 'hen', 'hen', 'kurka|kurki'], ['kurczak', 'chicken', 'cziken', 'kurczaczek|kurczaczki'], ['kaczka', 'duck', 'dak', 'kaczuszka|kaczuszki'],
@@ -67,7 +67,7 @@ const RZECZY = [
   ['święta', 'Christmas', 'krismes', '=boze narodzenie|swieta bozego narodzenia'], ['Wigilia', 'Christmas Eve', 'krismes iw', '='], ['choinka', 'Christmas tree', 'krismes tri'], ['prezent', 'present', 'prezent', 'prezencik'], ['Mikołaj', 'Santa Claus', 'santa kloz', 'swiety mikolaj'], ['bałwan', 'snowman', 'snołmen', 'balwanek'],
   ['anioł', 'angel', 'ejndżel', 'aniolek'], ['sanki', 'sledge', 'sledż', 'sanie'], ['bombka', 'bauble', 'bobl'], ['piernik', 'gingerbread', 'dżindżerbred', 'pierniczek|pierniczki'], ['kolęda', 'Christmas carol', 'krismes karol'], ['płatek śniegu', 'snowflake', 'snołflejk', 'sniezynka'], ['urodziny', 'birthday', 'berfdej', '='],
 ];
-const CZYNNOSCI = [
+export const CZYNNOSCI = [
   ['biegać', 'run', 'ran', '=biec|bieganie'], ['skakać', 'jump', 'dżamp', '=skok'], ['pływać', 'swim', 'słim', '=plywanie'], ['czytać', 'read', 'rid', '=czytanie'], ['pisać', 'write', 'rajt', '=pisanie'], ['rysować', 'draw', 'dro', '=rysowanie'], ['śpiewać', 'sing', 'sing', '=spiewanie'], ['tańczyć', 'dance', 'dans', '=taniec'],
   ['spać', 'sleep', 'slip', '='], ['jeść', 'eat', 'it', '='], ['pić', 'drink', 'drink', '='], ['bawić się', 'play', 'plej', '=grac|bawic'], ['iść', 'go', 'goł', '='], ['chodzić', 'walk', 'łok', '='], ['myśleć', 'think', 'fink', '='], ['słuchać', 'listen', 'lisn', '='], ['widzieć', 'see', 'si', '='], ['lubić', 'like', 'lajk', '='],
   ['kochać', 'love', 'law', '=milosc'], ['pomagać', 'help', 'help', '=pomoc'], ['uczyć się', 'learn', 'lern', '=uczyc'], ['gotować', 'cook', 'kuk', '='],

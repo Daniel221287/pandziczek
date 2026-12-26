@@ -21,7 +21,7 @@ export const KARTY_DUZE = [
   { id: 'pole-obwod', w: ['=obwod|=obwodu', '=pole|=pola+kwadrat|prostokat|figur|liczy|obliczyc'], o: '📐',
     t: 'Obwód to długość dookoła figury, a pole mówi, ile miejsca jest w środku. Pole prostokąta to długość razy szerokość, a pole kwadratu to bok razy bok.', p: 'Jakie pole ma kwadrat o boku pięć?',
     d: 'Dwadzieścia pięć, bo pięć razy pięć to dwadzieścia pięć.' },
-  { id: 'ulamek', w: ['ulamek|ulamki|ulamk'], o: '🍕',
+  { id: 'ulamek', w: ['=nie+rozumiem|umiem|lapie|ogarniam+ulamk|ulamek', 'ulamek|ulamki|ulamk'], o: '🍕',
     t: 'Ułamek to część całości. Dolna liczba mówi, na ile równych części coś dzielisz, a górna, ile takich części bierzesz. Trzy czwarte pizzy to trzy z czterech równych kawałków.', p: 'Co jest większe: jedna trzecia czy jedna czwarta?',
     d: 'Jedna trzecia! Gdy dzielisz pizzę na mniej części, każdy kawałek jest większy.' },
   { id: 'procent', w: ['procent'], o: '💯',

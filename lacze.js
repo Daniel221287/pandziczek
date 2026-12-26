@@ -42,7 +42,7 @@ export class Lacze extends EventTarget {
   #list({ nr, id, tekst }) {
     const o = zRodzica(tekst); if (o?.t === 'wiadomosc') { if (!this.poczta.some((x) => x.nr === nr)) { this.poczta.push({ nr, rodzic: id, id: o.id, tekst: o.tekst, kiedy: o.kiedy }); this.#nadaj('poczta'); } return; }
     if (o?.t === 'kto') { this.podpisy = { ...this.podpisy, [id]: { od: czystyPodpis(o.od) || 'Rodzic', numer: czystyNumer(o.numer) } }; magazyn.daj(this.podpisy); this.#nadaj('zmiana'); }
-    else if (o?.t === 'limit') { if (!this.sam) return; this.sam.ustaw({ dziennieMin: o.min }); } this.m.odebrane(String(nr));          // reszta listów jest dla nas niezrozumiała albo już zrobiona
+    else if (o?.t === 'limit') { if (!this.sam) return; this.sam.ustaw({ dziennieMin: o.min }); } else if (o?.t === 'plan') { if (!this.sam) return; if (this.sam.dzieci.zmien(o.dla, { plan: o.plan }).ok) this.#stan(); } this.m.odebrane(String(nr));          // reszta listów jest dla nas niezrozumiała albo już zrobiona
   }
   #zdarzenie(co, d) {
     if (co === 'list') return this.#list(d); if (co === 'wiadomosc') { const o = zRodzica(d.tekst); return o && void this.#polecenie(o, d.id); }

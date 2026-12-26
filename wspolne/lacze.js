@@ -1,6 +1,6 @@
 // O czym rozmawiają telefon dziecka i telefon rodzica. Ten sam plik jest w obu aplikacjach: wszystko, co przychodzi, najpierw przechodzi tędy i traci to, czego nie znamy.
 // Słowa dziecka idą do rodzica tylko w dwóch miejscach: pytanie, na które AI ma odpowiedzieć (do zatwierdzenia, nigdzie się nie zapisuje), i odpowiedź, którą dziecko samo wysyła rodzicowi.
-import { DZIALY, TRUDNOSC, czysteCwiczenia } from './poziom.js';
+import { DZIALY, TRUDNOSC, czysteCwiczenia, czysteTematy, czystyPlan } from './poziom.js';
 import { ZNAKI, czysteImie } from './dzieci.js';
 
 /** Zwykły napis bez znaków sterujących i bez sztuczek z kierunkiem pisma. Obrazkowe znaki zostają. */
@@ -15,7 +15,7 @@ export const MINUTY = [5, 10, 15, 20, 30], LIMITY = [15, 30, 45, 60, 90, 120];
 
 function postep(d) {
   if (!d || typeof d !== 'object') return null; const umie = Object.fromEntries(Object.keys(DZIALY).filter((k) => Number.isFinite(d.umie?.[k])).map((k) => [k, Math.min(20, Math.max(-20, d.umie[k]))]));
-  return { wiek: liczba(d.wiek, 3, 12, 6), trudnosc: Object.hasOwn(TRUDNOSC, d.trudnosc) ? d.trudnosc : 'auto', pamiec: d.pamiec === true, umie, cwiczyl: czysteCwiczenia(d.cwiczyl) };
+  return { kto: /^[a-f0-9]{12}$/.test(d.id ?? d.kto) ? d.id ?? d.kto : '', wiek: liczba(d.wiek, 3, 12, 6), trudnosc: Object.hasOwn(TRUDNOSC, d.trudnosc) ? d.trudnosc : 'auto', pamiec: d.pamiec === true, umie, cwiczyl: czysteCwiczenia(d.cwiczyl), tematy: d.pamiec === true ? czysteTematy(d.tematy) : {}, plan: czystyPlan(d.plan) };
 }
 const Z_DZIECKA = {
   stan: (o) => ({ imie: czysteImie(o.imie), znak: ZNAKI.includes(o.znak) ? o.znak : '', bawi: o.bawi === true, zostaloS: liczba(o.zostaloS, 0, 7200), dlugoscS: liczba(o.dlugoscS, 0, 14400), dzisMin: liczba(o.dzisMin, 0, 1440), dzienMin: liczba(o.dzienMin, 0, 240), ai: ['tak', 'nie'].includes(o.ai) ? o.ai : 'brak', zgodaTu: o.zgodaTu === true, postep: postep(o.postep), wersja: napis(o.wersja, 24) }),
@@ -31,7 +31,7 @@ const Z_RODZICA = {
   wiadomosc: (o) => (znak(o.id) && napis(o.tekst) ? { id: o.id, tekst: napis(o.tekst), kiedy: chwila(o.kiedy) } : null),
   decyzja: (o) => (znak(o.id) && ['powiedz', 'inaczej', 'pomin'].includes(o.co) ? { id: o.id, co: o.co } : null),
   start: (o) => ({ min: liczba(o.min, 5, 60, 10) }), wiecej: (o) => ({ min: liczba(o.min, 1, 30, 5) }), koniec: () => ({}), 'nie-teraz': () => ({}), odlaczony: () => ({}),
-  limit: (o) => ({ min: liczba(o.min, 10, 240, 30) }),
+  limit: (o) => ({ min: liczba(o.min, 10, 240, 30) }), plan: (o) => ({ dla: napis(o.dla, 12), plan: czystyPlan(o.plan) }),
 };
 const czytaj = (rodzaje, t) => { let o = t; if (typeof t === 'string') { if (t.length > 20000) return null; try { o = JSON.parse(t); } catch { return null; } } if (!o || typeof o !== 'object' || !Object.hasOwn(rodzaje, o.t)) return null; const w = rodzaje[o.t](o); return w && { t: o.t, ...w }; };
 /** Wiadomość, która przyszła na telefon rodzica. null, gdy nie da się jej zrozumieć. */

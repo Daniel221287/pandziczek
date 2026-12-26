@@ -69,24 +69,20 @@ SETKI.forEach((s, i) => s && LICZBY.set(uprosc(s), i * 100));
 for (const [s, n] of Object.entries({
   jedna: 1, jedno: 1, dwie: 2, dwoch: 2, dwoma: 2, trzech: 3, trzema: 3, czterech: 4, pieciu: 5, szesciu: 6, siedmiu: 7, osmiu: 8,
   dziewieciu: 9, dziesieciu: 10, jednego: 1, jednej: 1, dwanasci: 12, piec: 5, szesc: 6, tysiac: 1000, tysiaca: 1000, dwustu: 200, trzystu: 300, pieciuset: 500, polowa: 0.5, zera: 0,
-  jedenastu: 11, dwunastu: 12, trzynastu: 13, czternastu: 14, pietnastu: 15, szesnastu: 16, siedemnastu: 17, osiemnastu: 18, dziewietnastu: 19, dwudziestu: 20, trzydziestu: 30, stu: 100,
+  jedenastu: 11, dwunastu: 12, trzynastu: 13, czternastu: 14, pietnastu: 15, szesnastu: 16, siedemnastu: 17, osiemnastu: 18, dziewietnastu: 19, dwudziestu: 20, trzydziestu: 30, czterdziestu: 40, piecdziesieciu: 50, szescdziesieciu: 60, siedemdziesieciu: 70, osiemdziesieciu: 80, dziewiecdziesieciu: 90, stu: 100, czterystu: 400, szesciuset: 600, siedmiuset: 700, osmiuset: 800, dziewieciuset: 900,
 })) LICZBY.set(s, n);
 
 /** Czyta liczby z wypowiedzi: „mam dwadzieścia trzy” -> [{wart:23, od:1, do:3}] (indeksy słów) */
 export function liczbyW(t) {
-  const tok = Array.isArray(t) ? t : uprosc(t).split(' ').filter(Boolean), w = [];
+  const tok = Array.isArray(t) ? t : uprosc(t).split(' ').filter(Boolean), w = [], TYS = /^tysi(ac\w{0,3}|ecy)$/;
+  const doTysiaca = (i) => {                                              // setki, potem dziesiątki, potem jedności albo naście
+    let j = i, suma = 0, ost = Infinity; while (j < tok.length && LICZBY.has(tok[j]) && !TYS.test(tok[j])) { const v = LICZBY.get(tok[j]), rzad = v >= 100 ? 3 : v >= 20 ? 2 : 1; if (rzad >= ost || (j > i && v === 0)) break; suma += v; ost = rzad; j++; if (rzad === 1 && v > 0) break; } return [suma, j];
+  };
   for (let i = 0; i < tok.length;) {
     if (/^\d+([.,]\d+)?$/.test(tok[i])) { w.push({ wart: Number(tok[i].replace(',', '.')), od: i, do: i + 1 }); i++; continue; }
-    let j = i, suma = 0, ost = Infinity, ok = false;
-    while (j < tok.length && LICZBY.has(tok[j])) {
-      const v = LICZBY.get(tok[j]);
-      const rzad = v >= 1000 ? 4 : v >= 100 ? 3 : v >= 20 ? 2 : 1;
-      if (rzad >= ost || (ok && v === 0)) break;
-      if (v === 1000) { suma = (suma || 1) * 1000; ost = 4; } else { suma += v; ost = rzad; }
-      ok = true; j++;
-      if (v > 0 && v < 20 && v !== 1000) break;
-    }
-    if (ok) { w.push({ wart: suma, od: i, do: j }); i = j; } else i++;
+    let [suma, j] = doTysiaca(i);
+    if (j < tok.length && TYS.test(tok[j]) && Number.isInteger(suma) && (j === i || suma)) { const [reszta, k] = doTysiaca(j + 1), pelna = Number.isInteger(reszta) && reszta; suma = (suma || 1) * 1000 + (pelna || 0); j = pelna ? k : j + 1; }      // „siedem tysięcy sześćset osiemdziesiąt trzy”
+    if (j > i) { w.push({ wart: suma, od: i, do: j }); i = j; } else i++;
   }
   return w;
 }
@@ -120,14 +116,15 @@ export function kawalkiMowy(t0) {
 
 /** Podział na zdania; skróty i wielokropki nie tną, a krótkie okrzyki doklejają się do następnego zdania. */
 export function zdania(t) {
-  const surowe = String(t).replace(/\s+/g, ' ').trim().match(/[^.!?…]+(?:[.!?…]+["”]?|$)/g) || [];
+  const wstawki = [];                                                                  // [[…|~słowo]] idzie w całości: cięcie w środku pokazałoby na ekranie to, co ma być tylko słychać
+  const surowe = String(t).replace(/\[\[[^\]]*\]\]/g, (x) => `\uE000${wstawki.push(x) - 1}\uE001`).replace(/\s+/g, ' ').trim().match(/[^.!?…]+(?:[.!?…]+["”]?|$)/g) || [];
   const w = [];
   for (const s of surowe.map((x) => x.trim()).filter(Boolean)) {
     const pop = w[w.length - 1];
     if (pop && (/\b(np|itd|itp|dr|ul|nr|m\.in)\.$/i.test(pop) || /^[a-ząćęłńóśźż]/.test(s))) w[w.length - 1] += ' ' + s;
     else w.push(s);
   }
-  return w;
+  return wstawki.length ? w.map((z) => z.replace(/\uE000(\d+)\uE001/g, (_, i) => wstawki[i])) : w;
 }
 
 /** Zdania sklejone w porcje do syntezy: krótkie „Hihihi!” nie robi osobnej dziury w głosie. */

@@ -5,6 +5,7 @@ import { ciag, szyfr, trzyLiczby } from './lamiglowki.js';
 import { MISJE, SZKOLA, KLOCKI } from '../tresci/szkola.js';
 import { PRAWDA, LAMIGLOWKI, WYZWANIA } from '../tresci/glowka.js';
 import { ZRODLA, SKAD } from '../tresci/zrodla.js';
+import { TEMAT } from '../tresci/program.js';
 import { SKAD_ATLAS } from './atlas.js';
 import { zrodlaDomu } from './domy.js';
 
@@ -132,7 +133,7 @@ const SKAD_WIESZ = /^(a |ale |no |pandziczku |to |ej )*((skad|z czego) (ty )?(to
 export const pytaSkad = (u, czeka) => { const t = u.replace(/[?!.]/g, '').trim(); return SKAD_WIESZ.test(t) && !(czeka?.typ === 'prawda' && /^(to |na pewno |naprawde |serio )*prawda$/.test(t)); };
 const nazwaZrodla = (k) => ZRODLA[k][0];
 export function skadWiesz(m) {
-  const z = m.ostatnie?.odp?.zrodlo || '', id = z.replace(/^[a-z-]+:/, ''), kl = (z === 'szkola' ? SKAD.szkola : /^(karta|prawda|rekord):/.test(z) ? SKAD[id] : z.startsWith('dom:') ? zrodlaDomu(id) : /^(je|ile|to|uwaga):/.test(z) ? SKAD[z.replace(':', '-')] : null) || [], gra = m.czeka && !m.czeka.zPytaniem && !['rozmowka', 'dalej', 'jeszcze'].includes(m.czeka.typ) ? m.czeka : null;
+  const z = m.ostatnie?.odp?.zrodlo || '', id = z.replace(/^[a-z-]+:/, ''), kl = (z === 'szkola' ? SKAD.szkola : z.startsWith('temat:') ? (m.nauka?.s || []).flatMap((x) => SKAD[x] || []) : /^(karta|prawda|rekord):/.test(z) ? SKAD[id] : z.startsWith('lekcja:') ? SKAD['lekcja-' + (/^regula|^pisownia/.test(id) ? 'pisownia' : id)] : z.startsWith('dom:') ? zrodlaDomu(id) : /^(je|ile|to|uwaga):/.test(z) ? SKAD[z.replace(':', '-')] : null) || [], gra = m.czeka && !m.czeka.zPytaniem && !['rozmowka', 'dalej', 'jeszcze'].includes(m.czeka.typ) ? m.czeka : null;
   const mow = (t, o = {}) => m.mow(t, { zrodlo: 'skad-wiesz', nastroj: 'duma', gest: 'kiwnij', ...o, ...(gra ? { zadanie: true, czeka: gra } : {}) });
   if (z === 'prawda') return mow('Najpierw zgaduj! Potem powiem ci, jak jest naprawdę i skąd to wiem.', { nastroj: 'smiech', gest: 'chichot' });
   if (kl.length) return mow(`${kl.length > 1 ? 'Mam na to kilka źródeł. Jedno z nich to' : 'Mam na to źródło. To'} ${nazwaZrodla(kl[0])}. Dorosły znajdzie link w swoim panelu. Super, że sprawdzasz!`, { ekran: tablica([...new Set(kl.map((k) => nazwaZrodla(k).split(',')[0]))].slice(0, 3).map((n) => ['male', `📚 ${wielka(n)}`])) });
@@ -140,7 +141,11 @@ export function skadWiesz(m) {
   if (/^(stolice|flagi|atlas|globus|znajdz)$/.test(z)) return mow(SKAD_ATLAS, { ekran: tablica([['male', '🌍 Natural Earth'], ['male', '🏛️ Wikidata'], ['male', '🚩 Wikimedia Commons']]) });
   if (/^(odcinek|o-mnie|bajka|quiz|odcinki)/.test(z)) return mow('To z moich własnych przygód! Są zmyślone, bo jestem bajkową postacią. Ale o sobie wiem najwięcej!', { nastroj: 'smiech', gest: 'chichot' });
   if (z === 'model') return mow('To ułożył program AI, który siedzi w domowym komputerze. On czasem się myli, nawet gdy brzmi mądrze. Ważne rzeczy sprawdzaj z kimś dorosłym albo w encyklopedii!', { nastroj: 'pogoda', gest: 'glowka' });
-  if (/^(matematyka|liczymy|liczenie|lamiglowka|szyfr)$/.test(z)) return mow('To policzyłem krok po kroku, jak kalkulator. Możesz sprawdzić na kartce, czy się nie mylę!');
+  if (z === 'lekcja:przeciwne' || z === 'lekcja:czesc-mowy') return mow('Mam to w swojej książeczce ze słowami. Sprawdźcie to razem z kimś dorosłym w słowniku!');
+  if (z.startsWith('temat:') && !/^temat:[pms]-ang/.test(z) && TEMAT[z.slice(6).split('@')[0]]?.przedmiot !== 'mat') return mow('Mam to w swojej książeczce z zadaniami. Sprawdźcie to razem z kimś dorosłym w podręczniku!');
+  if (/^temat:[pms]-ang/.test(z)) return mow('Mam to w swoim słowniczku. Sprawdźcie to razem z kimś dorosłym w słowniku!');
+  if (z === 'dyktando') return mow('Słowa i zasady mam ze słownika. Najlepsze źródło to Słownik ortograficzny PWN. Zajrzyjcie do niego razem z kimś dorosłym!');
+  if (/^(matematyka|liczymy|liczenie|tabliczka|lamiglowka|szyfr)$|^(lekcja|temat):/.test(z)) return mow('To policzyłem krok po kroku, jak kalkulator. Możesz sprawdzić na kartce, czy się nie mylę!');
   if (/^(zegar|kalendarz)$/.test(z)) return mow('To wiem z zegara w tym urządzeniu. Jeśli zegar jest źle ustawiony, ja też się pomylę!');
   return mow('Część odpowiedzi przygotowali dla mnie ludzie, a część układa program AI. Mogę się mylić, więc ważne rzeczy sprawdzaj z kimś dorosłym.', { nastroj: 'pogoda' });
 }

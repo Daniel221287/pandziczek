@@ -277,7 +277,7 @@ export const ogolne = (zwierzeta) => [
     t: 'Zarazki są tak małe, że widać je dopiero pod mikroskopem. Gdy dostaną się do ciała, możemy zachorować. Ale są też dobre bakterie: mieszkają w brzuchu i nam pomagają!' },
   { id: 'katar', w: ['=katar|=kataru|=gluty|=glut|=gluta|=smarki|=smark+dlaczego|czemu|=skad|=po co|=co to|bierze|leci'], bez: zwierzeta, c: 1, s: 1, o: '🤧',
     t: 'Nos robi lepki śluz, który łapie kurz i zarazki, żeby nie wpadły do płuc. Przy przeziębieniu robi go dużo więcej i wtedy z nosa kapie. Chusteczka w dłoń i dużo zdrówka!' },
-  { id: 'bekanie', w: ['=bekamy|=beka|=bekac|=bekanie|=bekam|bekni|=beknac|=beki|=bek|=odbija+dlaczego|czemu|=skad|=co|=sie|=mi|=nam'], bez: zwierzeta + '|pilk', c: 1, s: 1, o: '🫢', n: 'smiech',
+  { id: 'bekanie', w: ['=bekamy|=beka|=bekac|=bekanie|=bekam|bekni|=beknac|=beki|=bek|=odbija+dlaczego|czemu|=skad|=co|=sie|=mi|=nam'], bez: zwierzeta + '|pilk|lustr|swiatl|echo', c: 1, s: 1, o: '🫢', n: 'smiech',
     t: 'Gdy jesz albo pijesz, połykasz też trochę powietrza. Potem ono wraca górą i robi: bek! A po beknięciu mówimy przepraszam. Hihihi!' },
   { id: 'kupa', w: ['=kupa|=kupe|=kupy|=kupka|=kupke+=co to|dlaczego|czemu|=skad|=po co|robimy|brazow|bierze'], bez: zwierzeta, s: 1, o: '🚽', n: 'smiech',
     t: 'Brzuch bierze z jedzenia to, co dobre, a resztki wychodzą jako kupa. Każdy ją robi, nawet król. I panda! Hihihi! A po wszystkim myjemy ręce.' },

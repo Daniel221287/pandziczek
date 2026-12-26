@@ -7,8 +7,9 @@ const wielka = (t) => t[0].toUpperCase() + t.slice(1), s = slownie, zl = (n) => 
 const GODZINA = { 14: ['czternasta', 'piętnastej'], 15: ['piętnasta', 'szesnastej'], 16: ['szesnasta', 'siedemnastej'], 17: ['siedemnasta', 'osiemnastej'] };
 const ZAKUPY = ['książkę', 'piłkę', 'czapkę', 'układankę', 'latarkę'], naklejek = (n) => `${s(n, 'k')} ${odmien(n, ['naklejkę', 'naklejki', 'naklejek'])}`.replace(/^jedna /, 'jedną ');
 
-export function zadanieSrednie(poziom = 8, los = Math.random) {
-  const L = (a, b) => a + Math.floor(los() * (b - a + 1)), z1 = (l) => l[L(0, l.length - 1)], r = z1(poziom <= 7 ? ['dziesiatki', 'brak', 'zegar', 'parami'] : ['plus', 'plus', 'minus', 'minus', 'razy', 'razy', 'dziel', 'brak', 'kasa', 'zegar', 'roznica']);
+/** typ: gdy ćwiczymy jeden temat (uklada.js), a nie wszystko na zmianę. */
+export function zadanieSrednie(poziom = 8, los = Math.random, typ = null) {
+  const L = (a, b) => a + Math.floor(los() * (b - a + 1)), z1 = (l) => l[L(0, l.length - 1)], r = typ || z1(poziom <= 7 ? ['dziesiatki', 'brak', 'zegar', 'parami'] : ['plus', 'plus', 'minus', 'minus', 'razy', 'razy', 'dziel', 'brak', 'kasa', 'zegar', 'roznica']);
   const gotowe = (zapis, tekst, wynik, h, po, pulapka) => ({ rodzaj: 'matematyka', typ: r, tekst, wynik, h, po, obrazek: null, wybor: zPulapka(wynik, pulapka, los), ekran: { typ: 'tablica', wiersze: [['duze', zapis]] } });
   if (r === 'dziesiatki') { const a = L(1, 8), b = L(1, 9 - a), w = (a + b) * 10; return gotowe(`${a * 10} + ${b * 10} = ?`, `Ile to jest ${s(a * 10)} plus ${s(b * 10)}?`, w, `Policz same dziesiątki: ${s(a)} i jeszcze ${s(b)}.`, `${wielka(s(a * 10))} plus ${s(b * 10)} to ${s(w)}.`, w + 10); }
   if (r === 'parami') { const n = L(3, 9), w = n * 2; return gotowe(`🧦 ${n} × 2 = ?`, `W szufladzie ${n <= 4 ? 'leżą' : 'leży'} ${s(n, 'k')} ${odmien(n, ['para', 'pary', 'par'])} skarpetek. Ile to skarpetek?`, w, 'Para to dwie skarpetki. Licz dwójkami!', `${wielka(s(n))} razy dwa to ${s(w)}.`, n + 2); }

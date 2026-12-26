@@ -10,6 +10,7 @@ export const IKONY = {
   olowek: rys(`<path d="M9 39l3-11L32 8l8 8-20 20z" fill="${K}"/><path d="M28 12l8 8" stroke="#c9527b" stroke-width="3"/>`),
   klocki: rys(`<rect x="6" y="25" width="17" height="17" rx="3" fill="${R}" ${kr}/><rect x="25" y="25" width="17" height="17" rx="3" fill="${N}" ${kr}/><path d="M24 6l10 16H14z" fill="${Y}" ${kr}/>`),
   coumiem: rys(`<path d="M24 6l5.2 11 12 1.6-8.8 8.3 2.2 12L24 33l-10.600 5.900 2.200-12L6.800 18.600l12-1.600z" fill="${Y}" ${kr}/><path d="M18.500 23.500l4 4 7.500-8" ${kr}/>`),
+  nauka: rys(`<path d="M17 13V9a7 7 0 0 1 14 0v4" fill="none" ${kr}/><path d="M9 24a12 12 0 0 1 12-12h6a12 12 0 0 1 12 12v15a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z" fill="${R}" ${kr}/><path d="M15 28h18v15H15z" fill="${Y}" ${kr}/><path d="M24 28v6M18 20h12" ${kr}/>`),
   liczymy: rys(`<path d="M7 7v35M41 7v35" ${kr}/><path d="M7 15h34M7 25h34M7 35h34" ${kr}/><g ${kr}><circle cx="14" cy="15" r="4" fill="${R}"/><circle cx="23" cy="15" r="4" fill="${R}"/><circle cx="34" cy="25" r="4" fill="${Z}"/><circle cx="25" cy="25" r="4" fill="${Z}"/><circle cx="16" cy="25" r="4" fill="${Z}"/><circle cx="14" cy="35" r="4" fill="${Y}"/></g>`),
   literki: rys(`<rect x="6" y="8" width="36" height="33" rx="6" fill="${Y}" ${kr}/><path d="M16 34l8-20 8 20M19 27h10" fill="none" ${kr} stroke-width="3.4"/>`),
   bajka: rys(`<path d="M24 14c-5-5-12-6-18-5v28c6-1 13 0 18 5 5-5 12-6 18-5V9c-6-1-13 0-18 5z" fill="${K}" ${kr}/><path d="M24 14v28" ${kr}/><path d="M33 16l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="${Y}" stroke="${C}" stroke-width="1.6" stroke-linejoin="round"/>`),
@@ -42,7 +43,7 @@ export const IKONY = {
 const ZABAWY = {
   pogaduchy: ['💬', 'Pogaduchy'], bajka: ['📖', 'Bajka'], zart: ['😂', 'Żarty'], odcinki: ['🎬', 'Odcinki'],
   zagadka: ['❓', 'Zagadka'], lamiglowka: ['🧩', 'Łamigłówka'], prawda: ['⚖️', 'Prawda?'], szyfr: ['🔐', 'Szyfr'], pamiec: ['🃏', 'Pamięć'], coumiem: ['🌟', 'Co umiem?'],
-  liczymy: ['🧮', 'Liczymy'], literki: ['🔤', 'Literki'], angielski: ['🇬🇧', 'Angielski'], misje: ['🤖', 'Szkoła AI'],
+  nauka: ['🎒', 'Moja nauka'], liczymy: ['🧮', 'Liczymy'], literki: ['🔤', 'Literki'], angielski: ['🇬🇧', 'Angielski'], misje: ['🤖', 'Szkoła AI'],
   globus: ['🌍', 'Globus'], odglosy: ['🦁', 'Zwierzątka'], rekordy: ['🏆', 'Rekordy'], ciekawostka: ['💡', 'Ciekawostka'],
   wyzwanie: ['🎯', 'Zadanie'], oddech: ['🍃', 'Oddech'], uczucia: ['😊', 'Minki'], kalendarz: ['📅', 'Kalendarz'],
   rozmowki: ['👋', 'Po polsku!'], slowka: ['🍎', 'Słówka'],
@@ -51,9 +52,9 @@ const INACZEJ = { duze: { liczymy: 'Matma', literki: 'Ortografia' } };
 /** Półka zależy od wieku i ma działy. Najwyżej cztery zabawy w dziale, żeby na telefonie stały w jednym rzędzie. */
 const DZIALY = { rozmowa: 'Pogadajmy', glowa: 'Główkujemy', nauka: 'Uczymy się', swiat: 'Poznajemy świat', dzien: 'Mój dzień', polski: 'Mówimy po polsku' };
 const POLKI = {
-  male: { rozmowa: 'pogaduchy bajka zart odcinki', glowa: 'zagadka pamiec coumiem', nauka: 'liczymy literki angielski', swiat: 'globus odglosy rekordy ciekawostka', dzien: 'uczucia oddech wyzwanie kalendarz' },
-  srednie: { rozmowa: 'pogaduchy bajka zart odcinki', glowa: 'zagadka prawda pamiec coumiem', nauka: 'liczymy literki angielski misje', swiat: 'globus rekordy ciekawostka', dzien: 'oddech wyzwanie kalendarz' },
-  duze: { rozmowa: 'pogaduchy zart odcinki', glowa: 'lamiglowka szyfr prawda pamiec', nauka: 'liczymy literki angielski misje', swiat: 'globus rekordy ciekawostka', dzien: 'coumiem oddech wyzwanie kalendarz' },
+  male: { rozmowa: 'pogaduchy bajka zart odcinki', glowa: 'zagadka pamiec coumiem', nauka: 'nauka liczymy literki angielski', swiat: 'globus odglosy rekordy ciekawostka', dzien: 'uczucia oddech wyzwanie kalendarz' },
+  srednie: { rozmowa: 'pogaduchy bajka zart odcinki', glowa: 'zagadka prawda pamiec coumiem', nauka: 'nauka liczymy literki angielski', swiat: 'globus rekordy ciekawostka misje', dzien: 'oddech wyzwanie kalendarz' },
+  duze: { rozmowa: 'pogaduchy zart odcinki', glowa: 'lamiglowka szyfr prawda pamiec', nauka: 'nauka liczymy literki angielski', swiat: 'globus rekordy ciekawostka misje', dzien: 'coumiem oddech wyzwanie kalendarz' },
 };
 /** Dziecko, któremu łatwiej mówić po niemiecku, ma na początku rozmówki i słówka. O to, co ustąpiło im miejsca, dalej można poprosić słowami. */
 const USTAPI = { male: ['literki', 'wyzwanie'], srednie: ['literki', 'pamiec'], duze: ['literki', 'szyfr'] };

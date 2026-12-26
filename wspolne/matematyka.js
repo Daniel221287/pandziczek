@@ -14,8 +14,8 @@ export const RZECZY = [
   { r: 'n', f: ['serduszko', 'serduszka', 'serduszek'], znak: '💗' },
 ];
 // biernik: „mam jedną mandarynkę”, „mam jeden pierożek”
-const biernik = (n, x) => (n === 1 && x.r === 'k' ? 'jedną ' + x.f[0].replace(/a$/, 'ę') : `${slownie(n, x.r)} ${odmien(n, x.f)}`);
-const mianownik = (n, x) => `${slownie(n, x.r)} ${odmien(n, x.f)}`;
+export const biernik = (n, x) => (n === 1 && x.r === 'k' ? 'jedną ' + x.f[0].replace(/a$/, 'ę') : `${slownie(n, x.r)} ${odmien(n, x.f)}`);
+export const mianownik = (n, x) => `${slownie(n, x.r)} ${odmien(n, x.f)}`;
 
 const DZIALANIA = [
   [/\b(?:plus|dodac|dodaj|dodane do|i jeszcze)\b|\+/, '+'],

@@ -2,7 +2,7 @@
 // Ten sam kod działa na domowym komputerze (dane w pliku) i na samym tablecie (dane w tej przeglądarce).
 // Nigdy nie trafiają tu wypowiedzi dziecka. Imię wstawia program, a model AI go nie dostaje.
 import { sprawdzWpis } from './kalendarz.js';
-import { DZIALY, TRUDNOSC, czysteUmie, czysteCwiczenia } from './poziom.js';
+import { DZIALY, TRUDNOSC, czysteUmie, czysteCwiczenia, czysteTematy, czystyPlan } from './poziom.js';
 
 /** 3-5 lat: male, 6-8 lat: srednie, 9-12 lat: duze. Od grupy zależą zabawy, trudność i sposób mówienia. */
 export const grupa = (wiek) => (wiek <= 5 ? 'male' : wiek <= 8 ? 'srednie' : 'duze');
@@ -45,7 +45,7 @@ const losowyZnak = () => Array.from(globalThis.crypto.getRandomValues(new Uint8A
 /** Przyjmuje tylko znane pola i tylko poprawne wartości; reszta znika. */
 function popraw(d, stary = {}) {
   const x = { ...stary, ...d }, imie = czysteImie(x.imie), w = Math.round(Number(x.wiek)), daty = (Array.isArray(x.daty) ? x.daty : []).map(sprawdzWpis).filter(Boolean).slice(0, MAKS_DAT);
-  return { id: /^[a-f0-9]{12}$/.test(x.id) ? x.id : losowyZnak(), imie, wolacz: imie ? czysteImie(x.wolacz) || wolacz(imie) : '', wiek: Number.isFinite(w) ? Math.min(WIEK_DO, Math.max(WIEK_OD, w)) : 6, znak: ZNAKI.includes(x.znak) ? x.znak : ZNAKI[0], jezyk: x.jezyk === 'de' ? 'de' : 'pl', trudnosc: Object.hasOwn(TRUDNOSC, x.trudnosc) ? x.trudnosc : 'auto', umie: x.pamiec === true ? czysteUmie(x.umie) : {}, cwiczyl: x.pamiec === true ? czysteCwiczenia(x.cwiczyl) : {},
+  return { id: /^[a-f0-9]{12}$/.test(x.id) ? x.id : losowyZnak(), imie, wolacz: imie ? czysteImie(x.wolacz) || wolacz(imie) : '', wiek: Number.isFinite(w) ? Math.min(WIEK_DO, Math.max(WIEK_OD, w)) : 6, znak: ZNAKI.includes(x.znak) ? x.znak : ZNAKI[0], jezyk: x.jezyk === 'de' ? 'de' : 'pl', trudnosc: Object.hasOwn(TRUDNOSC, x.trudnosc) ? x.trudnosc : 'auto', umie: x.pamiec === true ? czysteUmie(x.umie) : {}, cwiczyl: x.pamiec === true ? czysteCwiczenia(x.cwiczyl) : {}, tematy: x.pamiec === true ? czysteTematy(x.tematy) : {}, plan: czystyPlan(x.plan),
     pamiec: x.pamiec === true, poznane: x.poznane === true, daty: x.pamiec === true ? daty : [], misje: x.pamiec === true ? Object.fromEntries(Object.entries(x.misje || {}).filter(([k, v]) => /^[a-z-]{2,24}$/.test(k) && /^\d{4}-\d\d-\d\d$/.test(v)).slice(0, 60)) : {} };
 }
 
@@ -71,7 +71,7 @@ export class Dzieci {
   }
   zmien(id, d = {}) {
     const i = this.lista.findIndex((x) => x.id === id); if (i < 0) return { ok: false, blad: 'nie-ma-dziecka' }; if (d.imie && !czysteImie(d.imie)) return { ok: false, blad: 'zle-imie' };
-    const s = this.lista[i], znane = Object.fromEntries(['imie', 'wolacz', 'wiek', 'znak', 'jezyk', 'trudnosc', 'pamiec', 'poznane'].filter((k) => d[k] !== undefined).map((k) => [k, d[k]]));
+    const s = this.lista[i], znane = Object.fromEntries(['imie', 'wolacz', 'wiek', 'znak', 'jezyk', 'trudnosc', 'pamiec', 'poznane', 'plan'].filter((k) => d[k] !== undefined).map((k) => [k, d[k]]));
     if (znane.imie !== undefined && znane.wolacz === undefined && czysteImie(znane.imie) !== s.imie) znane.wolacz = '';                      // nowe imię, nowy wołacz
     if (znane.wiek !== undefined && Number(znane.wiek) !== s.wiek) znane.umie = {};                                                         // inny wiek: poziom liczymy od nowa
     Object.assign(s, popraw(znane, s)); this.#zmiana(); return { ok: true, dziecko: s };                                                 // ten sam obiekt: trwająca zabawa widzi zmianę
@@ -86,5 +86,7 @@ export class Dzieci {
   ustawUmie(id, umie) { const d = this.wez(id); if (!d?.pamiec) return false; d.umie = czysteUmie(umie); this.#zmiana(); return true; }
   /** Jedno skończone zadanie: tylko dział i czy wyszło. */
   cwiczenie(id, dzial, dobrze, dzis) { const d = this.wez(id); if (!d?.pamiec || !Object.hasOwn(DZIALY, dzial)) return false; const [i, o] = d.cwiczyl[dzis]?.[dzial] || [0, 0]; d.cwiczyl = czysteCwiczenia({ ...d.cwiczyl, [dzis]: { ...d.cwiczyl[dzis], [dzial]: [i + 1, o + (dobrze ? 1 : 0)] } }); this.#zmiana(); return true; }
+  /** Jedno zadanie z tematu programu: tylko temat i to, czy wyszło za pierwszym razem. */
+  temat(id, temat, odRazu, dzis) { const d = this.wez(id); if (!d?.pamiec) return false; const [n, s] = d.tematy[temat] || [0, '']; d.tematy = czysteTematy({ ...d.tematy, [temat]: [n + 1, (s + (odRazu ? '1' : '0')).slice(-10), dzis] }); this.#zmiana(); return true; }
   misja(id, nazwa, dzis) { const d = this.wez(id); if (!d?.pamiec || d.misje[nazwa]) return false; d.misje[nazwa] = dzis; this.#zmiana(); return true; }
 }

@@ -1,7 +1,7 @@
 // Poziom zadań: ile „lat” mają zadania, które dostaje dziecko. Zaczyna się od wieku, a potem idzie za dzieckiem.
 // Od poziomu zależą TYLKO zadania. Sposób mówienia, tematy i ochrona zawsze zostają przy prawdziwym wieku.
 export const DZIALY = { liczenie: 'liczenie', literki: 'literki', glowka: 'łamigłówki' };
-export const DZIAL = { liczymy: 'liczenie', literki: 'literki', zagadka: 'glowka', lamiglowka: 'glowka', szyfr: 'glowka', pamiec: 'glowka' };
+export const DZIAL = { liczymy: 'liczenie', tabliczka: 'liczenie', literki: 'literki', zagadka: 'glowka', lamiglowka: 'glowka', szyfr: 'glowka', pamiec: 'glowka' };
 /** Ile zadań z którego działu było danego dnia: { '2026-12-24': { liczenie: [ile, dobrze] } }. Tylko liczby, najwyżej z dwóch tygodni. */
 export function czysteCwiczenia(x) {
   const n = (y) => (Number.isInteger(y) && y > 0 ? Math.min(y, 999) : 0);
@@ -33,3 +33,18 @@ export const KOLEJ = { male: ['liczymy', 'zagadka', 'literki', 'liczymy', 'zagad
 
 /** Dzień jako klucz: „2026-12-24”, według zegara urządzenia. */
 export const kluczDnia = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+// ---- tematy z programu nauczania (tresci/program.js)
+const ID_TEMATU = /^[pms]-[a-z0-9]{2,12}$/;
+export const MAKS_PLAN = 6;
+/** Jak idą tematy: { 'm-razy': [ile zadań, ostatnie wyniki '1101', '2026-12-26'] }. Jedynka to dobrze za pierwszym razem. Bez pytań i bez odpowiedzi. */
+export const czysteTematy = (x) => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([id, w]) => ID_TEMATU.test(id) && Array.isArray(w) && Number.isInteger(w[0]) && w[0] > 0 && /^[01]{1,10}$/.test(w[1]) && /^\d{4}-\d\d-\d\d$/.test(w[2])).slice(0, 200).map(([id, w]) => [id, [Math.min(w[0], 9999), w[1], w[2]]]));
+/** Tematy, które wybrał dorosły. */
+export const czystyPlan = (x) => [...new Set((Array.isArray(x) ? x : []).filter((id) => typeof id === 'string' && ID_TEMATU.test(id)))].slice(0, MAKS_PLAN);
+const jedynek = (s) => s.split('1').length - 1;
+/** Pięć zadań i co najmniej cztery z ostatnich pięciu dobrze za pierwszym razem. */
+export const dobrzeIdzie = (s = '') => s.length >= 5 && jedynek(s.slice(-5)) >= 4;
+/** Trzy ostatnie zadania i najwyżej jedno za pierwszym razem: tu przyda się pomoc dorosłego. */
+export const trudnoIdzie = (s = '') => s.length >= 3 && jedynek(s.slice(-3)) <= 1;
+/** Trudność zadań w temacie: 0, 1 albo 2. Dobra odpowiedź podnosi powoli, zła cofa szybciej. */
+export const stopien = (s = '', o = 0) => { const x = [...s].reduce((a, w) => Math.min(8, Math.max(0, a + (w === '1' ? 1 : -1.5))), 0); return Math.min(2, Math.max(0, (x >= 6 ? 2 : x >= 3 ? 1 : 0) + o)); };

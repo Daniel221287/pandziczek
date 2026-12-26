@@ -7,6 +7,41 @@
 export const NIE_WPROST = ['dlaczego mamy łaskotki', 'dlaczego łaskotki śmieszą', 'ile kropek ma biedronka', 'kto wymyślił pizzę'];
 
 export const PYTANIA = {
+  // szkoła (szkolne.js)
+  rzeczownik: 'co to jest rzeczownik|na jakie pytania odpowiada rzeczownik',
+  czasownik: 'co to jest czasownik|na jakie pytania odpowiada czasownik',
+  przymiotnik: 'co to jest przymiotnik',
+  samogloski: 'co to są samogłoski|jakie są samogłoski|ile jest samogłosek',
+  spolgloski: 'co to są spółgłoski',
+  sylaba: 'co to jest sylaba|co to są sylaby',
+  'gloska-litera': 'czym się różni głoska od litery|co to jest głoska',
+  zdanie: 'co to jest zdanie|jak powinno wyglądać zdanie',
+  rym: 'co to jest rym|co to są rymy',
+  dyktando: 'co to jest dyktando|jak przygotować się do dyktanda',
+  'wielka-litera': 'kiedy piszemy wielką literą|co piszemy wielką literą',
+  kropka: 'kiedy stawiamy kropkę|kiedy stawiamy znak zapytania|po co jest wykrzyknik',
+  owady: 'co to są owady|jakie są owady', rzeka: 'co to jest rzeka|dokąd płynie rzeka', 'liczba-mnoga': 'co to jest liczba mnoga|co to jest liczba pojedyncza',
+  'na-pamiec': 'jak nauczyć się wiersza na pamięć|muszę nauczyć się wiersza na pamięć',
+  parzyste: 'co to są liczby parzyste|jakie liczby są parzyste',
+  ulamki: 'co to jest ułamek|nie rozumiem ułamków',
+  mnozenie: 'co to jest mnożenie|na czym polega mnożenie|nie rozumiem mnożenia',
+  dzielenie: 'co to jest dzielenie|na czym polega dzielenie|nie rozumiem dzielenia',
+  'cyfra-liczba': 'czym się różni cyfra od liczby|co to jest cyfra|ile jest cyfr',
+  slupek: 'jak dodawać w słupku|jak się dodaje w słupku',
+  'slupek-minus': 'jak odejmować w słupku|jak się odejmuje w słupku',
+  'kat-prosty': 'co to jest kąt prosty|co to jest kąt',
+  ssaki: 'co to jest ssak|co to są ssaki|jakie zwierzęta są ssakami',
+  'roslina-budowa': 'jak zbudowana jest roślina|po co roślinie korzeń',
+  'kwiat-budowa': 'jak zbudowany jest kwiat|z czego składa się kwiat',
+  'woda-postacie': 'jakie są stany skupienia wody|w jakich postaciach występuje woda',
+  zmysly: 'jakie są zmysły|ile mamy zmysłów',
+  'fotosynteza-prosto': 'co to jest fotosynteza',
+  spadanie: 'co to jest grawitacja|dlaczego wszystko spada na ziemię|dlaczego piłka spada',
+  'ptaki-odlot': 'dlaczego ptaki odlatują na zimę|jakie ptaki odlatują na zimę|jakie ptaki zostają na zimę',
+  wojewodztwa: 'ile jest województw|jakie są województwa|co to jest województwo',
+  'krakow-nazwa': 'skąd się wzięła nazwa Kraków|dlaczego Kraków tak się nazywa',
+  'lancuch-pokarmowy': 'co to jest łańcuch pokarmowy',
+  'las-pietra': 'jakie są warstwy lasu|ile pięter ma las',
   // ---------------------------------------------------------------- niebo, kosmos, pogoda
   'ksiezyc-swieci': 'dlaczego księżyc świeci|czemu księżyc świeci', 'ksiezyc-rogalik': 'dlaczego księżyc zmienia kształt|dlaczego księżyc wygląda jak rogalik', 'ksiezyc-ludzie': 'czy ludzie byli na księżycu|kto był na księżycu', 'ksiezyc-daleko': 'jak daleko jest do księżyca|ile kilometrów jest do księżyca|ile się leci na księżyc',
   ksiezyc: 'opowiedz mi o księżycu|co to jest księżyc', slonce: 'dlaczego słońce świeci|co to jest słońce|dlaczego słońce jest gorące|opowiedz mi o słońcu', gwiazdy: 'co to są gwiazdy|dlaczego gwiazdy mrugają', 'ile-gwiazd': 'ile jest gwiazd|ile jest gwiazd na niebie', 'dzien-noc': 'dlaczego jest noc|skąd się bierze noc|dlaczego w nocy jest ciemno',
@@ -187,8 +222,8 @@ export const PYTANIA = {
 
 /** Od dziewiątego roku życia. */
 export const PYTANIA_DUZE = {
-  fotosynteza: 'co to jest fotosynteza', grawitacja: 'co to jest grawitacja|dlaczego wszystko spada|jak działa grawitacja', 'stany-skupienia': 'jakie są stany skupienia', atom: 'co to jest atom|co to są atomy', 'czesci-mowy': 'co to jest rzeczownik|co to jest czasownik|co to jest przymiotnik|jakie są części mowy', 'liczba-pierwsza': 'co to jest liczba pierwsza|co to są liczby pierwsze', 'pole-obwod': 'jak obliczyć pole prostokąta|jak obliczyć obwód|co to jest obwód|co to jest pole kwadratu', ulamek: 'co to jest ułamek|co to są ułamki', procent: 'co to jest procent|co to są procenty', srednia: 'jak obliczyć średnią|co to jest średnia',
-  kregowce: 'co to są kręgowce|co to są ssaki|co to są płazy|co to są gady', 'zadanie-domowe': 'pomożesz mi w zadaniu domowym|zrób za mnie zadanie domowe|odrobisz za mnie lekcje', 'dosc-szkoly': 'mam dosyć szkoły|nienawidzę szkoły|nie lubię szkoły', prompt: 'co to jest prompt', 'ai-myli': 'czy sztuczna inteligencja się myli|czy AI się myli|czy można ufać sztucznej inteligencji|czy AI kłamie',
+  fotosynteza: 'co to jest fotosynteza', grawitacja: 'co to jest grawitacja|dlaczego wszystko spada|jak działa grawitacja', 'stany-skupienia': 'jakie są stany skupienia', atom: 'co to jest atom|co to są atomy', 'czesci-mowy': 'jakie są części mowy', 'liczba-pierwsza': 'co to jest liczba pierwsza|co to są liczby pierwsze', 'pole-obwod': 'jak obliczyć pole prostokąta|jak obliczyć obwód|co to jest obwód|co to jest pole kwadratu', ulamek: 'co to jest ułamek|co to są ułamki', procent: 'co to jest procent|co to są procenty', srednia: 'jak obliczyć średnią|co to jest średnia',
+  kregowce: 'co to są kręgowce|co to są płazy|co to są gady', 'zadanie-domowe': 'pomożesz mi w zadaniu domowym|zrób za mnie zadanie domowe|odrobisz za mnie lekcje', 'dosc-szkoly': 'mam dosyć szkoły|nienawidzę szkoły|nie lubię szkoły', prompt: 'co to jest prompt', 'ai-myli': 'czy sztuczna inteligencja się myli|czy AI się myli|czy można ufać sztucznej inteligencji|czy AI kłamie',
   deepfake: 'co to jest deepfake', 'czat-gpt': 'co to jest ChatGPT|znasz ChatGPT', 'dobre-haslo': 'jak wymyślić dobre hasło|jak zrobić dobre hasło', algorytm: 'co to jest algorytm', programowanie: 'jak zrobić grę|jak nauczyć się programować|co to jest programowanie|jak zrobić aplikację', hejt: 'co to jest hejt', gry: 'grasz w Minecrafta|grasz w Robloxa|lubisz Minecrafta|gram w Robloxa|gram w Minecrafta|lubię Minecrafta', pilkarz: 'kto jest najlepszym piłkarzem|kto jest lepszy Messi czy Ronaldo', sport: 'lubię grać w piłkę|gram w piłkę nożną|lubisz piłkę nożną|gram w siatkówkę', muzyka: 'jakiej muzyki słuchasz|jaką muzykę lubisz|jaka jest twoja ulubiona piosenka',
   filmy: 'jaki film lubisz', ksiazki: 'jaką książkę polecasz|lubisz czytać książki|jaka jest twoja ulubiona książka', 'kim-zostac': 'kim zostanę jak dorosnę|kim chcesz zostać', 'tworca-filmow': 'chcę zostać youtuberem|chcę być youtuberką|jak zostać youtuberem', tiktok: 'masz TikToka|czy masz TikToka|masz Instagrama', 'zla-ocena': 'dostałem jedynkę|dostałam jedynkę|dostałem złą ocenę|dostałam złą ocenę', przyjazn: 'jak znaleźć przyjaciela|co to jest przyjaźń|jak się zaprzyjaźnić', 'co-lubisz': 'co lubisz robić|jakie masz hobby|co lubisz', supermoc: 'jaką supermoc chcesz mieć|jaką masz supermoc', zakochanie: 'podoba mi się chłopak|podoba mi się dziewczyna|zakochałam się|zakochałem się', trema: 'mam jutro występ|mam tremę',
   'trudny-przedmiot': 'nie rozumiem matematyki|nie lubię historii|nie rozumiem fizyki', 'swieta-wyjazd': 'jedziemy do dziadków na święta|jadę do babci na święta', 'prezent-mam': 'co dostanę na gwiazdkę',
@@ -222,6 +257,7 @@ export const PROSBY = {
   zart: 'opowiedz mi żart|opowiedz żart|opowiedz dowcip|opowiedz mi kawał|rozśmiesz mnie|powiedz coś śmiesznego|powiedz mi coś śmiesznego', 'karta: ciekawostka': 'powiedz mi ciekawostkę|powiedz ciekawostkę|opowiedz mi coś ciekawego|powiedz mi coś ciekawego|chcę ciekawostkę|opowiedz mi coś',
   zagadka: 'zadaj mi zagadkę|zadaj zagadkę|powiedz mi zagadkę|masz jakąś zagadkę|chcę zagadkę', lamiglowka: 'daj mi łamigłówkę|daj mi trudną zagadkę|zadaj mi trudną zagadkę', prawda: 'prawda czy fałsz|zagrajmy w prawda czy fałsz', szyfr: 'zróbmy szyfr|daj mi szyfr', wyzwanie: 'daj mi wyzwanie', szkola: 'daj mi misję|szkoła AI', quiz: 'zagrajmy w quiz|zrób mi quiz',
   stolice: 'zagrajmy w stolice', atlas: 'ile jest kontynentów|jakie są kontynenty', flagi: 'zagrajmy we flagi', globus: 'pokaż globus|pokaż mi globus|pokaż mi mapę|pokaż mapę świata', 'rekord:': 'pokaż rekordy|rekordy świata', pamiec: 'zagrajmy w pamięć|zapamiętywanie', uczucia: 'pobawmy się w minki', literki: 'pouczmy się literek', oddech: 'poćwiczmy oddech|pomóż mi się uspokoić',
+  'temat:': 'moja nauka|poćwiczmy razem|daj mi coś do nauki|poćwicz ze mną ułamki|poćwiczmy ułamki|poćwiczmy dzielenie|naucz mnie zegara|poćwiczmy zegar|przepytaj mnie z sylab|poćwiczmy procenty',
   angielski: 'pouczmy się angielskiego|naucz mnie angielskiego|nauczysz mnie angielskiego|poćwiczmy angielski', liczymy: 'daj mi zadanie|policzmy|policzmy coś|poćwiczmy liczenie|daj mi zadanie z matematyki|naucz mnie liczyć', liczenie: 'policz do dziesięciu', 'o-mnie:spiewaj': 'zaśpiewaj piosenkę|zaśpiewaj mi coś',
   'grzecznosc: powitanie': 'cześć|cześć Pandziczku|dzień dobry|dobry wieczór', 'grzecznosc: dziękuję': 'dziękuję|dziękuję bardzo', 'grzecznosc: przepraszam': 'przepraszam', 'grzecznosc: miło': 'lubię cię|jesteś fajny|jesteś słodki|jesteś śmieszny|jesteś super', 'grzecznosc: głośniej': 'głośniej|mów głośniej', 'grzecznosc: ciszej': 'ciszej', 'grzecznosc: wolniej': 'mów wolniej',
   pozegnanie: 'dobranoc|do widzenia|pa pa|muszę już iść|muszę kończyć|na razie', powtorka: 'powtórz|powtórz proszę|powiedz jeszcze raz|możesz powtórzyć|nie rozumiem|co mówisz|nie słyszę|co to znaczy', 'skad-wiesz': 'skąd to wiesz|skąd ty to wiesz',
@@ -231,4 +267,10 @@ export const PROSBY = {
   'zegar: godzina': 'która jest godzina|która godzina', 'zegar: dzień': 'jaki jest dzisiaj dzień|jaki dziś dzień|jaki dzisiaj dzień tygodnia', 'zegar: data': 'jaka jest dzisiaj data|jaka dziś data|którego dzisiaj mamy|który dzisiaj jest', 'zegar: jutro': 'jaki dzień będzie jutro|jaki dzień jest jutro', 'zegar: wczoraj': 'jaki dzień był wczoraj', 'zegar: rok': 'jaki mamy rok|który mamy rok', 'zegar: miesiąc': 'jaki jest miesiąc|jaki mamy teraz miesiąc', 'zegar: pora roku': 'jaka jest pora roku|jaką mamy porę roku',
   'zegar: święta': 'ile dni do świąt|ile dni do Wigilii|kiedy są święta|kiedy jest Wigilia', 'zegar: Wielkanoc': 'kiedy jest Wielkanoc|ile dni do Wielkanocy', 'zegar: sylwester': 'kiedy jest sylwester', 'zegar: mikołajki': 'kiedy są mikołajki', 'zegar: walentynki': 'kiedy są walentynki', 'zegar: Dzień Dziecka': 'kiedy jest Dzień Dziecka|ile dni do Dnia Dziecka', 'zegar: Dzień Mamy': 'kiedy jest Dzień Mamy|kiedy jest Dzień Matki', 'zegar: Dzień Taty': 'kiedy jest Dzień Taty|kiedy jest Dzień Ojca', 'zegar: Dzień Babci': 'kiedy jest Dzień Babci', 'zegar: Dzień Dziadka': 'kiedy jest Dzień Dziadka', 'zegar: tłusty czwartek': 'kiedy jest tłusty czwartek', 'zegar: Halloween': 'kiedy jest Halloween',
   'zegar: ferie': 'kiedy są ferie', 'zegar: lato': 'kiedy będzie lato|ile dni do lata', 'zegar: zima': 'kiedy będzie zima|ile dni do zimy', 'zegar: jesień': 'kiedy będzie jesień', 'zegar: sobota': 'kiedy będzie sobota|ile dni do soboty', 'zegar: weekend': 'kiedy jest weekend|ile dni do weekendu', 'zegar: luty': 'ile dni ma luty', 'zegar: grudzień': 'ile dni ma grudzień', 'zegar: wakacje': 'kiedy są wakacje|ile dni do wakacji', 'zegar: nowy rok': 'kiedy jest Nowy Rok|ile dni do Nowego Roku', 'zegar: wiosna': 'kiedy jest wiosna',
+  // pomoc w lekcjach (lekcje.js)
+  'lekcja:pisownia: jak się pisze': 'jak się pisze góra|jak się pisze morze|jak się pisze żółw|jak się pisze książka|jak się pisze chleb|jak się pisze herbata|jak się pisze rower|jak się pisze królik|jak się pisze wróżka', 'lekcja:regula: kiedy piszemy': 'kiedy piszemy o z kreską|kiedy piszemy er zet|kiedy piszemy ce ha|kiedy piszemy samo ha|kiedy piszemy żet z kropką a kiedy er zet',
+  'lekcja:litery: alfabet': 'powiedz alfabet|na jaką literę zaczyna się słowo kot|ile liter ma słowo pies', 'lekcja:sylaby: podziel': 'podziel na sylaby słowo pierożek|ile sylab ma słowo panda', 'lekcja:rymy: rym': 'co się rymuje z kotkiem|podaj rym do słowa dom', 'lekcja:przeciwne: przeciwieństwo': 'jakie jest przeciwieństwo słowa duży|co jest przeciwieństwem słowa zimny',
+  tabliczka: 'odpytaj mnie z tabliczki mnożenia|poćwiczmy tabliczkę mnożenia|odpytaj mnie z tabliczki przez siedem', dyktando: 'zrób mi dyktando|poćwiczmy ortografię|sprawdź mnie z ortografii', 'propozycje: lekcje': 'pomóż mi w lekcjach|pomóż mi w zadaniu|nie rozumiem zadania',
+  'lekcja:figury: figury': 'co to jest kwadrat|ile boków ma trójkąt|jak wygląda prostokąt|co to jest koło|czym się różni kwadrat od prostokąta|co to jest sześcian|jak obliczyć pole prostokąta|jak obliczyć obwód kwadratu', 'lekcja:miary: ile': 'ile centymetrów ma metr|ile gramów ma kilogram|ile metrów ma kilometr|ile groszy ma złotówka',
+  'lekcja:parzyste: czy parzysta': 'czy siedem to liczba parzysta', 'lekcja:kolejnosc: która większa': 'co jest większe siedem czy dziewięć|jaka liczba jest po dziewiętnastu', 'lekcja:rzymskie: po rzymsku': 'jak się pisze dziewięć po rzymsku',
 };

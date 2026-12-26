@@ -15,9 +15,9 @@ const REAKCJA = r('(?:(?:bardzo|jakie|jaki|jaka|jest|sa|tak) )*(?:super|fajn\\w+
 
 /** Tu Pandziczek czeka na odpowiedź. */
 const ZADANIA = ['wybor', 'liczba', 'bajka', 'prawda', 'szkola', 'gdzie', 'rozmowki', 'wyzwanie', 'odcinki'], WLASNE = ['kal', 'imie', 'twoja', 'domysl'];                // imię, notatkę i żart dziecka zostawiamy w spokoju
-const WIEDZA = /^(karta|rekord|dom|je|ile|to|uwaga|prawda|o-mnie|odcinek):|^(atlas|stolice)$/, TA_SAMA = /^(zart|zagadka|lamiglowka|liczymy|quiz|prawda|literki|uczucia|pamiec|stolice|flagi|znajdz|angielski|szyfr|odglosy|pogaduchy|wyzwanie)$/;
+const WIEDZA = /^(karta|rekord|dom|je|ile|to|uwaga|prawda|o-mnie|odcinek):|^(atlas|stolice)$/, TA_SAMA = /^(zart|zagadka|lamiglowka|liczymy|quiz|prawda|literki|uczucia|pamiec|stolice|flagi|znajdz|angielski|szyfr|odglosy|pogaduchy|wyzwanie|tabliczka|dyktando)$/;
 /** „Daj inną”: co to za zabawa? */
-const zabawa = (c, z) => (['jeszcze', 'wybor', 'liczba'].includes(c?.typ) ? c.co : c?.co === 'rekord' ? 'rekordy' : { prawda: 'prawda', gdzie: 'znajdz', bajka: 'bajka', pogaduchy: 'pogaduchy', dalej: 'ciekawostka', wyzwanie: 'wyzwanie' }[c?.typ]) || (TA_SAMA.test(z) ? z : /^bajka:/.test(z) ? 'bajka' : /^karta:/.test(z) ? 'ciekawostka' : /^rekord:/.test(z) ? 'rekordy' : /^(dom|je|ile|to|uwaga):/.test(z) ? 'zwierze' : null);
+const zabawa = (c, z) => (['jeszcze', 'wybor', 'liczba'].includes(c?.typ) ? c.co : c?.co === 'rekord' ? 'rekordy' : { prawda: 'prawda', gdzie: 'znajdz', bajka: 'bajka', pogaduchy: 'pogaduchy', dalej: 'ciekawostka', wyzwanie: 'wyzwanie' }[c?.typ]) || (TA_SAMA.test(z) || /^temat:/.test(z) ? z : /^bajka:/.test(z) ? 'bajka' : /^karta:/.test(z) ? 'ciekawostka' : /^rekord:/.test(z) ? 'rekordy' : /^(dom|je|ile|to|uwaga):/.test(z) ? 'zwierze' : null);
 
 /** t: słowa bez ogonków i znaków. null: to nie jest taka odzywka, rozmowa idzie zwykłą drogą. */
 export function odzywka(m, t) {
@@ -36,7 +36,7 @@ export function odzywka(m, t) {
   if (NAPRAWDE.test(t)) return typ === 'dalej' ? null : gra ? kolej() : z === 'zart' ? mow('zart', { nastroj: 'smiech', gest: 'chichot' }) : /^bajka:/.test(z) ? mow('bajka', { nastroj: 'smiech' }) : !opowiada && WIEDZA.test(z) ? mow('naprawde', { nastroj: 'duma' }) : opowiada ? null : mow('serio', { nastroj: 'smiech', gest: 'chichot' });
   if (DLACZEGO.test(t) || O_CO.test(t)) return typ === 'dalej' ? null : typ === 'bajka' ? mow('wBajce', { nastroj: 'smiech' }) : gra ? mow('najpierw') : opowiada ? null : DLACZEGO.test(t) && WIEDZA.test(z) ? mow('nieWiem', { gest: 'glowka' }) : mow('oCo', { gest: 'sluchawki' });
   if (NIE_CHCE.test(t)) { if (typ === 'jeszcze' || (typ === 'dalej' && t.split(' ').length < 5)) return null; m.czeka = null; return m.mow(tekst((gra || typ === 'atlas' || typ === 'pogaduchy') && typ !== 'odcinki' ? 'koniecZabawy' : 'odpoczynek'), { zrodlo: 'grzecznosc', nastroj: 'radosc', gest: 'kiwnij' }); }
-  const dzial = DZIAL[c?.co];                                                                                                // „za łatwe” i „za trudne” zmienia poziom od razu
+  const dzial = DZIAL[c?.co] || (/^temat:/.test(c?.co) ? c.co : null);                                                                                                // „za łatwe” i „za trudne” zmienia poziom od razu
   if (LATWE.test(t) && dzial && m.zmienPoziom(dzial, 1) && typ === 'jeszcze') { const n = m.zacznij(c.co); return { ...n, tekst: `${tekst('juzTrudniej')} ${n.tekst}` }; }
   if (LATWE.test(t)) return gra ? mow('skoroLatwe', { nastroj: 'smiech' }) : wybierz('bystro', ODZYWKI.trudniejsze[m.grupa === 'duze' ? 'duze' : 'male']);
   if (TRUDNE.test(t) && typ === 'jeszcze' && dzial && m.zmienPoziom(dzial, -1)) { const n = m.zacznij(c.co); return { ...n, tekst: `${tekst('juzLatwiej')} ${n.tekst}` }; }

@@ -7,7 +7,7 @@
 // n: nastrój, g: gest, o: obrazek, bez: słowa, przy których karta nie pasuje
 // z: temat zastrzeżony dla gotowej odpowiedzi (model nigdy go nie dostaje)
 
-import { DOMY } from './domy.js'; import { ogolne } from './ogolne.js';
+import { DOMY } from './domy.js'; import { ogolne } from './ogolne.js'; import { SZKOLNE } from './szkolne.js';
 /** „Dlaczego tygrys kicha?” to nie pytanie o katar dziecka. Karty o ludzkim ciele omijają zwierzęta. */
 const ZWIERZETA = Object.entries(DOMY).filter(([id]) => !id.startsWith('panda')).flatMap(([, x]) => x.w.split(/[|;]/)).map((s) => s.split('+')[0]).join('|'), NIE_LUDZIE = ZWIERZETA + '|=panda|=pandy';
 export const KARTY = [
@@ -209,7 +209,7 @@ export const KARTY = [
     t: 'Rośniesz powolutku każdego dnia, a najwięcej wtedy, kiedy śpisz. Pomagają w tym pyszne jedzonko, ruch i dobry sen. Każdy rośnie w swoim tempie!' },
 
   // ------------------------------------------------------------------ jak to działa
-  { id: 'samolot', w: ['samolot+lata|leci|unosi|spad|trzyma', 'samolot'], c: 1, o: '✈️',
+  { id: 'samolot', w: ['samolot+lata|leci|unosi|spad|trzyma|utrzym', 'samolot'], c: 1, o: '✈️',
     t: 'Samolot ma silniki, które pchają go bardzo szybko do przodu. Powietrze opływa skrzydła i podnosi go do góry. Wrrr, i lecimy!' },
   { id: 'statek', w: ['statek|statk|lodk|lodz|okret+plyw|ton|unosi|woda', 'statek|statki'], bez: 'podwodn|kosmiczn|pirat', c: 1, o: '🚢',
     t: 'Statek jest ciężki, ale ma w środku dużo powietrza i jest szeroki. Odpycha wodę na boki, a woda wypycha go do góry. Dlatego nie tonie!' },
@@ -306,7 +306,7 @@ export const KARTY = [
     t: 'Najwyższe góry w Polsce to Tatry, a najwyższa góra na całym świecie nazywa się Mount Everest. Jest tak wysoka, że sięga ponad większość chmur!' },
   { id: 'tydzien', w: ['dni+tydzien|tygodni', 'dzien+tygodni'], o: '📅',
     t: 'Tydzień ma siedem dni: poniedziałek, wtorek, środa, czwartek, piątek, sobota i niedziela.' },
-  { id: 'miesiace', w: ['miesiac|miesiec+rok|roku|ile|jakie'], o: '📅',
+  { id: 'miesiace', w: ['miesiac|miesiec+rok|roku|ile|jakie', 'miesiac+po kolei|wymien|powiedz|nazyw|naucz'], o: '📅',
     t: 'Rok ma dwanaście miesięcy: styczeń, luty, marzec, kwiecień, maj, czerwiec, lipiec, sierpień, wrzesień, październik, listopad i grudzień.' },
 
   // ------------------------------------------------------------------ uczucia
@@ -446,7 +446,7 @@ export const KARTY = [
     { id: 'trudne-' + id, w: ['nie umiem|nie potrafie|nie rozumiem|nie idzie|nie lubie|trudn|boje+' + czego], n: 'pogoda', g: 'kiwnij', o, uczucia: 1,
       t: 'Rozumiem, to bywa trudne. Każdy uczy się po troszku, nawet pandy! Najlepiej zacząć od czegoś zupełnie malutkiego.', p: 'Spróbujemy razem czegoś łatwego?', d },
   ]),
-  { id: 'sprawdzian', w: ['sprawdzian|kartkowk|klasowk|egzamin'], bez: 'piatk|szostk|=napisalam|=napisalem|dostal|=byl|=mialam|=mialem|poszlo|poszedl|zaliczy|jedynk|dwojk', n: 'pogoda', g: 'kiwnij', o: '✏️', uczucia: 1,
+  { id: 'sprawdzian', w: ['sprawdzian|kartkowk|klasowk|egzamin', '=mam|=mamy|=jutro|bedzie|boje+dyktand'], bez: 'piatk|szostk|=napisalam|=napisalem|dostal|=byl|=mialam|=mialem|poszlo|poszedl|zaliczy|jedynk|dwojk', n: 'pogoda', g: 'kiwnij', o: '✏️', uczucia: 1,
     t: 'Trzymam za ciebie łapki! Powtórz spokojnie to, co najważniejsze, i wyśpij się porządnie. Wyspana główka pamięta najwięcej.' },
   { id: 'zawody', w: ['=mam|=mamy|jade|jedziemy|ide|idziemy|bedzie|beda|jutro+zawody|konkurs|turniej|=mecz|wystep|przedstawieni'], bez: 'wygral|przegral|boje|nie|byl|mial', n: 'radosc', g: 'podskok', o: '🏅', uczucia: 1,
     t: 'Trzymam za ciebie łapki! Baw się dobrze i pamiętaj, że próbowanie to już połowa sukcesu.' },
@@ -488,7 +488,7 @@ export const KARTY = [
   { id: 'kopernik', w: ['kopernik+mikolaj|=kto|=kim|=co|odkry|zrobil|slonc|ziemi|kiedy|gdzie', 'kopernik'], o: '🌞',
     t: 'Mikołaj Kopernik żył w Polsce prawie pięćset lat temu i uwielbiał patrzeć w niebo. To on opisał, że Ziemia krąży wokół Słońca, a nie odwrotnie. Wszyscy bardzo się zdziwili!' },
   { id: 'tabliczka', w: ['nie umiem|nie rozumiem|nie lubie|naucz|trudn|pomoz|=jak+tabliczk+mnoz', 'tabliczk+mnoz'], o: '✖️', n: 'pogoda', g: 'glowka',
-    t: 'Tabliczki mnożenia nikt nie umie od razu. Zacznij od dwójek, piątek i dziesiątek, bo są najłatwiejsze. A połowę masz za darmo: trzy razy siedem to tyle samo, co siedem razy trzy!', p: 'Policzymy coś razem?', d: '@liczymy' },
+    t: 'Tabliczki mnożenia nikt nie umie od razu. Zacznij od dwójek, piątek i dziesiątek, bo są najłatwiejsze. A połowę masz za darmo: trzy razy siedem to tyle samo, co siedem razy trzy!', p: 'Poćwiczymy razem?', d: '@tabliczka' },
   { id: 'telefon', w: ['dziala|robi+telefon', 'jak|co to+telefon'], bez: 'wymysl|wynalaz', o: '☎️', t: 'Telefon zamienia twój głos w sygnał i wysyła go w mgnieniu oka do drugiego telefonu. Pierwsze telefony miały kabel i nie mieściły się w kieszeni!' },
   // ------------------------------------------------------------------ pytania, które padają bez przerwy
   { id: 'trawa', w: ['traw|=listki|=liscie|roslin+zielon'], o: '🌱', t: 'W trawie i listkach mieszka zielony barwnik. Nazywa się chlorofil. Dzięki niemu rośliny łapią światło słoneczka i robią z niego jedzonko dla siebie. Też bym tak chciał z pierożkami!' },
@@ -534,7 +534,7 @@ export const KARTY = [
   { id: 'ile-ludzi', w: ['ile+ludzi+swiecie|ziemi|=jest'], o: '🌍', n: 'zdziwienie', t: 'Na całej Ziemi mieszka ponad osiem miliardów ludzi! To ósemka i aż dziewięć zer. I nie ma dwóch takich samych osób.' },
   { id: 'balon', w: ['balon'], c: 1, o: '🎈', t: 'Balonik z helem unosi się, bo hel to gaz lżejszy od powietrza. A balonik nadmuchany buzią spada powolutku na podłogę.' },
   { id: 'banki', w: ['=banki|=banka|=banke+mydl|robi|okragl|puszcz|dlaczego'], c: 1, o: '🫧', t: 'Bańka to cieniutka skórka z wody i mydła, a w środku jest powietrze. Zawsze robi się okrągła, nawet gdy dmuchasz przez kwadracik!' },
-  { id: 'lustro', w: ['lustr|=odbicie'], c: 1, o: '🪞', t: 'Lustro odbija światło prosto do twoich oczu, dlatego widzisz siebie. Gdy podniesiesz prawą rękę, ktoś w lustrze podnosi tę po tej samej stronie. Sprawdź!' },
+  { id: 'lustro', w: ['lustr+odbija|widac|widze|dziala|=jak', 'lustr|=odbicie'], c: 1, o: '🪞', t: 'Lustro odbija światło prosto do twoich oczu, dlatego widzisz siebie. Gdy podniesiesz prawą rękę, ktoś w lustrze podnosi tę po tej samej stronie. Sprawdź!' },
   { id: 'papier', w: ['papier|=ksiazka|=ksiazke|=ksiazki+robi|powsta|skad|czego'], c: 1, o: '📄', t: 'Papier robi się z drewna. Rozdrabnia się je z wodą na papkę, a potem rozciąga cieniutko i suszy. Dlatego warto rysować po obu stronach kartki!' },
   { id: 'szklo', w: ['=szklo|=szkla|=szklanka|=szyba|=okna+robi|powsta|skad|czego'], c: 1, o: '🪟', n: 'zdziwienie', t: 'Szkło robi się z piasku! Mocno się go podgrzewa, aż zrobi się płynny jak miodek, a potem nadaje mu się kształt i studzi.' },
   { id: 'cukier', w: ['=cukier|=cukru+robi|powsta|skad|czego|bierz'], c: 1, o: '🍬', t: 'W Polsce cukier robi się z buraków cukrowych, które rosną w polu. Słodkie rzeczy są pyszne, ale ząbki wolą, kiedy jemy ich mało.' },
@@ -545,7 +545,7 @@ export const KARTY = [
   { id: 'obiad', w: ['kiedy|=co|co bedzie|o ktorej+obiad|kolacj|sniadani|deser|podwieczor'], o: '🍲', t: 'Tego nie wiem, bo nie widzę twojej kuchni. Zapytaj kogoś dorosłego, co dobrego się szykuje. Mój brzuszek obstawia pierożki!' },
   { id: 'youtube', w: ['youtub|tiktok|netflix|roblox|minecraft|kreskowk|=telewizor|telewizj|=gre|=gry|filmik+wlacz|pokaz|pusc|zainstaluj|chce|obejrz', '=wlacz|=pokaz|=pusc|obejrzec|obejrzymy+=film'], z: 1, o: '🎬',
     t: 'Nie umiem włączać filmików ani gier, bo mam tylko łapki do machania. Za to pokażę ci globus i zwierzaki, opowiem bajeczkę albo zadam zagadkę!' },
-  { id: 'nie-mam-obrazka', w: ['=pokaz|=pokazesz|=narysuj|=namaluj|=narysujesz+=mi|=nam|zdjeci|obrazek', '=narysuj|=rysuj|=namaluj|=pokaz'], z: 1, o: '🎨',
+  { id: 'nie-mam-obrazka', w: ['=pokaz|=pokazesz|=narysuj|=namaluj|=narysujesz+=mi|=nam|zdjeci|obrazek', '=narysuj|=rysuj|=namaluj|=pokaz'], bez: 'tancz|taniec|skaczesz|podskak|machasz|cieszysz|spiewasz|=umiesz', z: 1, o: '🎨',
     t: 'Tego obrazka nie mam, a rysuję tylko w wyobraźni. Za to mogę pokazać ci zwierzaki, pojazdy, flagi i cały globus!' },
   { id: 'chory', w: ['=jestem+chory|=chora|przeziebion', 'mam+=katar|kaszel|=grype|=ospe'], bez: 'dlaczego|czemu|=skad|po co', max: 7, n: 'troska', uczucia: 1, o: '🍵',
     t: 'Ojej, dużo zdrówka! Odpoczywaj pod kocykiem i mów mamie albo tacie, jak się czujesz. Kicham czasem od mąki, więc wiem, jak to jest. Apsik!' },
@@ -608,6 +608,8 @@ export const KARTY = [
     t: 'Oj, to chyba czas odpocząć. Odłóż tablecik, napij się wody i wtul się w kocyk. Pandy uwielbiają drzemki!' },
   // ------------------------------------------------------------------ zwykła wiedza: kto wymyślił, jak działa, skąd się bierze (ogolne.js)
   ...ogolne(NIE_LUDZIE),
+  // ------------------------------------------------------------------ szkoła: części mowy, ułamki, budowa rośliny, województwa (szkolne.js)
+  ...SZKOLNE,
 ];
 
 const ROZMOWKI_CZAPKA = 'Mam ją na święta! Jest mięciutka, czerwona i ma biały pomponik, który łaskocze mnie w uszko. Hihihi!';
@@ -681,13 +683,13 @@ export const O_MNIE = [
   { id: 'moj-sekret', w: ['powiedz|zdradz|zdradzisz|masz|znasz|jaki+sekret|tajemnic'], n: 'smiech', g: 'chichot',
     t: 'Mój jedyny sekret jest taki, że podjadam pierożki, kiedy myślę, że nikt nie patrzy. Hihihi! Możesz to opowiedzieć wszystkim w domu!' },
   { id: 'chodzenie', w: ['=umiesz|potrafisz|pokaz|=jak+chodzi|chodzisz|spacerowa|pospacerowa', 'przejdz sie|pospaceruj|pochodz'], n: 'radosc', g: 'kiwnij', r: ['odchodzi', 'przychodzi'], t: 'Pewnie, że umiem! Patrz, przejdę się po moim pokoiku. Tup, tup, tup!' },
-  { id: 'podskok', w: ['podskocz|=skacz|poskacz|podskakuj', '=umiesz|potrafisz+skaka|podskakiwa'], n: 'radosc', g: 'podskok', r: 'radosc', t: 'Hop, hop, hop! Patrz, jak podskakuję!' },
+  { id: 'podskok', w: ['podskocz|=skacz|poskacz|podskakuj', '=pokaz|pokazesz|zobacz+skaczesz|podskakujesz|cieszysz', '=umiesz|potrafisz+skaka|podskakiwa'], n: 'radosc', g: 'podskok', r: 'radosc', t: 'Hop, hop, hop! Patrz, jak podskakuję!' },
   { id: 'fikolek', w: ['fikolk|=salto|zakrec|pokrec|przewrot'], n: 'smiech', g: 'podskok', t: 'Uwaga, robię fikołka! I raz, i... bęc! Utknąłem na okrągłym brzuszku. Hihihi! Na szczęście futerko jest mięciutkie.' },
-  { id: 'pomachaj', w: ['pomachaj|zamachaj|przywitaj sie'], n: 'radosc', g: 'pomachaj', t: 'Macham, macham, aż mi się słuchaweczki kołyszą! Hej!' },
+  { id: 'pomachaj', w: ['pomachaj|zamachaj|przywitaj sie', '=pokaz|pokazesz|umiesz|potrafisz+machasz|machac|pomachac'], n: 'radosc', g: 'pomachaj', t: 'Macham, macham, aż mi się słuchaweczki kołyszą! Hej!' },
   { id: 'smieszne-przezwiska', w: ['=jestes+=kupa|=kupka|kupsk|smierdz|burak|ziemniak|kartofel|=jajo|pierdz'], z: 1, n: 'smiech', g: 'chichot', t: 'Hihihi! Sprawdzałem w lustrze i wyszło, że jednak jestem Pandziczkiem. Ale masz pomysły!' },
   { id: 'spiewaj', w: ['zaspiewa|spiewa|piosenk'], n: 'smiech', g: 'podskok',
     t: 'La, la, la! Bambus rośnie hen, do nieba, więcej w życiu mi nie trzeba. Tylko brzuszek burczy: burr! Bo pierożków zjadłbym sznur!' },
-  { id: 'taniec', w: ['zatancz|potancz|tancz|=taniec'], bez: '=tancze|tanczyl|zatanczyl|tancerk', n: 'smiech', g: 'podskok', r: 'taniec',
+  { id: 'taniec', w: ['zatancz|potancz|tancz|=taniec', '=pokaz|pokazesz|umiesz|potrafisz|mozesz|chce|zobacz+tancz|=taniec|zatancz'], bez: '=tancze|tanczyl|zatanczyl|tancerk', n: 'smiech', g: 'podskok', r: 'taniec',
     t: 'Uwaga, tańczę! Raz w lewo, raz w prawo i hop! Oby łapki mi się nie poplątały. Hihihi! Patrz!' },
   { id: 'twoj-przyjaciel', w: ['twoj|twoi+przyjaciel|koleg', 'masz+przyjaciol|koleg'], n: 'radosc',
     t: 'Mam mnóstwo bajkowych kolegów, na przykład pluszowego zajączka z mojego pokoiku. A ty masz obok siebie prawdziwych ludzi i to jest najfajniejsze!' },
@@ -704,10 +706,10 @@ export const GRZECZNOSCI = [
     'Już śpiewam! Wśród nocnej ciszy głos się rozchodzi: wstańcie, pasterze, Bóg się wam rodzi! Czym prędzej się wybierajcie, do Betlejem pospieszajcie, przywitać Pana.',
     'La, la, la! Przybieżeli do Betlejem pasterze, grają skocznie Dzieciąteczku na lirze. Chwała na wysokości, chwała na wysokości, a pokój na ziemi!',
     'Ta jest cichutka, jak kołysanka. Lulajże, Jezuniu, moja perełko, lulaj, ulubione me pieścidełko. Lulajże, Jezuniu, lulajże, lulaj, a ty go, Matulu, w płaczu utulaj.'] },
-  { id: 'wierszyk-swieta', w: ['wierszyk|=wiersz|rymowank|wyliczank+choin|swieta|swiat|swiatecz|mikolaj|=zima|=zimie|zimow|snieg|wigili|balwan|gwiazdk'], bez: 'musze|nauczyc|nauczyl|zadan|=mam|=ucze|=cwicze|=cwiczymy|przedstawien|napisal|dostal|=znam|=umiem|=mowilam|=mowilem', max: 10, n: 'smiech', g: 'podskok', o: '🎄', wprost: 1, t: [
+  { id: 'wierszyk-swieta', w: ['wierszyk|=wiersz|rymowank|wyliczank+choin|swieta|swiat|swiatecz|mikolaj|=zima|=zimie|zimow|snieg|wigili|balwan|gwiazdk'], bez: 'musze|nauczyc|nauczyl|zadan|zadal|=pamiec|=mam|=ucze|=cwicze|=cwiczymy|przedstawien|napisal|dostal|=znam|=umiem|=mowilam|=mowilem', max: 10, n: 'smiech', g: 'podskok', o: '🎄', wprost: 1, t: [
     'Stoi w kącie choineczka, na niej gwiazdka i wstążeczka. A pod spodem, cicho, sza! Kto tam chrupie piernik? Ja!',
     'Prószy, prószy śnieżek biały, już się domki pochowały. Bałwan kichnął: a psik, psik! A marchewkę zjadł mu dzik!'] },
-  { id: 'wierszyk', w: ['wierszyk|=wiersz|rymowank|wyliczank'], bez: 'musze|nauczyc|nauczyl|zadan|=mam|=ucze|=cwicze|=cwiczymy|przedstawien|napisal|dostal|=znam|=umiem|=mowilam|=mowilem|co to|po co', max: 7, n: 'smiech', g: 'podskok', o: '📜', wprost: 1, t: [
+  { id: 'wierszyk', w: ['wierszyk|=wiersz|rymowank|wyliczank'], bez: 'musze|nauczyc|nauczyl|zadan|zadal|=pamiec|=mam|=ucze|=cwicze|=cwiczymy|przedstawien|napisal|dostal|=znam|=umiem|=mowilam|=mowilem|co to|po co', max: 7, n: 'smiech', g: 'podskok', o: '📜', wprost: 1, t: [
     'Idzie panda przez polankę, niesie w łapkach filiżankę. Hop przez korzeń, hop przez płotek, resztę mleka wypił kotek!',
     'Burczy w brzuszku: bur, bur, bur! Zjadłbym pierogów cały sznur! Pierwszy, drugi, trzeci, czwarty, i już talerz mam wytarty!',
     'Pewien miś z miasteczka Łeba chciał dosięgnąć łapą nieba. Skoczył wyżej od sąsiada i usłyszał: kto tu spada? Na to miś: ja, jeśli trzeba!'] },

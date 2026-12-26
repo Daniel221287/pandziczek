@@ -18,6 +18,7 @@ import { uchoTelefonu } from './ucho.js';
 import { laczeTelefonu } from './lacze.js';
 import { odRodzica } from './poczta.js';
 import { bambus } from './bambus.js';
+import { figura } from './figury.js';
 
 const $ = (id) => document.getElementById(id), spij = (ms) => new Promise((r) => setTimeout(r, ms));
 export const el = (znacznik, wlasnosci = {}, ...dzieci) => { const e = Object.assign(document.createElement(znacznik), wlasnosci); e.append(...dzieci); return e; };
@@ -67,7 +68,9 @@ function pokazRysunek(o) {
 /** Ważne dni jako kartki ze zdzieranego kalendarza. */
 function pokazKartki(l) { const r = $('rysunek'), nisko = innerHeight < 460; r.className = l.length > 2 || nisko ? 'kartki duzo' : 'kartki'; r.hidden = !l.length; r.replaceChildren(...l.slice(0, nisko ? 2 : 4).map((k) => el('span', {}, el('span', { className: 'kartka' }, el('i', { textContent: k.gora }), el('b', { textContent: k.srodek })), el('span', {}, el('span', { textContent: k.co }), el('small', { textContent: k.kiedy }))))); dymek(); }
 /** Szkolna tablica: zagadki, szyfry, zadania i prośby do AI. */
-function pokazTablice(w) { const r = $('rysunek'); r.className = 'tablica'; r.hidden = !w.length; r.replaceChildren(...w.map(([styl, t]) => el('span', { className: styl, textContent: t }))); ozdob(r); dymek(); }
+function pokazTablice(w) { const r = $('rysunek'); r.className = w.filter(([s]) => s === 'klocek').length > 9 ? 'tablica gesta' : 'tablica'; r.hidden = !w.length; r.replaceChildren(...w.map(([styl, t]) => el('span', { className: styl, textContent: t }))); ozdob(r); dymek(); }
+/** Trójkąt, kwadrat albo kula narysowane kredą, z nazwą pod spodem. */
+function pokazFigure(e) { const s = figura(e.figura, e.nazwa), r = $('rysunek'); if (!s) return pokazRysunek(null); r.className = 'tablica z-figura'; r.hidden = false; r.replaceChildren(s, ...(e.nazwa ? [el('span', { className: 'male', textContent: e.nazwa })] : [])); dymek(); }
 /** Pieczątki za misje. Każdą można dotknąć i zagrać; zrobione poznaje się po ptaszku, nie tylko po kolorze. */
 function pokazPieczatki(l) {
   const r = $('rysunek'); r.className = 'pieczatki'; r.hidden = !l.length;
@@ -86,7 +89,7 @@ function pokazObraz(o) {
 /** To, co w dymku nad tekstem: globus, flaga, porównanie, obrazek, kartki z kalendarza, tablica albo pieczątki. */
 function pokazEkran(o) {
   const e = o.ekran || {}; if (/^(globus|flaga|porownanie)$/.test(e.typ)) return pokazObraz(o); bezObrazu();
-  if (e.typ === 'kalendarz') pokazKartki(e.wpisy); else if (e.typ === 'tablica') pokazTablice(e.wiersze); else if (e.typ === 'pieczatki') pokazPieczatki(e.lista);
+  if (e.typ === 'kalendarz') pokazKartki(e.wpisy); else if (e.typ === 'tablica') pokazTablice(e.wiersze); else if (e.typ === 'figura') pokazFigure(e); else if (e.typ === 'pieczatki') pokazPieczatki(e.lista);
   else { pokazRysunek(e.typ === 'pamiec' && !e.ms ? e.obrazki : o.obrazek); if (e.typ === 'obrazek') { $('rysunek').classList.add('wielki'); dymek(); } }
 }
 const dymek = () => { $('dymek').hidden = S.stan === 'spi' || ($('rysunek').hidden && ($('tekst').hidden || !$('tekst').textContent)); uloz(); };
@@ -291,7 +294,7 @@ async function wejdz() { ustaw('czeka'); const nr = nowaTura(); S.wchodzi = true
 export async function obudz() {
   glos.odblokuj(); if (pierwszyRaz()) return poznanie(); if (S.pol.stan.stan !== 'aktywna') { if (!S.pol.bezPinu) return dorosly.otworz(); try { await S.pol.sesja('start', ust().limitMin); } catch { return dorosly.otworz(); } }
   poznaje(false); S.obudzony = true; S.uzycia = 0; czuwaj(true); $('cisza').hidden = true; S.postac.stan('czeka'); zegar(); if (!(await wejdz()) || !S.obudzony) return;
-  zapytaj({ co: 'start' }); setTimeout(() => { wczytajObraz(); S.postac.wczytajRuchy('radosc', 'pokazuje', 'taniec', 'odchodzi'); }, 2500);
+  const nazwa = S.naStart || ''; S.naStart = ''; zapytaj(nazwa ? { co: 'start', nazwa } : { co: 'start' }); setTimeout(() => { wczytajObraz(); S.postac.wczytajRuchy('radosc', 'pokazuje', 'taniec', 'odchodzi'); }, 2500);
 }
 let wstTimer = 0; export function wstazka(t, ms = 0) { clearTimeout(wstTimer); $('wstazka').textContent = t; $('wstazka').hidden = !t; if (ms) wstTimer = setTimeout(() => { $('wstazka').hidden = true; }, ms); }
 
@@ -340,7 +343,7 @@ function brzuszek() {
 }
 
 const rodzic = odRodzica({ S, el, glos, odegraj, nowaTura, pokazWybor, ustaw, zapytaj, zasnij, obudz, opisSnu, uloz, wstazka, pisanie, podswietl, maMikrofon, schowajPolke, czuwaj });
-const dorosly = podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasnij, schowajPowazne, zamkniete: () => { if (S.poznaje && S.pol.stan.stan !== 'aktywna') zasnij(); }, wstazka, glos, zegar, WYDANIE, IOS, zIkonki, Sam, start: polaczSie });
+const dorosly = podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasnij, schowajPowazne, zamkniete: () => { if (S.poznaje && S.pol.stan.stan !== 'aktywna') zasnij(); }, wstazka, glos, zegar, WYDANIE, IOS, zIkonki, Sam, start: polaczSie, poprosZabawe: (nazwa) => { nowaTura(); zapytaj({ co: 'zabawa', nazwa }); } });
 
 function obsluga() {
   wczytajObrazki(); for (const e of document.querySelectorAll('.obr')) ozdob(e);

@@ -58,7 +58,7 @@ export const NA_EKRANIE_DE = {                                                  
 /** Zabawy na półce. Klucze jak w ikony.js. */
 /** Nazwy działów półki. */
 export const DZIALY_DE = { rozmowa: 'Plaudern', glowa: 'Knobeln', nauka: 'Lernen', swiat: 'Die Welt', dzien: 'Mein Tag', polski: 'Polnisch sprechen' };
-export const POLKA_DE = { globus: 'Globus', rekordy: 'Rekorde', rozmowki: 'Gespräche', slowka: 'Wörter', pogaduchy: 'Plaudern', bajka: 'Märchen', zagadka: 'Rätsel', odglosy: 'Tiere', liczymy: 'Rechnen', coumiem: 'Mein Können', literki: 'Buchstaben', uczucia: 'Gefühle', pamiec: 'Merkspiel', ciekawostka: 'Wusstest du?', angielski: 'Englisch', wyzwanie: 'Aufgabe', zart: 'Witze', oddech: 'Atmen', odcinki: 'Folgen', kalendarz: 'Kalender', misje: 'KI-Schule', prawda: 'Stimmt das?', lamiglowka: 'Knobeln', szyfr: 'Geheimschrift' };
+export const POLKA_DE = { nauka: 'Mein Lernplan', globus: 'Globus', rekordy: 'Rekorde', rozmowki: 'Gespräche', slowka: 'Wörter', pogaduchy: 'Plaudern', bajka: 'Märchen', zagadka: 'Rätsel', odglosy: 'Tiere', liczymy: 'Rechnen', coumiem: 'Mein Können', literki: 'Buchstaben', uczucia: 'Gefühle', pamiec: 'Merkspiel', ciekawostka: 'Wusstest du?', angielski: 'Englisch', wyzwanie: 'Aufgabe', zart: 'Witze', oddech: 'Atmen', odcinki: 'Folgen', kalendarz: 'Kalender', misje: 'KI-Schule', prawda: 'Stimmt das?', lamiglowka: 'Knobeln', szyfr: 'Geheimschrift' };
 export const PODPISY_DE = [
   ['Ojej, nie dosłyszałem. Powiedz jeszcze raz, troszkę głośniej!', 'Oje, das habe ich nicht verstanden. Sag es noch einmal, ein bisschen lauter!'],
   ['Hmm, słuchaweczki mi się zsunęły. Powtórzysz jeszcze raz?', 'Hm, meine Kopfhörer sind verrutscht. Sagst du es noch einmal?'],
