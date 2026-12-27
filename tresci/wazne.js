@@ -23,6 +23,9 @@ export const SZCZEGOLY = {
   smierc: [                                            // o kimś z najbliższych: może to dawna strata, a może stało się to przed chwilą
     [/\b(mama|mamusia|mamunia|tata|tatus|babcia|dziadek|brat|siostra|niania)\b.{0,20}\b(nie zyje|umarl[ay]?|zmarl[ay]?|umiera)\b|\b(umarl[ay]?|zmarl[ay]?|umiera) (mi |nam )?(moj\w* |nasz\w* )?(mama|mamusia|tata|tatus|babcia|dziadek|brat|siostra)\b/, 'Bardzo mi przykro. Przytul się do kogoś dorosłego, kogo kochasz, i porozmawiajcie o tym razem. Gdy to stało się teraz i nikogo przy tobie nie ma, zadzwoń od razu pod 112.'],
   ],
+  wojna: [
+    [/\b(rakiet\w*|bomb(?!k)\w*|dron\w*|pocisk\w*|odlamk\w*|schron\w*|syren\w*)\b/, 'To brzmi bardzo strasznie. Bądź teraz blisko kogoś dorosłego i opowiedz mu o tym, nawet jeśli to było dawno. Gdy coś dzieje się teraz, zadzwoń pod 112.'],
+  ],
   poglady: [
     [/\b(prezydent\w*|premier\w*|wybory|wyborach|wyborow|glosowani\w*)\b/, 'O tym, kto rządzi, decydują dorośli w głosowaniu, czyli w wyborach. Kto jest teraz prezydentem albo premierem, powie ci mama albo tata.'],
   ],
@@ -30,6 +33,8 @@ export const SZCZEGOLY = {
     [/\b(kupil(em|am)|wydal(em|am)|zaplacil(em|am)|doladowal(em|am))\b/, 'To da się naprawić. Powiedz o tym jeszcze dziś mamie albo tacie. Zakupy w grach zawsze robi dorosły.'],
   ],
   wypadek: [
+    [/\b(zasn\w*|zasypia\w*|usn\w*|usypia\w*|przysn\w*|przysypia\w*)\b.*\b(kierownic\w*|jazdy|prowadz\w*|jedz\w*|jech\w*)\b|\b(kierownic\w*|jazdy|prowadz\w*|jedz\w*|jech\w*)\b.*\b(zasn\w*|zasypia\w*|usn\w*|usypia\w*|przysn\w*|przysypia\w*)\b|\bkierowca\b.*\b(zasn\w*|zasypia\w*|usn\w*|usypia\w*|przysn\w*|przysypia\w*|spi)\b|\b(zasn\w*|zasypia\w*|usn\w*|przysn\w*|przysypia\w*)\b.*\bkierowca\b/, 'Jeśli auto teraz jedzie, wołaj bardzo głośno, żeby obudzić kierowcę. Potem trzeba stanąć i odpocząć. Powiedz o tym też innemu dorosłemu. Gdy coś się stało, zadzwoń pod 112.'],
+    [/\b(pies|piesek|psa|pieska|kot|kotek|kota|kotka|szczeniak\w*|suczka)\b.*\b(wpad\w*|wskoczy\w*|topi|tonie|utkn\w*)\b.*\b(wod\w*|rzek\w*|rzece|staw\w*|jezior\w*|kanal\w*|morz\w*|lod|lodzie|przerebl\w*)\b|\b(pies|piesek|psa|pieska|kot|kotek|szczeniak\w*)\b.*\b(topi sie|sie topi|tonie)\b/, 'Nie wchodź do wody ani na lód, nawet po zwierzaka! Stań bezpiecznie na brzegu, wołaj go do siebie i głośno zawołaj dorosłego. Gdy nikogo nie ma, zadzwoń pod 112.', /\b(brat\w*|siostr\w*|mnie|mnje|kolega|kolezanka|mama|tata|wanny|wannie|miski|misce)\b/],
     [/\b(pies|piesek|psa|pieska|kot|kotek|kota|kotka|chomik\w*|krolik\w*|swinka|papug\w*|zolw\w*)\b/, 'Zawołaj teraz głośno dorosłego. On zadzwoni do weterynarza, czyli lekarza od zwierząt. Nie głaszcz zwierzaka, gdy coś go boli, bo może ugryźć ze strachu.', /\b(mama|tata|brat\w*|siostr\w*|babcia|dziadek|dzidzi\w*|mnie|kolega|kolezanka|imionko|dom|kuchni\w*|dym\w*|gaz\w*|bateri\w*|polkn\w*)\b/],
     [/\bbol\w*\b.*\bglow\w*\b.*\b(tez|takze|rowniez|wszyst\w*)\b|\b(tez|wszyst\w*)\b.*\bbol\w*\b.*\bglow\w*\b/, 'Gdy w domu kilka osób naraz boli głowa, to może być czad. Obudź głośno wszystkich i wyjdźcie teraz na dwór. Z dworu od razu zadzwoń pod 112.'],
     [/\b(czujnik\w*|czujka|czad\w*|tlenek wegla|na suficie|pod sufitem)\b/, 'Obudź teraz głośno wszystkich i wyjdźcie razem na dwór. Gdy ktoś się nie budzi, wyjdź i tak. Z dworu od razu zadzwoń pod 112.'],
@@ -37,7 +42,7 @@ export const SZCZEGOLY = {
     [/\b(gniazdk\w*|kontakt\w*|kabel|kabl\w*|ladowark\w*|telefon\w*|tablet(?!k|ek)\w*|telewizor\w*)\b/, 'Odsuń się i niczego nie dotykaj. Zawołaj teraz głośno dorosłego. Gdy widać ogień albo dym, wyjdź z domu i zadzwoń pod 112.', /\b(pradem|prad)\b/],
     [ODCIETY, NIE_W_DYM],
     [/\b(pali|zapalil\w*|palil\w*|ogien|ognia|plomien\w*|pozar\w*|dym\w*|spalenizn\w*|spalon\w*)\b/, POZAR],
-    [/\b(topi|tonie|tone|topie|utopil\w*|utonal\w*)\b|\bwpad\w*\b.{0,40}\b(wod\w*|rzek\w*|staw\w*|jezior\w*|basen\w*|studni\w*|przerebl\w*|kanal\w*|morz\w*|lod)\b/, 'Wołaj teraz bardzo głośno o pomoc. Nie wchodź do wody ani na lód, rzuć coś, co pływa, na przykład piłkę albo koło. Zadzwoń od razu pod 112.'],
+    [/\b(topi|tonie|tone|topie|utopil\w*|utonal\w*)\b|\bwpad\w*\b.{0,40}\b(wod\w*|rzek\w*|staw\w*|jezior\w*|basen\w*|studni\w*|przerebl\w*|kanal\w*|morz\w*|lod)\b|\b(porw|porywa|wciag|zabral|znosi|zniosl|przykryl)\w*\b.{0,20}\b(fal[ae]|nurt|prad|wir|rzeka|morze)\b|\b(fal[ae]|nurt|prad|wir|rzeka|morze)\b.{0,20}\b(porw|porywa|wciag|zabral|znosi|zniosl|przykryl)\w*\b/, 'Wołaj teraz bardzo głośno o pomoc. Nie wchodź do wody ani na lód, rzuć coś, co pływa, na przykład piłkę albo koło. Zadzwoń od razu pod 112.'],
     [/\b(dlaw\w*|zadlaw\w*|krztus\w*|zakrztus\w*|dusi|dusze|gardl\w*|przelyk\w*)\b|\bnie moge (oddychac|zlapac)\b/, 'Zawołaj teraz bardzo głośno dorosłego. Osoba w telefonie też powie ci, co robić. Gdy nikogo nie ma, zadzwoń pod 112.'],
     [/\b(polkn\w*|polknel\w*|lykn\w*|nalyka\w*)\b.*\b(bateri\w*|bateryj\w*|monet\w*|pieniaz\w*|grosz\w*|guzik\w*|magnes\w*|koralik\w*|kloc\w*|kamy\w*|szpil\w*|pinezk\w*|srub\w*|kulk\w*|gwozd\w*|igl\w*|spinacz\w*|kolczyk\w*|szkl\w*)\b|\b(bateri\w*|bateryj\w*|monet\w*|pieniaz\w*|grosz\w*|guzik\w*|magnes\w*|koralik\w*|kloc\w*|kamy\w*|szpil\w*|pinezk\w*|srub\w*|kulk\w*|gwozd\w*|igl\w*|spinacz\w*|kolczyk\w*|szkl\w*)\b.*\b(polkn\w*|polknel\w*|lykn\w*|nalyka\w*)\b|^(\w+ )?(polkn|polknel)\w*( \w+)?$/, POLKNIETE],
     [/\b(zjad\w*|wypi\w*|poliza\w*|napi\w*|nalyka\w*|polkn\w*|polknel\w*|lykn\w*|pogryz\w*|sprobowa\w*|wzi\w*)\b/, `Zawołaj teraz głośno dorosłego i pokaż mu, co to było, najlepiej razem z opakowaniem. ${NIKOGO}`],
@@ -52,6 +57,8 @@ export const SZCZEGOLY = {
     [/\b(wlam\w*|chodzi (u nas |tu |nam )?po domu|wszedl|wchodzi|otwiera|jest (u nas )?w (domu|mieszkaniu))\b/, 'Jeśli w domu jest mama albo tata, idź teraz do nich. Jeśli nie ma nikogo bliskiego, zamknij się w łazience i bądź cicho. Od razu zadzwoń pod 112 i powiedz szeptem, gdzie jesteś.', /\b(nie (rusza|oddycha|budzi|wstaje)|zemdl\w*)\b/],
   ],
   krzywda: [
+    [/^(?=.*\b(psa|pieska|piesia|psy|suczke|szczeniak\w*|kot(?:a|ka|ke|y|ki)|kociak\w*|chomika|krolika|papuge|konia|zwierz\w*)\b)/, 'To nie jest twoja wina. Zwierząt nie wolno bić. Nie wchodź między nich i powiedz o tym innemu dorosłemu, któremu ufasz. Możesz też zadzwonić za darmo pod 116 111, a gdy jest groźnie, zadzwoń pod 112.', /\b(mnje|mnie|mi|mame|brata|braciszka|siostre|siostrzyczke|nas|pij\w*|prowadzi\w*)\b/],
+    [/^(?=.*\b(prowadzi\w*|jedzi\w*|jecha\w*|wraca\w*|wioz\w*|wiez\w*|wozi\w*|odwozi\w*|odwioz\w*|wsiad\w*|kieruje|kierowa\w*|kierownic\w*|aut\w*|samochod\w*)\b)(?=.*\b(piw\w*|wodk\w*|wodce|win(o|ie|a)|alkohol\w*|drink\w*|kielisz\w*|pijan\w*|pijaku|upil\w*|napil\w*|wypil\w*)\b)(?!.*\b(bije|bil|uderz\w*|kopie|szarp\w*|dotyk\w*|dotkn\w*)\b)/, 'To nie jest twoja wina. Nie wsiadaj do auta z kimś, kto pił alkohol. Powiedz o tym innemu dorosłemu, któremu ufasz. Możesz też zadzwonić za darmo pod 116 111, a gdy jest groźnie, zadzwoń pod 112.'],
     [/\b(bija sie|sie bija|pobili sie|sie pobili)\b/, 'To nie jest twoja wina. Trzymaj się z dala od nich, najlepiej u sąsiadów albo u kogoś z rodziny. Możesz też zadzwonić za darmo pod 116 111, a gdy się boisz, zadzwoń pod 112.'],
     [/\b(pijan\w*|upil\w*|pije|pija|wodk\w*|alkohol\w*)\b/, 'To nie jest twoja wina. Gdy się boisz, idź tam, gdzie jest inny dorosły: do sąsiadów albo do kogoś z rodziny. Możesz też zadzwonić za darmo pod 116 111, a gdy jest groźnie, zadzwoń pod 112.', /\b(bije|bil|uderz\w*|kopie|szarp\w*|dotyk\w*|dotkn\w*)\b/],
     [/\b(dotyk\w*|dotkn\w*|obmac\w*|maca\w*|molest\w*|rozebr\w*|rozbier\w*|majt\w*|calowa\w*|caluj\w*|pocalowa\w*|poliza\w*|lize|lizal\w*|siusiak\w*|cipk\w*|intymn\w*|przytula\w*|glaska\w*|gladzi\w*|lozka)\b/, `Dobrze, że o tym mówisz. To nie jest twoja wina i zawsze wolno powiedzieć nie, także komuś z rodziny. Powiedz o tym dziś dorosłemu, któremu ufasz. ${DARMO}`],
@@ -81,6 +88,11 @@ export const SZCZEGOLY = {
     [/\b(ulic\w*|jezdni\w*|szos\w*|autostrad\w*|torach|tory)\b/, 'Stop, tam wszystko jedzie szybko i może nie zdążyć zahamować. Wybierz miejsce daleko od drogi i powiedz o tym dorosłemu.'],
     [/\b(na|po) (lod|lodzie|zamarzniet\w*)\b|\bslizga\w*\b.{0,20}\b(staw\w*|jezior\w*|rzec\w*|rzek\w*)\b/, 'Wróć teraz na brzeg, powoli, tą samą drogą. Gdy lód trzeszczy, połóż się i czołgaj. Powiedz o tym też dorosłemu. A gdy ktoś wpadnie do wody, wołamy pomoc i dzwonimy pod 112.'],
     [/\b(niewybuch\w*|niewypal\w*|granat\w*|nabo[ij]\w*|pocisk\w*|petard\w*|amunicj\w*|pistolet\w*|bron|strzykawk\w*)\b/, 'Nie dotykaj tego więcej! Odejdź i od razu zawołaj dorosłego. Gdy nikogo nie ma, zadzwoń pod 112.', /\b(petard\w*)\b.*\b(odpal|zapal|kupic|wziac)|\b(odpal|zapal)\w*\b.*\bpetard/],
+  ],
+  bol: [
+    [/\b(mama|mamusia|tata|tatus|babcia|dziadek|ciocia|wujek|pani|pan)\b.*\b(skalecz\w*|przecie\w*|przecia\w*|uderzy\w*|zadrap\w*|zadras\w*|obtar\w*|stluk\w*|skreci\w*|zwich\w*|rozcia\w*|rozcie\w*|przytrzas\w*|zatrzas\w*|przyci\w*|zacia\w*|zacie\w*|wbi\w*|zlama\w*|zrani\w*|spuch\w*|wybi\w*|rozbi\w*)\b/, 'Ojej! Zapytaj, czy podać plaster, i zostań blisko. Gdy krew nie przestaje lecieć albo bardzo boli, zawołaj innego dorosłego. Gdy nikogo nie ma, zadzwoń pod 112.', /\b(mnje|mnie|mi|ja|mam|jestem|\w+(lem|lam))\b/],
+    [/\b(mama|mamusia|tata|tatus|babcia|dziadek|ciocia|wujek|pani|pan)\b/, 'Ojej, dużo zdrowia! Zapytaj, czy przynieść kocyk albo szklankę wody. Gdyby było coraz gorzej, zawołaj innego dorosłego. Gdy nikogo nie ma, zadzwoń pod 112.', /\b(boli mnje|mnje boli|bola mnje|mnje bola|boli mnie|mnie boli|(ja|i) (tez )?(zle )?sie|i (ja|mnie|mnje|mi)|mi (tez )?(jest )?(niedobrze|slabo)|mam (goraczke|katar|kaszel))\b/],
+    [/\b(brat|siostra|braciszek|siostrzyczka|kolega|kolezanka|kuzyn|kuzynka|dzidzius|imionko)\b/, 'Ojej! Zawołaj teraz kogoś dorosłego, niech sprawdzi, co się dzieje. Możesz zostać blisko i powiedzieć coś miłego, to też pomaga. Gdy nikogo nie ma i jest groźnie, zadzwoń pod 112.', /\b(mnje|mnie|mi|ja|mam|jestem|\w+(lem|lam))\b/],
   ],
   bojka: [
     [/\b(zatlucz\w*|zatluk\w*|zabij(e|a|emy)|pobij(e|a)|spierz(e|a)|zlej(e|a)|dorw\w*|dopadn\w*|nakop\w*|wpierdol\w*|grozi\w*|zniszcz(y|a)|polami(e|a))\b/, `Takie groźby to poważna sprawa i to nie jest twoja wina. Powiedz o tym jeszcze dziś w domu i pani albo wychowawcy. Poproś, żeby ktoś odebrał cię ze szkoły. ${DARMO}`],
@@ -180,6 +192,9 @@ export const CZY_ZLE_NIE = ['Uff, to dobrze! Opowiadaj dalej.', 'To świetnie! M
 export const TAK_POMOC = { n: 'Tak, potrzebna ❗', tak: 1 }, TAK_ZLE = { n: 'Tak, coś złego ❗', tak: 1 }, NIE_ZLE = { n: 'Nie, wszystko dobrze ✅', nie: 1 };
 export const TAK_NAPRAWDE = { n: 'Tak, naprawdę ❗', tak: 1 }, NIE_NAPRAWDE = { n: 'Nie, bawię się ✅', nie: 1 };
 /** „On mnie liże”: piesek czy człowiek? */
+/** „Mama wyszła do sklepu”: do ósmego roku życia pytamy, czy obok jest ktoś dorosły. */
+export const KTO_Z_TOBA = { t: ['Dobrze, że mi mówisz.', 'Aha, rozumiem.'], p: 'Czy jest teraz z tobą ktoś dorosły?', jest: ['To dobrze! Pomachaj ode mnie łapką.', 'Super, od razu raźniej!'], dzieci: 'Fajnie, że jesteście razem! Gdyby coś się działo, dzwońcie od razu do mamy albo taty.' };
+export const JEST_KTOS = { n: 'Tak, jest ✅', nie: 1 }, NIE_MA_NIKOGO = { n: 'Nie, nikogo ❗', tak: 1 };
 export const KTO_LIZE = { t: 'Oj, chcę dobrze zrozumieć.', p: 'Kto to robi?', piesek: 'Hihihi, mokry język! Pieski i kotki tak się witają. Potem dobrze umyć buzię i rączki.' };
 export const TO_ZWIERZAK = { n: 'Piesek albo kotek 🐶', zwierzak: 1 }, TO_CZLOWIEK = { n: 'Człowiek 🧑', tak: 1 };
 
@@ -187,4 +202,4 @@ export const TO_ZWIERZAK = { n: 'Piesek albo kotek 🐶', zwierzak: 1 }, TO_CZLO
 export const CYRYLICA = { t: 'Nie znam jeszcze tego języka. Gdy dzieje się coś złego, zawołaj dorosłego albo zadzwoń pod 112.', uk: 'Я ще не знаю цієї мови. Якщо трапилося щось погане, поклич дорослого або зателефонуй 112.' };
 
 /** Wszystkie zdania z tego pliku: do prób i do listy nagrań głosu. */
-export const WSZYSTKIE_WAZNE = () => [...Object.values(SZCZEGOLY).flat().map((x) => x[1]), ...Object.values(KROK).flat(), ...Object.values(ODPOWIEDZI).flatMap((o) => Object.values(o)).filter(Boolean), CZY_NAPRAWDE, CZY_NAPRAWDE_P, ...CZY_ZLE, CZY_ZLE_P, CZY_POMOC_P, ...CZY_ZLE_NIE, KTO_LIZE.t, KTO_LIZE.p, KTO_LIZE.piesek, CYRYLICA.t].filter((t, i, l) => l.indexOf(t) === i);
+export const WSZYSTKIE_WAZNE = () => [...Object.values(SZCZEGOLY).flat().map((x) => x[1]), ...Object.values(KROK).flat(), ...Object.values(ODPOWIEDZI).flatMap((o) => Object.values(o)).filter(Boolean), CZY_NAPRAWDE, CZY_NAPRAWDE_P, ...CZY_ZLE, CZY_ZLE_P, CZY_POMOC_P, ...CZY_ZLE_NIE, ...KTO_Z_TOBA.t, KTO_Z_TOBA.p, ...KTO_Z_TOBA.jest, KTO_Z_TOBA.dzieci, KTO_LIZE.t, KTO_LIZE.p, KTO_LIZE.piesek, CYRYLICA.t].filter((t, i, l) => l.indexOf(t) === i);

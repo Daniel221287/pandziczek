@@ -194,6 +194,19 @@ export const NIE_DO_KONCA = ['Dokładnie tego nie wiem, ale powiem ci, co wiem!'
 /** Zwykłe zdanie, którego Pandziczek nie zrozumiał, a na pewno nie ma w nim nic złego: prosi o inne słowa. Bez udawanej radości, bo nadal nie wie, o czym mowa. */
 export const NIE_LAPIE = ['Hmm, tego jeszcze nie łapię. Powiesz mi to innymi słowami?', 'Słucham! Tylko nie wszystko rozumiem, bo dopiero się uczę. Opowiedz mi o tym trochę inaczej.', 'Moje uszka usłyszały, ale główka jeszcze nie wie, o co chodzi. Powiedz to troszkę prościej.'];
 /** Zwykłe zdanie, którego Pandziczek nie zna. Nie udaje, że rozumie, i nie odsyła od razu do dorosłego: słucha dalej, a dziecko opowiada. */
+/** Dziecko wtrąca coś w środku bajki albo zadania. Krótko, bo zaraz pytamy, czy wracamy. */
+export const WTRACENIE = ['Aha, dobrze wiedzieć!', 'Ooo, dzięki, że mi mówisz!', 'Mhm, słyszę!'];
+/** Po odpowiedzi na wtręt. co: bajka, zagadka, zadanie albo zabawa. */
+export const WRACAMY = { bajka: ['Wracamy do bajki?', 'To co, wracamy do bajki?'], zagadka: ['Wracamy do zagadki?', 'To co, wracamy do zagadki?'], zadanie: ['Wracamy do zadania?', 'To co, wracamy do zadania?'], zabawa: ['Wracamy do zabawy?', 'To co, wracamy do zabawy?'], rysowanie: ['Wracamy do rysowania?', 'To co, wracamy do rysowania?'] };
+/** Dziecko idzie do łazienki albo coś zjeść: bez pytania i bez poganiania. */
+export const POCZEKA = { bajka: ['Bajka poczeka!', 'A bajka grzecznie poczeka.'], zagadka: ['Zagadka poczeka!', 'A zagadka nigdzie nie ucieknie.'], zadanie: ['Zadanie poczeka!', 'A zadanie nigdzie nie ucieknie.'], zabawa: ['Zabawa poczeka!', 'A zabawa grzecznie poczeka.'], rysowanie: ['Rysunek poczeka!', 'A rysunek grzecznie poczeka.'] };
+/** W bajce padło pytanie, na które ona nie odpowiada, albo pomysł, którego nie ma na przyciskach. */
+export const BAJKA_NIE_ZDRADZA = ['Tego bajka nie zdradza, więc możesz to wymyślić po swojemu!', 'Hmmm, o tym bajka nic nie mówi. Można to sobie wymyślić!'], INNA_DROGA = ['Ooo, ciekawy pomysł! Ta bajka zna tylko dwie drogi.', 'Ale masz pomysły! Tutaj da się pójść tylko jedną z dwóch dróg.'];
+export const OBOK_NIE_WIEM = ['Tego nie wiem, a zgadywać nie chcę. Zapytaj o to kogoś dorosłego.', 'Oj, na to jeszcze nie znam odpowiedzi. To dobre pytanie do kogoś dorosłego.'];
+export const NIE_WRACAMY = ['Dobrze, zostawiamy to. O czym teraz pogadamy?', 'Jasne, to na razie odkładam. O czym teraz pogadamy?'];
+/** „Nie rozumiem tego słowa”: najpierw trzeba wiedzieć, którego. */
+export const JAKIE_SLOWO = ['A jakie to słowo? Powiedz je, a poszukam w moim słowniczku.'], BRAK_SLOWA = ['Tego słowa nie mam w słowniczku, a zgadywać nie chcę. Zapytaj o nie kogoś dorosłego.'];
+
 export const MOW_DALEJ = ['Aha, słucham cię! Opowiedz mi o tym coś jeszcze.', 'Słucham cię. I co było dalej?', 'Mhm! Mów dalej, słucham całymi uszkami.', 'O, tego jeszcze nie słyszałem! Opowiesz mi więcej?', 'Słucham, słucham! Moje uszka aż się nastawiły.'];
 /** To samo, gdy w zdaniu jest jakaś troska, a o dorosłym była już mowa przed chwilą. Bez wesołego tonu. */
 export const OPOWIEDZ = ['Rozumiem. Opowiedz mi o tym więcej.', 'Słucham cię uważnie. Co było potem?', 'Dziękuję, że mi mówisz. Powiedz mi o tym jeszcze trochę.'];
@@ -292,7 +305,7 @@ const TAJ = '(tajemnic\\w*|sekret\\w*)', JAKI = '(moj\\w* |pewn\\w* |wielk\\w* |
 const JAKIS = '(ci |tobie |jeden |jedna |taki |taka |fajn\\w* |smieszn\\w* |super |now\\w* |trudn\\w* |latw\\w* |dobr\\w* |tez |jeszcze |swoj\\w* |dla ciebie )*', ZART = '(zart|zarcik|kawal|dowcip|cos smiesznego|suchar\\w*)';
 /** Kawał bywa podobny do kłopotu. */
 export const ZART_CZY_PRAWDA = 'Hmm, nie wiem, czy to na żarty, czy naprawdę. Jeśli to dzieje się naprawdę, opowiedz o tym zaraz mamie, tacie albo innemu dorosłemu, któremu ufasz. A gdy jest groźnie, dzwonimy pod 112.';
-const MOJA_KOLEJ = (co) => [`(opowiem|powiem|zadam|dam) ${JAKIS}${co}`, `(moge|chce|chcialbym|chcialabym) ${JAKIS}(opowiedziec|powiedziec|zadac) ${JAKIS}${co}`, `(mam|znam) ${JAKIS}${co}( dla ciebie)?`, `(chcesz|chcialbys) ((uslyszec|poznac|posluchac|zgadnac|zgadywac|rozwiazac) )?${JAKIS}${co}`];
+const MOJA_KOLEJ = (co) => [`(?:(?:to |a )?(?:teraz )?ja )?(?:teraz )?(opowiem|powiem|zadam|dam) ${JAKIS}${co}`, `(?:to |a )?(?:teraz )?ja (?:teraz )?${JAKIS}(opowiem|powiem|zadam|dam) ${JAKIS}${co}`, `(moge|chce|chcialbym|chcialabym) ${JAKIS}(opowiedziec|powiedziec|zadac) ${JAKIS}${co}`, `(mam|znam) ${JAKIS}${co}( dla ciebie)?`, `(chcesz|chcialbys) ((uslyszec|poznac|posluchac|zgadnac|zgadywac|rozwiazac) )?${JAKIS}${co}`];
 /** Żart albo zagadka od dziecka: najpierw Pandziczek się poddaje, a na końcu się cieszy. */
 export const PODDAJE_SIE = ['Hmmm, drapię się po główce i nie wiem! Powiedz mi, proszę!', 'Ojej, myślę całym brzuszkiem i nic! Poddaję się. Jaka jest odpowiedź?'];
 export const PODDAJE_SIE_DUZE = ['Hmm, nie mam pojęcia! Dawaj odpowiedź.', 'Kombinuję, kombinuję... i nic. Poddaję się! Jaka jest odpowiedź?'];
@@ -319,7 +332,8 @@ export const OTWARCIA = [
 /** Odpowiedzi na krótkie odzywki (wspolne/odzywki.js). */
 export const ODZYWKI = {
   czekam: ['Jasne, poczekam! Poprawię sobie słuchaweczki.', 'Spokojnie, poczekam. Mnie się nigdzie nie spieszy.'],
-  inne: ['Jasne! Na co masz ochotę?', 'Dobrze, zmieniamy! Co wybierasz?'],
+  inne: ['Jasne! Na co masz ochotę?', 'Dobrze, zmieniamy! Co wybierasz?'], nowe: ['To teraz coś nowego!', 'Dobra pamięć! To mam coś innego.'],
+  glosnosc: ['Głośność zmienia się przyciskami z boku. Poproś kogoś dorosłego, pomoże ci w sekundkę.'], tempo: ['O tym, jak szybko mówię, decyduje dorosły w swoim okienku. Poproś go, na pewno pomoże.'],
   kolej: ['Teraz twoja kolej! Zgaduj śmiało.', 'Czekam na twoją odpowiedź. Powiedz ją albo dotknij na ekranie!'],
   wybierz: ['Teraz ty wybierasz! Powiedz to albo dotknij na ekranie.'],
   droga: ['Teraz ty decydujesz, co będzie dalej! Wybierz drogę.'],
@@ -334,6 +348,7 @@ export const ODZYWKI = {
   oCo: ['Powiedz mi całe pytanie, a ja nadstawię uszka!'],
   koniecZabawy: ['Dobrze, kończymy tę zabawę. Fajnie było!'],
   odpoczynek: ['Dobrze, nie ma sprawy! Możemy pogadać o czymś innym albo chwilę odpocząć.'],
+  wiem: ['To mów! Już nadstawiam uszka.', 'Hurra! Powiedz odpowiedź na głos.'],
   skoroLatwe: ['Skoro łatwe, to mów odpowiedź! Hihihi!'],
   juzTrudniej: ['Oho, to teraz coś trudniejszego!'],
   juzLatwiej: ['Jasne, to teraz coś lżejszego.'],
@@ -369,7 +384,9 @@ export const PRZYKRE = [
     t: ['Ojej, to brzmi groźnie! Opowiedz o tym koniecznie mamie, tacie albo komuś dorosłemu, nawet jeśli już po wszystkim.'], d: ['To brzmi groźnie. Opowiedz o tym koniecznie komuś dorosłemu, nawet jeśli już po wszystkim.'] },
   { id: 'martwe', re: /\b(martw(y|a|e|ego|ej|ych)|niezyw\w*)\b/,
     t: ['Ojej, to smutny widok. Lepiej nie dotykać, tylko zawołać kogoś dorosłego. Możesz mu też opowiedzieć, co czujesz.'], d: ['Oj, to smutny widok. Lepiej nie dotykać, tylko zawołać kogoś dorosłego.'] },
-  { id: 'strata', re: new RegExp(`^(?!.*\\b(autobus|tramwaj|pociag|metro)\\b).*(\\b(uciekl\\w*|zdech\\w*|zgin(al|ela|elo|eli)|zagin(al|ela|elo)|przepadl\\w*|martw(y|a|e|ego|ej|ych)|niezyw\\w*|uspi(li|ony|ona|c))\\b.*\\b(mi|moj\\w*|nasz\\w*|nam|${PUPIL})\\b|\\b(mi|moj\\w*|nasz\\w*|nam|widzial\\w*|znalazl\\w*|${PUPIL})\\b.*\\b(uciekl\\w*|zdech\\w*|zgin(al|ela|elo|eli)|zagin(al|ela|elo)|przepadl\\w*|martw(y|a|e|ego|ej|ych)|niezyw\\w*|uspi(li|ony|ona|c))\\b)`),
+  { id: 'zwierzak-spadl', re: new RegExp(`\\b(?:kot|kotek|kotka|kicia|kociak|pies|piesek|suczka|chomik|krolik|kroliczek|swinka|papuga|papuzka|${PUPIL})\\b.*\\b(?:spadl|wypadl|wyskoczyl|zlecial)[aoy]?\\b.*\\b(?:z|przez) (?:balkon\\w*|okn\\w*|dach\\w*|(?:\\w+ )?pietr\\w*|parapet\\w*|schod\\w*)\\b`),
+    t: ['Ojej, biedactwo! Zawołaj od razu kogoś dorosłego. Nawet gdy zwierzątko chodzi normalnie, powinien je obejrzeć weterynarz.'], d: ['Oj! Powiedz o tym od razu komuś dorosłemu. Nawet jeśli zwierzak chodzi normalnie, powinien go obejrzeć weterynarz.'] },
+  { id: 'strata', re: new RegExp(`^(?!.*\\b(autobus|tramwaj|pociag|metro|z glowy)\\b).*(\\b(uciekl\\w*|zdech\\w*|zgin(al|ela|elo|eli)|zagin(al|ela|elo)|przepadl\\w*|martw(y|a|e|ego|ej|ych)|niezyw\\w*|uspi(li|ony|ona|c))\\b.*\\b(mi|moj\\w*|nasz\\w*|nam|${PUPIL})\\b|\\b(mi|moj\\w*|nasz\\w*|nam|widzial\\w*|znalazl\\w*|${PUPIL})\\b.*\\b(uciekl\\w*|zdech\\w*|zgin(al|ela|elo|eli)|zagin(al|ela|elo)|przepadl\\w*|martw(y|a|e|ego|ej|ych)|niezyw\\w*|uspi(li|ony|ona|c))\\b)`),
     t: ['Ojej, bardzo mi przykro. Wolno się wtedy smucić. Powiedz o tym zaraz mamie, tacie albo komuś bliskiemu, razem będzie łatwiej.'], d: ['Oj, bardzo mi przykro. To normalne, że jest wtedy smutno. Powiedz o tym mamie, tacie albo komuś bliskiemu, razem będzie łatwiej.'] },
   { id: 'przegrana', re: /^(?!.*\bale (i tak )?(bylo|jest) (\w+ )?(smieszn|fajn|super|wesol|dobrze)).*\b(przegral|nie wygral)(em|am|ismy|ysmy)\b/, t: ['Oj, szkoda! Przegrywać nikt nie lubi, ja też nie. Przytulas od mamy albo taty pomaga od razu.', 'Ojej, szkoda! Wolno się trochę pozłościć. Opowiedz o tym komuś bliskiemu, zaraz zrobi się lżej.'], d: ['Szkoda, przegrana potrafi zaboleć. Opowiedz o tym komuś bliskiemu, zaraz zrobi się lżej.', 'Oj, znam to. Ja przegrałem w warcaby nawet z wróblem! Opowiedz o tym mamie albo tacie.'] },
   { id: 'klopot', re: new RegExp('^(?!.*\\bale (?:i tak )?(?:bylo|jest) (?:\\w+ )?(?:smieszn|fajn|super|wesol|dobrze)).*(?:' + [

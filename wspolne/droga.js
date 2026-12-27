@@ -1,7 +1,7 @@
 // „Droga Pandziczka”: rozmowa przy układaniu strzałek. Ekran (../droga.js) pokazuje planszę i chodzenie, uklada-droge.js układa plansze i liczy, dokąd prowadzi program,
 // a tu jest to, co Pandziczek mówi, który stopień wybiera i co widzi potem rodzic. Kolejność jest jak u programisty: plan, uruchomienie, poprawka.
 // Nic nie jest „źle”: Pandziczek staje i pyta, co zmienić. Nie ma gwiazdek, serii ani nagród za powrót.
-import { CELE, CO_DALEJ, DALEJ, DOTKNIJ_MNIE, JAK, KONIEC, MIEJSCA, NA_DZIS, PODPOWIEDZ, PO_NIEMIECKU, STANAL, STOI, UDALO, ZAMIAST_GRY, ZBIERA, ZNOWU } from '../tresci/droga.js';
+import { CELE, CO_DALEJ, DALEJ, DOTKNIJ_MNIE, JAK, KONIEC, MIEJSCA, NACISNIJ, NA_DZIS, PODPOWIEDZ, PO_NIEMIECKU, STANAL, STOI, UDALO, ZAMIAST_GRY, ZBIERA, ZNOWU } from '../tresci/droga.js';
 import { W_DRODZE } from '../tresci/program.js';
 import { ile, odczytaj, plansza, podpowiedz, przebieg, STOPNIE, zapisz } from './uklada-droge.js';
 import { wyniki } from './nauka.js';
@@ -93,6 +93,7 @@ export const zamiastGry = (m) => m.mow(ZAMIAST_GRY, { zrodlo: 'droga', nastroj: 
 /** Słowa w trakcie układania: „koniec”, „pomóż mi”, „inna droga”. Wszystko inne idzie zwykłą drogą. */
 export function drogaWToku(m, c, tekst, tok) {
   const u = tok.join(' '); if (/^(koniec|wystarczy|stop|dosc|nie chce|juz nie|konczymy)\b/.test(u)) return droga(m, 'droga:koniec');
-  if (/\b(pomoz\w*|pomoc|podpowied\w*|nie wiem|nie umiem|jak to)\b/.test(u)) return droga(m, 'droga:pomoc:'); if (/^(inna|nowa|nastepna|dalej|jeszcze raz|jeszcze jedna)\b/.test(u)) return nowa(m); return null;
+  const d = stan(m); if (d.p && !d.gotowe && /^((no|to|i|dobra|ok|okej) )*(juz|gotowe|mam|mam juz|mam to|zrobione|ulozone|ulozyl(em|am)|zrobil(em|am)|idz|ruszaj|jedz|start|jedziemy|ruszamy)( (juz|to|pandziczku|teraz))*$/.test(u)) return mow(m, [d.p.tryb === 'krok' ? JAK.krok : NACISNIJ], { gest: 'pokaz' });
+  if (/\b(pomoz\w*|pomoc|podpowied\w*|nie wiem|nie umiem|nie potrafie|trudne|jak to|co (mam )?(teraz )?(mam )?(robic|zrobic))\b/.test(u)) return droga(m, 'droga:pomoc:'); if (/^(inna|nowa|nastepna|dalej|jeszcze raz|jeszcze jedna)\b/.test(u)) return nowa(m); return null;
 }
 export { ile, STOPNIE };

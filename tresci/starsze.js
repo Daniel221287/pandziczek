@@ -29,7 +29,7 @@ export const KARTY_DUZE = [
     d: 'Osiem! Wystarczy podzielić przez dziesięć.' },
   { id: 'srednia', w: ['=srednia|=srednia+ocen|liczy|obliczyc|arytmetyczn', '=srednia'], o: '🧮',
     t: 'Żeby policzyć średnią, dodajesz wszystkie liczby i dzielisz przez to, ile ich jest. Z ocen cztery, pięć i sześć wychodzi pięć, bo piętnaście podzielić przez trzy to pięć.' },
-  { id: 'kregowce', w: ['kregowc|kregowiec', '=ssaki|=ssak|=ssakow|=plazy|=plaz|=gady|=gad'], o: '🐸',
+  { id: 'kregowce', w: ['kregowc|kregowiec'], o: '🐸',
     t: 'Kręgowce dzielimy na pięć głównych grup: ryby, płazy, gady, ptaki i ssaki. Wszystkie mają kręgosłup.', p: 'Do której grupy należy delfin?',
     d: 'Do ssaków! Oddycha płucami i karmi młode mlekiem, chociaż wygląda trochę jak ryba.' },
   { id: 'kontynenty', w: ['kontynent'], o: '🗺️',

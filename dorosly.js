@@ -10,6 +10,7 @@ import { lat } from './wspolne/dzieci.js';
 import { twarde, tytul } from './wspolne/przepis.js';
 import { api } from './polaczenie.js';
 import { formularz, listaDni, wybierak, nazwaDziecka } from './profil.js';
+import { opisDrobiazgu } from './wspolne/kolega.js';
 import { opinia, urzadzenie } from './opinia.js';
 import { jakDodacGlos } from './glos.js';
 import { listaZrodel } from './zrodla.js';
@@ -77,7 +78,7 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
   }
   function wazneDni() {
     const d = kto(); if (!d) return panel(); widok('dor-dziecko');
-    $('dor-dziecko').replaceChildren(powrot(panel), el('h2', { textContent: d.imie ? `Ważne dni: ${d.imie}` : 'Ważne dni' }), listaDni({ dziecko: d, opisz, plik: zRodzica() ? 'api/rodzic/kalendarz?id=' + d.id : null, usun: async (wpis) => { await S.pol.dziecko('usun-date', { id: d.id, wpis }); wazneDni(); } }));
+    $('dor-dziecko').replaceChildren(powrot(panel), el('h2', { textContent: d.imie ? `Ważne dni: ${d.imie}` : 'Ważne dni' }), listaDni({ dziecko: d, opisz, opisDrobiazgu, plik: zRodzica() ? 'api/rodzic/kalendarz?id=' + d.id : null, usun: async (wpis, co = 'usun-date') => { await S.pol.dziecko(co, { id: d.id, wpis }); wazneDni(); } }));
   }
   $('dor-dodaj').addEventListener('click', () => profil()); $('dor-zmien').addEventListener('click', () => profil(kto())); $('dor-dni').addEventListener('click', wazneDni);
   const strona = (tytul, ...tresc) => { widok('dor-dziecko'); const wroc = powrot(() => { glos.stop(); sluch.schowaj(); ai.schowaj(); tel.schowaj(); wyjscie?.abort(); panel(); }); $('dor-dziecko').replaceChildren(wroc, el('h2', { textContent: tytul }), ...tresc); wroc.firstChild.focus({ preventScroll: true }); };

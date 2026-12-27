@@ -20,6 +20,7 @@ export function coZapisane(z, dzis = new Date().toDateString()) {
   const l = z?.dzieci?.lista || [], w = []; if (!z) return w;
   if (z.pin) w.push('PIN, ale tylko jako skrót, a nie same cyfry.'); if (l.length) w.push(`Profil: ${l.map((d) => `${d.znak} ${d.imie || 'bez imienia'}, wiek: ${d.wiek}`).join('; ')}.`);
   const ile = l.reduce((a, d) => a + Object.values(d.tematy || {}).reduce((b, [n]) => b + (n || 0), 0), 0); if (ile) w.push(`Postępy w nauce: ${ile} ${odmien(ile, ['zadanie', 'zadania', 'zadań'])}, same liczby.`);
+  const wie = l.reduce((a, d) => a + (d.drobiazgi && d.wie?.length || 0), 0); if (wie) w.push(`Zwierzak i ulubione rzeczy: ${wie}. Listę zobaczysz w „Ważnych dniach”.`);
   if (z.dzien === dzis && z.sekundy) w.push(`Dzisiejszy czas zabawy: ${Math.max(1, Math.round(z.sekundy / 60))} min.`); if (z.ust) w.push('Twoje ustawienia, na przykład limit czasu.');
   return w;
 }

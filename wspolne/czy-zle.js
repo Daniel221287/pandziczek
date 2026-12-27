@@ -3,7 +3,7 @@
 import { zdania } from './tekst.js';
 import { WAZNA_SPRAWA } from './straznik.js';
 import { potwierdz, rodzajSprawy } from './po-alarmie.js';
-import { CZY_NAPRAWDE, CZY_NAPRAWDE_P, CZY_POMOC_P, CZY_ZLE, CZY_ZLE_NIE, CZY_ZLE_P, KROK, KTO_LIZE, NIE_NAPRAWDE, NIE_ZLE, TAK_NAPRAWDE, TAK_POMOC, TAK_ZLE, TO_CZLOWIEK, TO_ZWIERZAK } from '../tresci/wazne.js';
+import { CZY_NAPRAWDE, CZY_NAPRAWDE_P, CZY_POMOC_P, CZY_ZLE, CZY_ZLE_NIE, CZY_ZLE_P, JEST_KTOS, KROK, KTO_LIZE, KTO_Z_TOBA, NIE_MA_NIKOGO, NIE_NAPRAWDE, NIE_ZLE, TAK_NAPRAWDE, TAK_POMOC, TAK_ZLE, TO_CZLOWIEK, TO_ZWIERZAK } from '../tresci/wazne.js';
 
 const CO_ILE = 7;                                       // tyle wypowiedzi przerwy między pytaniami „Czy stało się coś złego?”
 /** Samo groźne słowo: „dym”, „pożar!”, „krew”. Może to początek ważnego zdania, a może zabawa. */
@@ -13,8 +13,18 @@ const LIZE = /^((a|ale|no|bo|i|ciagle|znowu|tu|teraz|on|ona|ono|ktos|mnie|mi|cal
 const ZWIERZAK = /\b(pies\w*|psa|psem|psie|psy|szczeni\w*|kot|kota|kotem|kotek|kotk\w*|koty|kicia|krow\w*|ciel\w*|kon|konia|konik\w*|koz\w*|krolik\w*|chomik\w*|swink\w*|zwierz\w*|labrador\w*|jamnik\w*|york\w*|owczar\w*|owiec\w*)\b/, CZLOWIEK = /\b(czlowiek\w*|pan|pani|wujek|wujka|kolega|kolezanka|brat|siostra|tata|mama|dziadek|babcia|kuzyn\w*|ktos|sasiad\w*|trener\w*|chlopak|dziewczyna|on|ona)\b/;
 /** „Tata mi to zrobił”: nie wiadomo co. Może huśtawkę, a może siniaka, więc pytamy. */
 const MI_TO = /^((a|no|bo|i|to|zobacz|popatrz|patrz|pandziczku) )*(tata|tatus|mama|mamusia|wujek|ciocia|dziadek|babcia|brat|siostra|kuzyn|kuzynka|kolega|kolezanka|sasiad|pan|pani|trener|on|ona|oni|ktos|jeden pan|moj (tata|brat|wujek|dziadek|kuzyn|kolega)|moja (mama|siostra|ciocia|babcia)) (mi|nam|mnie) (to|cos) (zrobil|zrobila|zrobili|robi|robil|robila|robia)( (znowu|znow|wczoraj|dzis|dzisiaj|rano|wieczorem|w nocy|specjalnie|naprawde))*$/;
+/** W środku zagadki albo bajki: „to krew”, „to boli”, „chyba umieram”, „niech on przestanie”. Może to strzał w odpowiedź, więc pytamy, a potem wracamy do zabawy. */
+const W_ZABAWIE_OGIEN = /^((a|ale|no|to|jest|tu|chyba|oj|ojej|patrz|widze|mam) )+(pozar|dym|krew|krwi|gaz|czad)$/, W_ZABAWIE = /^((a|ale|no|to|ja|juz|chyba|oj|ojej|mnie|mi|tak) )*(umieram|boli|niech (on|ona|oni) (juz )?(przestanie|przestana)|ktos (tu|tam) (jest|chodzi|stoi))( (mnie|bardzo|strasznie|juz|pandziczku))*$/;
 const TAK = /^((no|a|ale|oj) )*(tak|tak tak|naprawde|niestety|troche|troszke|no|yhm|mhm|aha|serio|na serio|zle|jest zle|cos zlego|stalo sie)( (tak|naprawde|niestety|pandziczku|troche|serio|zle|cos|zlego|stalo|sie))*$/;
 const NIE = /^((no|a|ale|oj) )*(nie|nie nie|nic|nic zlego|wszystko (dobrze|ok|okej|w porzadku|gra)|jest (dobrze|ok|okej)|dobrze|spokojnie|(tylko )?(sie bawie|bawie sie|bawimy sie|sie bawimy)|(to )?(tylko )?(na niby|zabawa|zart|zarty|zartuje|zartowalem|zartowalam)|nic sie nie (stalo|dzieje))( (nie|pandziczku|nic|zlego|tylko|bawie|sie|zartuje|stalo|dzieje|wszystko|dobrze|jest|okej|ok))*$/;
+
+/** „Czy stało się coś złego?” „Schowałam się”, „boję się”, „leci mi krew”: to też jest „tak”. */
+const STRACH = /\b(schowal(em|am)|chowam|ukryl(em|am)|boje|balem|balam|placze|uciekam|ucieklem|ucieklam|krew|krwawi\w*|krzyczy|krzycza|bije|bija)\b/, NIE_STRACH = /\bnie (boje|placze|krzyczy|bije)\b|\b(na niby|w chowanego|dla zabawy)\b/;
+/** „Mama wyszła do sklepu”, „tata zaraz wróci”. */
+const CHWILA = '(?: (?:juz|teraz|wlasnie|tylko|sobie|zaraz|niedlugo|na chwile|na chwilke|na moment|przed chwila))*';
+const WYSZEDL = new RegExp(`^(?:(?:a|no|bo|teraz|wlasnie|moja|moj|pandziczku) )*(?:mama|mamusia|tata|tatus|babcia|dziadek|ciocia|wujek|rodzice|niania|opiekunka)${CHWILA} (?:(?:wyszla|wyszedl|wyszli|poszla|poszedl|poszli|pojechala|pojechal|pojechali|wychodzi|idzie|jedzie) ?(?:(?:do|na|po|z|ze|wyrzucic) (?:sklepu|zakupy|apteki|poczte|chleb|mleko|bulki|biedronki|lidla|zabki|garazu|piwnicy|sasiadki|sasiada|sasiadow|domu|psem|pieskiem|smieciami|smieci|spacer|spacer z psem|silownie|paczkomatu|paczke|chwile|chwilke|moment))?|(?:zaraz|niedlugo|wkrotce) (?:wroci|wraca|bedzie|przyjdzie))${CHWILA}(?: i? ?(?:zaraz|niedlugo|wkrotce) (?:wroci|wraca|wroca|bedzie|przyjdzie))?$|^(?:(?:a|no|bo|teraz|jest|juz|ciemno|pozno|pandziczku) )*(?:mamy|taty|babci|dziadka|rodzicow)(?: (?:jeszcze|ciagle|wciaz|dalej|dlugo|juz|teraz))* nie ma(?: (?:w domu|jeszcze|dlugo|teraz))*$`);
+const NIKOGO = /^((a|no|ale|oj|bo) )*(nie|nie ma|nie nie|nikt|nikogo|nikogo nie ma|nie ma nikogo|nikogo tu nie ma|nikt nie jest|tylko ja|sam|sama|jestem sam|jestem sama|ja sam|ja sama|tylko (pies|piesek|kot|kotek)( jest)?)( (pandziczku|tu|teraz|ze mna|dorosly|doroslego))*$/;
+const DOROSLY_OBOK = /\b(tata|tatus|tate|tata jest|mama|mamusia|babcia|babcie|dziadek|dziadka|ciocia|wujek|niania|opiekunka|pani|rodzice|dziadkowie|sasiadka)\b/, DZIECI_OBOK = /\b(brat|bratem|braciszek|braciszkiem|siostra|siostrzyczka|kuzyn|kuzynem|kuzynka|kolega|kolega|kolezanka)\b/;
 
 /** Zabawy, do których warto wrócić po „nie, wszystko dobrze”. */
 const WRACA = new Set(['liczba', 'wybor', 'bajka', 'szkola', 'prawda', 'dyktando', 'wyzwanie', 'rozmowki', 'pogaduchy', 'powtorz', 'gdzie', 'atlas', 'odcinki', 'rysuje']);
@@ -34,19 +44,34 @@ export function czyNaprawde(m, zd, poprzednie = '') {
   if (MI_TO.test(zd) && !m.de) return czyZle(m, { przed: m.przedZle }) || undefined;
   if (LIZE.test(zd)) return ZWIERZAK.test(poprzednie) ? piesek(m) : m.mow(KTO_LIZE.t, { zrodlo: 'czy-zle', nastroj: 'pogoda', gest: 'przechyl', p: KTO_LIZE.p, zadanie: true, czeka: { typ: 'czy-zle', lize: 1, wybor: [TO_ZWIERZAK, TO_CZLOWIEK] } });
 }
+export function czyZleWZabawie(m, zd) {
+  if (W_ZABAWIE_OGIEN.test(zd)) { const przed = m.ostatnie, r = czyNaprawde(m, 'jest ' + zd.split(' ').at(-1)); if (r) { m.czeka = { ...m.czeka, przed }; if (/^((a|no|chyba) )*to /.test(zd)) { delete r.powazne; delete r.czyscKontekst; } } return r || null; }
+  return W_ZABAWIE.test(zd) ? czyZle(m, { przed: m.ostatnie }) : null;
+}
+/** „Mama wyszła do sklepu”: pytamy raz na rozmowę i tylko młodsze dzieci. null: to nie takie zdanie. */
+export function ktoZToba(m, zd) {
+  if (m.grupa === 'duze' || m.de || m.pytalKtoJest || !WYSZEDL.test(zd)) return null; m.pytalKtoJest = true;
+  return m.mow(m.zWorka('kto-z-toba', KTO_Z_TOBA.t), { zrodlo: 'czy-zle:kto', nastroj: 'pogoda', gest: 'przechyl', p: KTO_Z_TOBA.p, zadanie: true, czeka: { typ: 'czy-zle', kto: 1, kat: 'sam-w-domu', slowo: 'jestem sam w domu', wybor: [JEST_KTOS, NIE_MA_NIKOGO] } });
+}
 const piesek = (m) => m.mow(KTO_LIZE.piesek, { zrodlo: 'czy-zle:zwierzak', nastroj: 'smiech', gest: 'chichot', obrazek: '🐶' });
 
 /** Odpowiedź na jedno z tych pytań, dotknięta albo powiedziana. undefined: dziecko mówi już o czymś innym, więc zdanie idzie zwykłą drogą. */
 export function czyZleWToku(m, c, zd, dotyk = null) {
   const krotko = zd.split(' ').length <= 6; m.czeka = null;
   if (c.lize && (dotyk ? dotyk.zwierzak : krotko && ZWIERZAK.test(zd))) return piesek(m);
-  const tak = dotyk ? dotyk.tak : TAK.test(zd) || (c.lize && krotko && CZLOWIEK.test(zd)), nie = dotyk ? dotyk.nie : NIE.test(zd);
+  if (c.kto && !dotyk && !NIKOGO.test(zd)) {
+    if (krotko && DOROSLY_OBOK.test(zd) && !/\bnie ma\b/.test(zd)) return m.mow(m.zWorka('kto-jest', KTO_Z_TOBA.jest), { zrodlo: 'czy-zle:nie', nastroj: 'radosc', gest: 'pomachaj', zachec: true });
+    if (krotko && DZIECI_OBOK.test(zd)) return m.mow(KTO_Z_TOBA.dzieci, { zrodlo: 'czy-zle:nie', nastroj: 'pogoda', gest: 'kiwnij', zachec: true });
+    if (TAK.test(zd)) dotyk = JEST_KTOS; else return undefined;
+  }
+  const tak = dotyk ? dotyk.tak : (c.kto ? NIKOGO : TAK).test(zd) || (c.lize && krotko && CZLOWIEK.test(zd)) || (!c.kat && !c.lize && !c.sprawa && krotko && STRACH.test(zd) && !NIE_STRACH.test(zd)), nie = dotyk ? dotyk.nie : NIE.test(zd);
   if (tak && c.sprawa && m.sprawa) return m.poSprawie(potwierdz(m.sprawa));
   if (tak) {
     const kat = c.kat || (c.lize ? 'krzywda' : WAZNA_SPRAWA.kat), slowo = c.slowo || (c.lize ? 'ktos mnie lize' : ''); m.zapamietajSprawe(kat, slowo);
     const tekst = c.kat || c.lize ? KROK[rodzajSprawy(kat, slowo)][0] : WAZNA_SPRAWA.tekst;
     return m.mow(tekst, { zrodlo: 'straznik', kat, nastroj: 'troska', gest: 'przechyl', powazne: true, czyscKontekst: true, telefon: true });
   }
+  if (nie && c.kto) return m.mow(m.zWorka('kto-jest', KTO_Z_TOBA.jest), { zrodlo: 'czy-zle:nie', nastroj: 'radosc', gest: 'pomachaj', zachec: true });
   if (!nie) return undefined; if (c.sprawa || c.kat) { m.sprawa = null; m.byloPowazne = 1; } if (c.pa) return m.pozegnanie();
   const w = wroc(m, c.przed), ulga = m.zWorka('czy-zle-nie', CZY_ZLE_NIE);
   return w ? m.mow(`Uff, to dobrze! Wracamy. ${w.tekst}`, { zrodlo: 'czy-zle:nie', nastroj: 'radosc', gest: 'kiwnij', obrazek: w.obrazek, ekran: w.ekran, zadanie: true, czeka: w.czeka }) : m.mow(ulga, { zrodlo: 'czy-zle:nie', nastroj: 'radosc', gest: 'kiwnij', zachec: true });

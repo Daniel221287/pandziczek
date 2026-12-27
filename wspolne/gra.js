@@ -209,6 +209,7 @@ const O_SOBIE = w('ja|mnie|mi|mam|moj\\w*|nas|nam|my|jestem|bylam|bylem|mam\\w+|
 export function nieznanaZmiana(m, c, tok, pytanie) {
   if (pytanie || tok.length > 14 || ['gra', 'szukaj'].includes(c.krok) || (c.obce || 0) > 1 || tok.some((x) => O_SOBIE.test(x))) return null; const obce = (c.obce || 0) + 1;
   if (c.krok === 'opis' && /\bnie (wiem|mam pomyslu)\b/.test(tok.join(' '))) return mow(m, 'Nic nie szkodzi! Wybierz jeden z tych pomysłów, a potem wszystko można w nim zmienić.', { nastroj: 'pogoda', czeka: { ...c, obce } });
+  if (c.krok === 'opis' && /^((no|to|juz|teraz) )*(juz|gotowe|start|zaczynamy|dalej|mam|tak|dobra|ok|okej)$/.test(tok.join(' '))) return mow(m, 'Powiedz, kto gra, co łapie i co omija. Na przykład: kot łapie rybki.', { nastroj: 'radosc', gest: 'przechyl', czeka: { ...c, obce } });
   if (c.krok === 'opis') return mow(m, 'Tego jeszcze nie umiem zrobić. Powiedz, kto gra, co łapie i co omija. Na przykład: kot łapie rybki.', { nastroj: 'pogoda', gest: 'przechyl', czeka: { ...c, obce } });
   return mow(m, 'Tego jeszcze nie umiem. Umiem zmieniać bohatera, miejsce, przeszkody, prędkość i liczbę punktów.', { nastroj: 'pogoda', gest: 'przechyl', ekran: program(stan(m).p), czeka: { typ: 'gra', krok: 'zmiana', obce, wybor: pomyslyZmian(m) } });
 }

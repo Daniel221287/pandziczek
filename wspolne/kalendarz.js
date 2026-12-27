@@ -119,7 +119,7 @@ export function rozumiem(tekst, teraz = new Date()) {
     if (/\b(w tym tygodniu|w tygodniu)\b/.test(u)) return { akcja: 'pokaz', dni: 7 }; const d = znajdzDate(tok, teraz); if (d?.kiedy && !tok.slice(d.do).some((x) => !NIEWAZNE.test(x.u) && !/^(zapisan|zaplanowan|mam$)/.test(x.u)) && !tok.slice(0, d.od).some((x) => !NIEWAZNE.test(x.u) && !/^(co|cos|czy|mam|mamy|masz|bedzie|ja|zapisane|zaplanowane)$/.test(x.u))) return { akcja: 'dzien', kiedy: d.kiedy };
   }
   if (pyta && pocz < 0) {
-    const m = /\b(?:kiedy|ile (?:jest |zostalo |jeszcze )*dni (?:jest |zostalo |jeszcze )*do|za ile (?:dni )?|jakiego dnia|ktorego)\b(.*)$/.exec(u); if (!m || /\b(masz|twoje|twoja)\b/.test(m[1])) return null;
+    const m = /\b(?:kiedy|ile (?:jest |zostalo |jeszcze )*dni (?:jest |zostalo |jeszcze )*do|za ile (?:dni )?|jakiego dnia|ktorego)\b(.*)$/.exec(u); if (!m || /\b(masz|twoje|twoja|moge|mozna|mozemy|wolno|trzeba|nalezy)\b/.test(m[1])) return null;
     return { akcja: 'kiedy', co: slowaKlucze(m[1]), wydarzenie: WYDARZENIE.test(m[1]), opis: nazwa(tokeny(tekst.replace(/^.*?\b(kiedy|do|dnia|którego)\b/i, ''))) };
   }
   if (pyta && !(pocz >= 0 && pocz <= 3)) return null;

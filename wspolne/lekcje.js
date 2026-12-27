@@ -186,7 +186,7 @@ function oPrzeciwnych(reszta, mow) {
   return null;
 }
 
-const NIE_SLOWO = /^(list|listu|kartk\w+|zyczeni\w+|program\w*|wiersz\w*|opowiadani\w+|ksiazke|wypracowani\w+|kod|aplikacj\w+|gre|bajke|piosenke|zaproszeni\w+|pamietnik\w*|opis|test\w*|cos|to|tak|tego|ladni\w*|szybk\w+|rowno|wiadomosc|sms\w*|maila?|podani\w+|plan|recenzj\w+|dyktand\w+|(?:duz|mal)(?:a|ej|e|ymi)|po|na|w|z|o|do|sie)$/;
+const NIE_SLOWO = /^(list|listu|kartk\w+|zyczeni\w+|program\w*|wiersz\w*|opowiadani\w+|ksiazke|wypracowani\w+|kod|aplikacj\w+|gre|bajke|piosenke|zaproszeni\w+|pamietnik\w*|opis|test\w*|cos|to|tak|tego|ladni\w*|szybk\w+|rowno|wiadomosc|sms\w*|maila?|podani\w+|plan|recenzj\w+|dyktand\w+|rozprawk\w+|charakterystyk\w+|streszczeni\w+|notatk\w+|sprawozdani\w+|przemowieni\w+|zakonczeni\w+|wstep\w*|teze|czyteln\w+|(?:duz|mal)(?:a|ej|e|ymi)|po|na|w|z|o|do|sie)$/;
 function pisownia(z, reszta, mow, m) {
   if (/ po (angiels|niemiec|francus|hiszpan|wlos|rosyj|ukrain|lacin|chins|japon)/.test(z)) return null;
   const JAK = '(?:jak (?:sie |to sie |mam |poprawnie |dobrze )*(?:pisze(?: sie)?|napisac|pisac|zapisac|zapisuje(?: sie)?|zapisujemy|piszemy)|przeliteruj|przeliterujesz)(?: mi)?(?: poprawnie| dobrze)?';

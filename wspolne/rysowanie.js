@@ -91,12 +91,17 @@ export function prosbaORysowanie(m, tekst, u, tok) {
 }
 /** Dziecko rysuje, a w tym czasie coś mówi albo dotyka przycisku. Null: to już inny temat. */
 export function rysujeWToku(m, c, tekst, tok, dotyk) {
-  const u = uprosc(tekst);
-  if (c.robi === 'balon') { const k = !dotyk && Object.keys(WZ).find((x) => tok.some((s) => s.startsWith(WZ[x]))); return k && c.lista.includes(k) ? balon(m, c, k) : null; }
-  const krotko = tok.length <= 5, nie = !dotyk && krotko && (odmowa(tok) || /\b(koniec|konczymy|wystarczy|stop|dosc)\b/.test(u));
-  if (nie) return c.robi === 'koloruj' ? pomalowane(m, c) : m.mow('Dobrze, odkładamy pisanie. Fajnie się z tobą rysowało!', { zrodlo: c.co, nastroj: 'radosc', gest: 'kiwnij' });
+  const u = uprosc(tekst), krotko = tok.length <= 5, nie = !dotyk && krotko && (odmowa(tok) || /\b(koniec|konczymy|wystarczy|stop|dosc)\b/.test(u));
+  if (c.robi === 'balon') {
+    const k = !dotyk && Object.keys(WZ).find((x) => tok.some((s) => s.startsWith(WZ[x]))); if (k && c.lista.includes(k)) return balon(m, c, k);
+    if (nie) return m.mow('Dobrze, baloniki odlatują. Fajnie się z tobą bawiło!', { zrodlo: 'kolory', nastroj: 'radosc', gest: 'kiwnij' });
+    return !dotyk && krotko && /\b(gdzie|jak|jaki|ktory|nie wiem|nie umiem|trudne|pomoz|co (mam )?(teraz )?(mam )?(robic|zrobic))\b/.test(u) && !/\bjak sie (masz|nazywasz|czujesz)\b/.test(u) ? m.mow(`Szukamy balonika: ${FARBY[c.cel][1]}, ${FARBY[c.cel][2]}. Dotknij go!`, { zrodlo: 'kolory', nastroj: 'pogoda', gest: 'pokaz', zadanie: true, ekran: { typ: 'balony', lista: c.lista, opis: 'Kolorowe baloniki' }, czeka: c }) : null;
+  }
+  if (nie) return c.robi === 'koloruj' ? (/\bnie\b/.test(u) ? m.mow('Dobrze, odkładamy farbki. Fajnie się z tobą malowało!', { zrodlo: 'koloruj', nastroj: 'radosc', gest: 'kiwnij' }) : pomalowane(m, c)) : m.mow('Dobrze, odkładamy pisanie. Fajnie się z tobą rysowało!', { zrodlo: c.co, nastroj: 'radosc', gest: 'kiwnij' });
   if (dotyk?.inne || (krotko && /\b(inn[aeyo]|nastepn\w*|kolejn\w*|cos innego)\b/.test(u))) return c.robi === 'koloruj' ? koloruj(m) : inny(m, c);
+  if (c.robi === 'koloruj' && !dotyk && krotko && /\b(jak (to|sie|mam)|nie umiem|nie wiem|nie potrafie|trudne|pomoz|pomocy|co (mam )?(teraz )?(mam )?(robic|zrobic))\b/.test(u)) return m.mow('To proste! Dotknij farbki, a potem miejsca na obrazku. Nie da się tu pomylić!', { zrodlo: 'koloruj', nastroj: 'pogoda', gest: 'pokaz', zadanie: true, ekran: malunek(KOLOROWANKI.find((x) => x.id === c.id), m), czeka: c });
   if (c.robi === 'koloruj') { if (dotyk?.gotowe || (krotko && /\b(gotowe|juz|skonczone|zrobione|patrz|zobacz)\b/.test(u))) return pomalowane(m, c); return null; }
-  if (dotyk?.pokaz || (krotko && /\b(pokaz|jak|nie wiem|pomoz|pomocy)\b/.test(u))) return m.mow(m.zWorka('slad-patrz', ['Patrz, jak jedzie moja łapka. Potem twoja kolej!', 'Najpierw ja, a potem ty. Patrz na łapkę!']), { zrodlo: c.co, nastroj: 'pogoda', gest: 'pokaz', zadanie: true, ekran: { typ: 'slad', znak: c.znak, szeroko: m.wiek <= 5, pomoc: true, opis: 'Pandziczek pokazuje, jak pisać' }, czeka: c });
+  if (!dotyk && krotko && /^((no|i|o|patrz|zobacz|pandziczku) )*(juz|gotowe|skonczone|skonczyl(em|am)|zrobione|zrobil(em|am)|napisal(em|am)|narysowal(em|am)|mam)( (juz|gotowe|to|patrz|zobacz|pandziczku))*$/.test(u)) return napisane(m, c, 0);
+  if (dotyk?.pokaz || (krotko && /\b(pokaz|jak( to| sie| mam| pisac| napisac| narysowac| trzeba|$)|co (mam )?(teraz )?(mam )?(robic|zrobic)|nie wiem|nie umiem|nie potrafie|trudne|trudna|trudny|pomoz|pomocy)\b/.test(u) && !/\bjak sie (masz|nazywasz|czujesz|bawisz)\b/.test(u))) return m.mow(m.zWorka('slad-patrz', ['Patrz, jak jedzie moja łapka. Potem twoja kolej!', 'Najpierw ja, a potem ty. Patrz na łapkę!']), { zrodlo: c.co, nastroj: 'pogoda', gest: 'pokaz', zadanie: true, ekran: { typ: 'slad', znak: c.znak, szeroko: m.wiek <= 5, pomoc: true, opis: 'Pandziczek pokazuje, jak pisać' }, czeka: c });
   const z = !dotyk && ZNAKOW.test(u) && ktoryZnak(m, tekst, tok); return z ? slad(m, z, c.co) : null;
 }

@@ -35,7 +35,7 @@ export function dyktandoWToku(m, c, tekst, dotyk) {
   if (c.krok === 'dalej') return dotyk?.tak || /\b(tak|dalej|nastepne|jeszcze|dawaj|no|dobra|dobrze|pewnie|ok|okej)\b/.test(u) ? dyktando(m, c.nr + 1) : null;
   if (dotyk?.jeszcze || (/\b(powtorz|powtorzysz|jeszcze raz|jakie slowo|jakie to|nie slysz\w*)\b/.test(u) && slow <= 7)) return m.mow(`Mówię powolutku: ${szeptem(c.x)}.`, { ...o, nastroj: 'pogoda', zadanie: true, czeka: c });
   if (!dotyk && u === uprosc(c.x)) return m.mow('Tak, dokładnie to słowo! Teraz napisz je na kartce i powiedz: gotowe.', { ...o, nastroj: 'radosc', zadanie: true, czeka: c });
-  if (!dotyk && !(/\b(gotowe|gotowy|gotowa|juz|napisal\w*|mam|skonczyl\w*|zrobione|pokaz|sprawdz\w*|nie wiem)\b/.test(u) && slow <= 6)) return null;
+  if (!dotyk && !(/\b(gotowe|gotowy|gotowa|juz|napisal\w*|mam(?= (juz|to|gotowe|napisane|wszystko)\b|$)|skonczyl\w*|zrobione|pokaz|sprawdz\w*|nie wiem)\b/.test(u) && slow <= 6)) return null;
   const powod = dlaczegoTak(c.x)[0] || '', koniec = c.nr >= ILE;
   return m.mow(`Porównaj kartkę z tablicą: ${c.x}. ${powod}${koniec ? ' I to już całe dyktando! Kawał porządnej roboty. Pokaż kartkę komuś w domu.' : ''}`.trim(), { ...o, nastroj: koniec ? 'duma' : 'radosc', gest: koniec ? 'brawo' : 'kiwnij', ekran: { typ: 'tablica', wiersze: [['duze', c.x]] }, ...(koniec ? {} : { p: 'Piszemy następne?', zadanie: true, czeka: { ...c, krok: 'dalej', wybor: [{ n: 'Następne ✏️', tak: 1 }, { n: 'Koniec ✋', nie: 1 }] } }) });
 }
