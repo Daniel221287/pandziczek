@@ -42,7 +42,7 @@ export function przyklady(id, ile = 3, los = Math.random) {
 // ------------------------------------------------------------------ jak idzie
 
 /** Ostatnie wyniki w temacie: z pamięci dziecka, a bez pamięci tylko z tej zabawy. */
-const wyniki = (m, id) => (m.dziecko?.pamiec ? m.dziecko.tematy?.[id]?.[1] : m.tematy?.[id]) || '';
+export const wyniki = (m, id) => (m.dziecko?.pamiec ? m.dziecko.tematy?.[id]?.[1] : m.tematy?.[id]) || '';
 export function zapiszTemat(m, co, odRazu) {
   const id = co === 'tabliczka' ? 'm-razy' : /^temat:/.test(co) ? co.slice(6).split('@')[0] : null; if (!id) return;
   if (m.dziecko?.pamiec) m.dzieci?.temat?.(m.dziecko.id, id, odRazu, kluczDnia(m.teraz())); else (m.tematy ||= {})[id] = (wyniki(m, id) + (odRazu ? '1' : '0')).slice(-10);
@@ -59,7 +59,7 @@ const KOLEJ = ['mat', 'pol', 'swiat', 'mat', 'pol', 'zycie', 'inf', 'mat', 'swia
 export function poKolei(wiek, przedmiot) { const e = etapWieku(wiek), l = TEMATY.filter((t) => t.e === e && t.przedmiot === przedmiot).map((t) => t.id), [od, lat] = LATA[e], i = Math.floor((l.length * Math.max(0, wiek - od)) / lat); return [...l.slice(i), ...l.slice(0, i)]; }
 /** Najpierw to, co sprawia kłopot, potem to, czego jeszcze nie było albo nie siedzi mocno, a na końcu powtórki. */
 function nastepny(m, n) {
-  const plan = (m.dziecko?.plan || []).filter((id) => TEMAT[id]), wybierz = (l) => { const nowe = l.filter((id) => !n.byly.includes(id)); return nowe.find((id) => trudnoIdzie(wyniki(m, id))) || nowe.find((id) => !dobrzeIdzie(wyniki(m, id))) || nowe[Math.floor(m.los() * nowe.length)]; };
+  const plan = (m.dziecko?.plan || []).filter((id) => TEMAT[id]), wybierz = (l) => { const nowe = l.filter((id) => !n.byly.includes(id)); return nowe.find((id) => trudnoIdzie(wyniki(m, id))) || nowe.find((id) => !dobrzeIdzie(wyniki(m, id), id)) || nowe[Math.floor(m.los() * nowe.length)]; };
   if (plan.length) { if (plan.every((id) => n.byly.includes(id))) n.byly = plan.length > 1 ? [n.temat] : []; return wybierz(plan); }
   for (let i = 0; i < KOLEJ.length; i++) { const id = wybierz(poKolei(m.wiek, KOLEJ[n.kolej++ % KOLEJ.length])); if (id) return id; }
   n.byly = []; return wybierz(poKolei(m.wiek, 'mat'));
@@ -75,9 +75,11 @@ export function nauka(m, nazwa) {
   if (prowadzi) { if (!n.temat || n.ile >= PO_ILE) { n.temat = nastepny(m, n); n.byly.push(n.temat); n.ile = 0; } n.ile++; id = n.temat; }
   if (n.teraz !== id) zapowiedz = `${m.zWorka('nauka-start', ['Teraz ćwiczymy:', 'Nowy temat:', 'A teraz:'])} ${TEMAT[id].n}. `; n.teraz = id;
   const z = zadanieTematu(kontekst(m.los, (x, l) => m.zWorka(x, l), stopien(wyniki(m, id), m.stopnie?.[id])), id, (n.ostatnie[id] ||= [])), co = `temat:${id}${prowadzi ? '@nauka' : ''}`, ekran = ekranZadania(z); n.s = z.s || []; if (z.slad) return slad(m, z.slad, co, zapowiedz);
-  const r = z.d === undefined ? m.zadanie({ tekst: z.t, wynik: z.w, wybor: z.wybor || zPulapka(z.w, z.pul, m.los), raz: !z.h, ekran, h: z.h, po: z.po, obrazek: z.obr }, co)
-    : m.pyta(co, z.t, z.lista || m.mieszaj([z.d, ...z.zle]), z.d, { obrazek: z.obr, ekran, ekranPo: z.wierszePo && { typ: 'tablica', wiersze: z.wierszePo }, po: z.po, podpowiedz: z.h, raz: z.raz || !z.h, kolejnosc: z.kol, liczba: liczby(z), wz: (z.kol && !z.wz) || liczby(z) ? null : wzory(z), powaznie: TEMAT[id].przedmiot === 'zycie' });
-  return { ...r, tekst: zapowiedz + r.tekst };
+  const r = z.d === undefined ? m.zadanie({ tekst: z.t, wynik: z.w, wybor: z.wybor || zPulapka(z.w, z.pul, m.los), raz: !z.h, ekran, h: z.h, po: z.po, obrazek: z.obr, ekranPo: z.wierszePo ? { typ: 'tablica', wiersze: z.wierszePo } : undefined }, co)
+    : m.pyta(co, z.t, z.lista || m.mieszaj([z.d, ...z.zle]), z.d, { obrazek: z.obr, ekran, ekranPo: z.wierszePo ? { typ: 'tablica', wiersze: z.wierszePo } : z.kol ? { typ: 'tablica', wiersze: [[z.d.length > 14 ? 'male' : 'duze', z.d]] } : /= \?$|◯/.test(z.tab || '') ? { typ: 'tablica', wiersze: [['duze', z.tab.replace(/\?$|◯/, z.d)]] } : undefined, po: z.po, podpowiedz: z.h, raz: z.raz || !z.h, kolejnosc: z.kol, liczba: liczby(z), wz: (z.kol && !z.wz) || liczby(z) ? null : wzory(z), powaznie: TEMAT[id].przedmiot === 'zycie' });
+  const nazwy = m.wiek <= 6 && r.wybor && !r.wybor.some((n) => /^(tak|nie),/i.test(n)) ? r.wybor.map((n) => n.replace(/[^\p{L}, -]/gu, '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('pl')) : [], pyta = r.tekst.toLocaleLowerCase('pl');
+  const czyta = nazwy.length > 1 && nazwy.every((n) => n.length > 2) && !nazwy.every((n) => pyta.includes(n)), lista = nazwy.some((n) => n.includes(',')) ? nazwy.join('; ') : `${nazwy.slice(0, -1).join(', ')} albo ${nazwy.at(-1)}`;      // dziecko, które jeszcze nie czyta, musi odpowiedzi usłyszeć
+  return { ...r, tekst: zapowiedz + r.tekst + (czyta ? ` Do wyboru: ${lista}.` : '') };
 }
 
 // ------------------------------------------------------------------ „poćwicz ze mną ułamki”
@@ -93,6 +95,6 @@ export function prosbaOTemat(m, u, tok) {
   const e = etapWieku(m.wiek), etapy = { p: 'pms', m: 'mps', s: 'smp' }[e];
   for (const x of etapy) { let naj = null, ile = 0; for (const t of TEMATY) if (t.e === x && !SWOJE.has(t.id)) for (const s of t.slowa.split('|')) if (s.length > ile && pasuje(s, tok, u)) { naj = t.id; ile = s.length; } if (TEMAT[naj]?.przedmiot === 'inf' && /^(a |ale )?jak\b/.test(u)) return null; if (naj) return { nazwa: `temat:${naj}`, sprawdzian }; }
   // cały przedmiot: przed sprawdzianem odpowiada karta z życzeniami, a „daj mi zadanie z matematyki” to zabawa „Liczymy”
-  if (!sprawdzian) for (const [p, wz] of Object.entries(PRZEDMIOT)) if (wz.test(u) && (p !== 'mat' || !/\bzadan/.test(u))) { const l = poKolei(m.wiek, p), id = l.find((y) => trudnoIdzie(wyniki(m, y))) || l.find((y) => !dobrzeIdzie(wyniki(m, y))) || l[0]; return { nazwa: `temat:${id}`, sprawdzian }; }
+  if (!sprawdzian) for (const [p, wz] of Object.entries(PRZEDMIOT)) if (wz.test(u) && (p !== 'mat' || !/\bzadan/.test(u))) { const l = poKolei(m.wiek, p), id = l.find((y) => trudnoIdzie(wyniki(m, y))) || l.find((y) => !dobrzeIdzie(wyniki(m, y), y)) || l[0]; return { nazwa: `temat:${id}`, sprawdzian }; }
   return null;
 }

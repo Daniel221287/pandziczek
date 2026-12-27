@@ -21,6 +21,7 @@ const Z_DZIECKA = {
   stan: (o) => ({ imie: czysteImie(o.imie), znak: ZNAKI.includes(o.znak) ? o.znak : '', bawi: o.bawi === true, zostaloS: liczba(o.zostaloS, 0, 7200), dlugoscS: liczba(o.dlugoscS, 0, 14400), dzisMin: liczba(o.dzisMin, 0, 1440), dzienMin: liczba(o.dzienMin, 0, 240), ai: ['tak', 'nie'].includes(o.ai) ? o.ai : 'brak', zgodaTu: o.zgodaTu === true, postep: postep(o.postep), wersja: napis(o.wersja, 24) }),
   wazne: (o) => ({ tekst: napis(o.tekst, 400), kiedy: chwila(o.kiedy) }),
   pin: (o) => ({ kiedy: chwila(o.kiedy) }),
+  nowy: (o) => ({ ile: liczba(o.ile, 2, 9), kiedy: chwila(o.kiedy) }),
   zgoda: (o) => (znak(o.id) && napis(o.odpowiedz) ? { id: o.id, pytanie: napis(o.pytanie, 400), odpowiedz: napis(o.odpowiedz, 700), fakty: (Array.isArray(o.fakty) ? o.fakty : []).slice(0, 2).map((f) => napis(f, 400)).filter(Boolean) } : null),
   odlaczony: () => ({}), 'zgoda-koniec': () => ({}), prosba: () => ({}), 'prosba-koniec': () => ({}),
   odpowiedz: (o) => (napis(o.tekst) ? { na: znak(o.na) || '', tekst: napis(o.tekst), kiedy: chwila(o.kiedy) } : null),

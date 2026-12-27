@@ -20,7 +20,7 @@ import { slownie, uprosc } from './tekst.js';
 const PYTAJACE = /^(a |ale |i )?(dlaczego|czemu|skąd|jak|jaki|jaka|jakie|jakim|ile|ilu|co|czy|kto|kim|kogo|czego|po co|do czego|z czego|z kim|gdzie|kiedy|dokąd|któr\S+|w jakim|w co|do ilu|o której|masz|lubisz|umiesz|jesteś(?! (?:fajny|słodki|śmieszny|super))|grasz|znasz|widzisz|nagrywasz|słyszysz|pamiętasz|boisz|mieszkasz|chodzisz|chcesz|mogę|możesz|nauczysz|opowiesz|zagramy|pobawimy|naprawdę|serio|i co)(?=\s|$)/;
 const CZY = /^(masz|lubisz|umiesz|jesteś|grasz|znasz|widzisz|nagrywasz|słyszysz|pamiętasz|boisz|mieszkasz|chodzisz|chcesz|mogę|możesz)(?= )/;      // „Lubisz lody?” dzieci mówią też „Czy lubisz lody?”
 export const zdanie = (t) => t[0].toUpperCase() + t.slice(1) + (PYTAJACE.test(t) ? '?' : '.');
-const LICZNE = /^(Niemcy|Czechy|Włochy|Węgry|Chiny|Indie|Stany|Wyspy|Filipiny|Malediwy|Zjednoczone|Himalaje|Alpy|Tatry|Bieszczady|Piramidy|Hawaje|Galapagos|Katowice|Ateny|Helsinki)/;
+const LICZNE = /^(Niemcy|Czechy|Włochy|Węgry|Chiny|Indie|Stany|Wyspy|Filipiny|Malediwy|Zjednoczone|Himalaje|Alpy|Tatry|Bieszczady|Piramidy|Hawaje|Galapagos|Katowice|Kielce|Ateny|Helsinki)/;
 const ODMIENNE = /^(Wielka|Nowa|Północna|Południowa|Saudyjska|Równikowa|Środkowoafrykańska|Demokratyczna|Brandenburska|Krzywa|Koralowa|Wielkanocna)$/;
 /** „Pokaż mi Japonię”, „Nową Zelandię”, „Krzywą Wieżę”. */
 export function biernik(n) {

@@ -42,12 +42,12 @@ export class Mikrofon {
     const ctx = new AudioContext();
     try {
       const przerwane = new Promise((res) => { ja.stop = (p) => { if (p === 'przerwane') res(); }; });      // przygotowania też da się przerwać, a drugie dotknięcie w tej chwili nic nie psuje
-      await Promise.race([ctx.audioWorklet.addModule(this.worklet).then(() => ctx.resume()), przerwane]); if (this.trwa !== ja) return { powod: 'przerwane' };
+      await Promise.race([ctx.audioWorklet.addModule(this.worklet).then(() => ctx.resume()), przerwane, new Promise((r) => setTimeout(r, 5000))]); if (this.trwa !== ja) return { powod: 'przerwane' }; if (/suspended|interrupted/.test(ctx.state)) return { powod: 'brak' };
       const zrodlo = ctx.createMediaStreamSource(strumien), wezel = new AudioWorkletNode(ctx, 'zbieracz', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: 'explicit' }), cicho = ctx.createGain(); cicho.gain.value = 0;
       zrodlo.connect(wezel); wezel.connect(cicho); cicho.connect(ctx.destination);
       const kaw = [], wyk = new WykrywaczMowy({ cisza, brak, max }), ramka = Math.round(ctx.sampleRate * .02); let n = 0, suma = 0, ile = 0, wygl = 0, ramek = 0;
       const powod = await new Promise((res) => {
-        ja.stop = res; strumien.getTracks()[0].addEventListener('ended', () => res('przerwane'));
+        ja.stop = res; setTimeout(res, max + 3000, 'brak'); strumien.getTracks()[0].addEventListener('ended', () => res('przerwane'));
         wezel.port.onmessage = ({ data }) => {
           kaw.push(data); n += data.length;
           for (const v of data) { suma += v * v; if (++ile >= ramka) { const rms = Math.sqrt(suma / ile); suma = ile = 0; wygl += (Math.min(1, rms * 9) - wygl) * .35; poziom(wygl, wyk.od >= 0); const w = wyk.dodaj(++ramek * 20 <= pomin ? 0 : rms); if (w && w !== 'start') return res(w); } }

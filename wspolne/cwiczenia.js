@@ -23,7 +23,7 @@ const LICZBY = new Set(['trzy', 'sześć', 'pięć', 'dziewięć', 'dziesięć',
 /** Im starsze dziecko, tym dłuższe słowa. */
 export const slowaDyktanda = (poziom) => DO_DYKTANDA.filter((x) => (poziom <= 7 ? x.length <= 5 : poziom === 8 ? x.length >= 4 && x.length <= 7 : x.length >= 6));
 /** Słowo słychać, ale na ekranie stoi „posłuchaj”: inaczej dyktando byłoby przepisywaniem. */
-const szeptem = (x) => `[[posłuchaj|~${x}]]`;
+const szeptem = (x) => `[[👂 (posłuchaj)|~${x}]]`;
 
 export function dyktando(m, nr = 1) {
   const x = m.zWorka('dyktando-' + Math.min(9, m.poziom('literki')), slowaDyktanda(m.poziom('literki')));

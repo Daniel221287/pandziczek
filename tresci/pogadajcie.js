@@ -56,7 +56,7 @@ export const ROZMOWY = [
   { id: 'zdjecia', o: '📷', n: 'Zdjęcia: co komu wysyłamy', po: 'Wysłane zdjęcie można skopiować i wysłać dalej, nawet gdy potem je usuniesz. Dziś można je też przerobić za pomocą AI.',
     zacznij: ['Chcę wysłać to zdjęcie babci. Zgadzasz się?', 'Które z naszych zdjęć może zobaczyć każdy, a które są tylko dla nas?', 'Co zrobisz, gdy ktoś poprosi cię o zdjęcie, a ty czujesz, że to dziwne?'],
     gdy: [['Zdjęcie już poszło…', 'Dobrze, że mówisz. Nie gniewam się. Zobaczmy razem, kto je ma i co da się usunąć.'], ['A ty wrzucasz moje zdjęcia!', 'Masz rację. Od dziś najpierw pytam ciebie.']],
-    wiedz: ['Pytaj dziecko o zgodę także wtedy, gdy to Ty wysyłasz jego zdjęcie. Tak uczy się pytać innych.', 'Pytaj dziecko o zgodę także wtedy, gdy to Ty wysyłasz jego zdjęcie. Tak uczy się pytać innych.', 'Powiedz wprost: zdjęć bez ubrania nie wysyłamy nikomu, nawet komuś, komu się ufa.'],
+    wiedz: ['Pytaj dziecko o zgodę także wtedy, gdy to ty wysyłasz jego zdjęcie. Tak uczy się pytać innych.', 'Pytaj dziecko o zgodę także wtedy, gdy to ty wysyłasz jego zdjęcie. Tak uczy się pytać innych.', 'Powiedz wprost: zdjęć bez ubrania nie wysyłamy nikomu, nawet komuś, komu się ufa.'],
     umowa: 'Zanim wyślemy zdjęcie, pytamy tego, kto na nim jest.', strony: ['hejt', 'kontakty'] },
   { id: 'hejt', o: '💬', n: 'Gdy ktoś dokucza w sieci', po: 'Dzieci często milczą, bo boją się, że stracą telefon. Powiedz wprost, że za szczerość go nie zabierzesz.',
     zacznij: ['', 'Co można zrobić, gdy ktoś napisze w grze coś przykrego?', 'Czy u was w klasie ktoś dostaje przykre wiadomości albo przerobione zdjęcia? Co robią inni?'],

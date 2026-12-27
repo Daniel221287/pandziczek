@@ -5,7 +5,7 @@
 import { BAJKI_NOWE } from './bajki-nowe.js';
 
 export const BAJKI = [
-  { id: 'sluchaweczka', tytul: 'O zgubionej słuchaweczce', o: '🎧', od: 3, s: 'sluchaw|zgubion', sceny: {
+  { id: 'sluchaweczka', tytul: 'O zgubionej poduszeczce', o: '🎧', od: 3, s: 'sluchaw|zgubion', sceny: {
     start: { t: 'Był sobie cichy wieczór. Sięgnąłem po moje różowe słuchawki, a tu ojej! Jednej mięciutkiej poduszeczki brakuje! Gdzie szukamy najpierw?', n: 'zdziwienie', g: 'sluchawki', o: '🎧❓', w: [['Pod łóżkiem 🛏️', 'lozko', 'lozk'], ['W koszu z zabawkami 🧸', 'kosz', 'kosz|zabaw']] },
     lozko: { t: 'Zajrzałem pod łóżko. Była tam skarpetka w kropki i śpiący pluszowy zajączek. Zajączek szepnął: coś różowego poturlało się do okna! Co robimy?', n: 'zdziwienie', o: '🛏️🐰', w: [['Biegniemy do okna 🪟', 'okno', 'okn|bieg'], ['Przykrywamy zajączka 🧣', 'kocyk', 'przykr|zajac|koc']] },
     kocyk: { t: 'Przykryłem zajączka cieplutkim kocykiem. Uśmiechnął się przez sen i dał mi małą latarkę. Z latarką od razu widać więcej!', n: 'radosc', g: 'kiwnij', o: '🐰🔦', d: 'okno' },
@@ -49,7 +49,7 @@ export const ZAGADKI = [
   { t: 'Jest żółte, świeci w dzień i daje nam ciepełko. Co to?', a: 'Słońce', o: '☀️', w: 'slonc|sloneczk', h: 'Kiedy zachodzi, robi się ciemno.', z: ['Lampa 💡', 'Cytryna 🍋'], od: 3 },
   { t: 'Ma długą trąbę i wielkie uszy. Co to za zwierzę?', a: 'Słoń', o: '🐘', w: '=slon|slonik|=slonia', h: 'Jest największy ze wszystkich zwierząt, które chodzą po lądzie.', z: ['Mysz 🐭', 'Kot 🐱'], od: 3 },
   { t: 'Spada z nieba zimą, jest biały i zimny. Można z niego ulepić bałwana. Co to?', a: 'Śnieg', o: '❄️', w: 'snieg|sniez', h: 'Na rączce zamienia się w wodę.', z: ['Mąka 🌾', 'Wata ☁️'], od: 3 },
-  { t: 'Ma kartki, ale nie jest drzewem. Opowiada historie, ale nie mówi. Co to?', a: 'Książka', o: '📖', w: 'ksiazk|ksiazeczk', h: 'Czytamy ją przed snem.', z: ['Radio 📻', 'Plecak 🎒'], od: 4 },
+  { t: 'Ma grzbiet, ale to nie koń. Opowiada historie, a nie umie mówić. Co to?', a: 'Książka', o: '📖', w: 'ksiazk|ksiazeczk', h: 'Czytamy ją przed snem.', z: ['Radio 📻', 'Plecak 🎒'], od: 4 },
   { t: 'Im więcej nim wycierasz, tym bardziej robi się mokry. Co to?', a: 'Ręcznik', o: '🧖', w: 'recznik', h: 'Czeka na ciebie po kąpieli.', z: ['Mydło 🧼', 'Kubek 🥤'], od: 5 },
   { t: 'Ma igły, ale nie szyje. W święta nosi bombki. Co to?', a: 'Choinka', o: '🎄', w: 'choin', h: 'Moja była zrobiona z bambusa!', z: ['Jeż 🦔', 'Kaktus 🌵'], od: 3 },
   { t: 'Nosi domek na plecach i chodzi powolutku. Kto to?', a: 'Ślimak', o: '🐌', w: 'slimak|slimacz', h: 'Lubi deszcz i zielone listki.', z: ['Żaba 🐸', 'Pies 🐶'], od: 3 },
@@ -62,7 +62,7 @@ export const ZAGADKI = [
   { t: 'Ma długie uszy, krótki ogonek i kica po łące. Kto to?', a: 'Zając', o: '🐰', w: 'zajac|zajacz|krolik', h: 'Kic, kic, kic!', z: ['Krowa 🐄', 'Kura 🐔'], od: 3 },
   { t: 'Z wierzchu ciasto, w środku farsz. Lepiłem je kiedyś i miałem mąkę na nosku. Co to?', a: 'Pierogi', o: '🥟', w: 'pierog|pierozk|pierozek', h: 'Mój brzuszek myśli o nich codziennie.', z: ['Lody 🍦', 'Zupa 🍲'], od: 3 },
   { t: 'Rano wstaje pierwszy i woła: kukuryku! Kto to?', a: 'Kogut', o: '🐓', w: 'kogut|kogucik', h: 'Mieszka na wsi razem z kurkami.', z: ['Sowa 🦉', 'Owca 🐑'], od: 3 },
-  { t: 'Ma cztery nogi, ale nie chodzi. Możesz przy nim zjeść obiad. Co to?', a: 'Stół', o: '🪑', w: '=stol|stolik', h: 'Kładziemy na nim talerze.', z: ['Koń 🐴', 'Rower 🚲'], od: 4 },
+  { t: 'Ma cztery nogi, ale nie chodzi. Możesz przy nim zjeść obiad. Co to?', a: 'Stół', o: '🍽️', w: '=stol|stolik', h: 'Kładziemy na nim talerze.', z: ['Koń 🐴', 'Rower 🚲'], od: 4 },
   { t: 'Wszyscy ją przeskakują, a ona się nie obraża. Robi się z deszczu na chodniku. Co to?', a: 'Kałuża', o: '💦', w: 'kaluz', h: 'W kaloszach można w nią wskoczyć. Plusk!', z: ['Ławka 🪑', 'Piaskownica 🏖️'], od: 4 },
   { t: 'Idziesz do przodu, a on za tobą. W słoneczny dzień nigdy nie zostaje w domu. Co to?', a: 'Cień', o: '👤', w: '=cien', h: 'Robi dokładnie to samo co ty.', z: ['Kot 🐱', 'Wiatr 🍃'], od: 6 },
   { t: 'Co ma szyjkę, ale nie ma głowy?', a: 'Butelka', o: '🍼', w: 'butel', h: 'Można do niej nalać wody.', z: ['Żyrafa 🦒', 'Szalik 🧣'], od: 6 },
@@ -82,7 +82,7 @@ export const NAZWY_LITER = { A: 'a', B: 'be', C: 'ce', D: 'de', E: 'e', F: 'ef',
 
 // Czytanie: słowo na ekranie, dziecko wybiera obrazek.
 export const CZYTANIE = [['KOT', '🐱'], ['DOM', '🏠'], ['LIS', '🦊'], ['NOS', '👃'], ['OKO', '👁️'], ['RYBA', '🐟'], ['SOWA', '🦉'], ['MAMA', '👩'], ['LODY', '🍦'], ['AUTO', '🚗'],
-  ['PANDA', '🐼'], ['BANAN', '🍌'], ['RAKIETA', '🚀'], ['MOTYL', '🦋'], ['KSIĄŻKA', '📖'], ['TRAKTOR', '🚜']];
+  ['PANDA', '🐼'], ['BANAN', '🍌'], ['RAKIETA', '🚀'], ['MOTYL', '🦋'], ['KSIĄŻKA', '📖'], ['TRAKTOR', '🚜'], ['KURA', '🐔'], ['KOZA', '🐐'], ['LEW', '🦁'], ['SER', '🧀'], ['SOK', '🧃'], ['NUTY', '🎵'], ['OWCA', '🐑'], ['BUT', '👟'], ['ARBUZ', '🍉'], ['DELFIN', '🐬'], ['POMIDOR', '🍅'], ['TORT', '🎂']];
 
 /** Rozsypane litery: [słowo, obrazek]. */
 export const ROZSYPANKA = [['KOT', '🐱'], ['LIS', '🦊'], ['DOM', '🏠'], ['NOS', '👃'], ['RYBA', '🐟'], ['SOWA', '🦉'], ['LODY', '🍦'], ['AUTO', '🚗'], ['MAPA', '🗺️'], ['FOKA', '🦭'], ['KOZA', '🐐'], ['PANDA', '🐼'], ['BANAN', '🍌'], ['MOTYL', '🦋'], ['ROBOT', '🤖'], ['ZAMEK', '🏰'], ['ZEGAR', '⏰'], ['ROWER', '🚲'],
@@ -90,7 +90,7 @@ export const ROZSYPANKA = [['KOT', '🐱'], ['LIS', '🦊'], ['DOM', '🏠'], ['
 
 // Pisownia dla starszych: [wzór, dobrze, źle, słowo, obrazek, dlaczego]
 export const PISOWNIA = [
-  ['kr_l', 'ó', 'u', 'król', '👑', 'Król pisze się przez ó kreskowane, a z króla jest królowa.'],
+  ['kr_l', 'ó', 'u', 'król', '👑', 'Król pisze się przez ó kreskowane, tak samo jak królowa.'],
   ['g_ra', 'ó', 'u', 'góra', '⛰️', 'Góra pisze się przez ó kreskowane.'],
   ['m_cha', 'u', 'ó', 'mucha', '🪰', 'Mucha pisze się przez zwykłe u.'],
   ['b_ty', 'u', 'ó', 'buty', '👟', 'Buty piszemy przez zwykłe u.'],
@@ -101,7 +101,7 @@ export const PISOWNIA = [
   ['_erbata', 'h', 'ch', 'herbata', '🍵', 'Herbata pisze się przez samo ha.'],
   ['_elikopter', 'h', 'ch', 'helikopter', '🚁', 'Helikopter pisze się przez samo ha.'],
   ['_ółw', 'ż', 'rz', 'żółw', '🐢', 'Żółw ma na początku ż z kropką, a potem ó kreskowane.'],
-  ['w_z', 'ó', 'u', 'wóz', '🛒', 'Wóz pisze się przez ó kreskowane, bo mówimy: dwa wozy.'],
+  ['w_z', 'ó', 'u', 'wóz', '🚒', 'Wóz pisze się przez ó kreskowane, bo mówimy: dwa wozy.'],
   ['l_d', 'ó', 'u', 'lód', '🧊', 'Lód pisze się przez ó kreskowane, bo mówimy: lody.'],
   ['kr_lik', 'ó', 'u', 'królik', '🐇', 'Królik pisze się przez ó kreskowane, tak jak król.'],
   ['ż_raw', 'u', 'ó', 'żuraw', '🏗️', 'Żuraw pisze się przez zwykłe u.'],
@@ -115,7 +115,7 @@ export const PISOWNIA = [
   ['leka_', 'rz', 'ż', 'lekarz', '🩺', 'Lekarz ma na końcu er zet, tak jak piłkarz i malarz.'],
   ['_mura', 'ch', 'h', 'chmura', '☁️', 'Chmura zaczyna się od ce ha.'],
   ['du_', 'ch', 'h', 'duch', '👻', 'Duch ma na końcu ce ha.'],
-  ['_uśtawka', 'h', 'ch', 'huśtawka', '🛝', 'Huśtawka pisze się przez samo ha.'],
+  ['_ulajnoga', 'h', 'ch', 'hulajnoga', '🛴', 'Hulajnoga pisze się przez samo ha.'],
   ['_amak', 'h', 'ch', 'hamak', '🏝️', 'Hamak pisze się przez samo ha.'],
   ['w_rek', 'o', 'ó', 'worek', '🎒', 'Tu słychać zwykłe o, a pisze się tak, jak słychać.'],
 ].filter((x) => x[5]);
@@ -175,13 +175,13 @@ const DOBRE = { zwierzak: /^((a|no|tak|hej|pandziczku) )*(moj|moja|moje|nasz|nas
   plan: new RegExp(`${PRZED}(jutro |zaraz |teraz |potem )*(ide|idziemy|jade|jedziemy|pojedziemy|pojdziemy|bedziemy|robimy|lepimy|ubieramy|dekorujemy) ${NIE_WESOLE}.*\\b(sank\\w*|basen\\w*|kin\\w*|zoo|park\\w*|plac zabaw|spacer\\w*|lodowisk\\w*|lody|urodzin\\w*|babci|dziadk\\w*|wycieczk\\w*|morz\\w*|gor[ye]|choink\\w*|balwan\\w*|piernik\\w*|mecz\\w*|wigili\\w*|kolacj\\w*|nart\\w*|jarmark\\w*)\\b`) };
 /** [wzór, nazwa, odpowiedzi, 1 = przed ciekawostkami]. */
 export const ROZMOWKI = [
-  [DOBRE.zwierzak, 'zwierzak', ['Ooo, jakie ładne imię! Podrap ode mnie za uszkiem, delikatnie.', 'Ale fajne imię! Kto je wymyślił?'], 1],
+  [DOBRE.zwierzak, 'zwierzak', ['Ooo, jakie ładne imię! Przekaż pozdrowienia od pandy.', 'Ale fajne imię! Kto je wymyślił?'], 1],
   [DOBRE.lubie, 'lubie', ['Ooo, to świetnie! A ja najbardziej lubię bambus i pierożki.', 'Fajnie wiedzieć! Aż mi się uszka uśmiechnęły.']],
   [DOBRE.nielubie, 'nielubie', ['Rozumiem, każdy lubi coś innego. Ja na przykład nie lubię, kiedy zsuwają mi się słuchaweczki.', 'Jasne, nie wszystko trzeba lubić!']],
   [DOBRE.mam, 'mam', ['Ooo, naprawdę? Opowiedz mi o tym coś jeszcze!', 'Dziękuję, że mi mówisz! Moje uszka słuchają.']],
   [DOBRE.czyta, 'czyta', ['Ooo, ale miło! Ja też uwielbiam, kiedy ktoś mi coś opowiada.', 'Jak fajnie! Przytulcie się i słuchaj całymi uszkami.'], 1],
   [DOBRE.bylem, 'bylem', ['Ale przygoda! Moje łapki aż chciałyby tam być.', 'Ooo, to musiało być ciekawe! Opowiedz o tym też komuś w domku.']],
-  [DOBRE.dostalem, 'dostalem', ['Ojej, jaka miła niespodzianka! Cieszę się razem z tobą.', 'Ale super! Baw się dobrze i dbaj o to.'], 1],
+  [DOBRE.dostalem, 'dostalem', ['Ojej, jaka miła niespodzianka! Cieszę się razem z tobą.', 'Ale super! Aż podskakuję z radości!'], 1],
   [DOBRE.umiem, 'umiem', ['Brawo! Ja na razie najlepiej umiem się potykać. Hihihi!', 'Ale super! Moje łapki klaszczą dla ciebie.'], 1],
   [DOBRE.zrobilem, 'zrobilem', ['Ojej, jak pięknie to brzmi! Pokaż to komuś w domku, niech też się ucieszy.', 'Brawo! Moje łapki zrobiłyby z tego jedną wielką kulkę. Hihihi!'], 1],
   [DOBRE.jem, 'jem', ['Mniam, mniam! Aż mi zaburczało w brzuszku.', 'Ale pyszności! Ja to najchętniej zjadłbym całą górę pierożków.'], 1],
@@ -193,15 +193,20 @@ export const WYGLUPY = ['Hihihi! Też tak umiem: bum, bum, brzdęk! I prawie spa
 export const NIE_DO_KONCA = ['Dokładnie tego nie wiem, ale powiem ci, co wiem!', 'Na to pytanko nie mam dokładnej odpowiedzi, ale coś o tym wiem!', 'Nie jestem pewien, czy o to pytasz, ale posłuchaj!'];
 /** Zwykłe zdanie, którego Pandziczek nie zrozumiał, a na pewno nie ma w nim nic złego: prosi o inne słowa. Bez udawanej radości, bo nadal nie wie, o czym mowa. */
 export const NIE_LAPIE = ['Hmm, tego jeszcze nie łapię. Powiesz mi to innymi słowami?', 'Słucham! Tylko nie wszystko rozumiem, bo dopiero się uczę. Opowiedz mi o tym trochę inaczej.', 'Moje uszka usłyszały, ale główka jeszcze nie wie, o co chodzi. Powiedz to troszkę prościej.'];
+/** Zwykłe zdanie, którego Pandziczek nie zna. Nie udaje, że rozumie, i nie odsyła od razu do dorosłego: słucha dalej, a dziecko opowiada. */
+export const MOW_DALEJ = ['Aha, słucham cię! Opowiedz mi o tym coś jeszcze.', 'Słucham cię. I co było dalej?', 'Mhm! Mów dalej, słucham całymi uszkami.', 'O, tego jeszcze nie słyszałem! Opowiesz mi więcej?', 'Słucham, słucham! Moje uszka aż się nastawiły.'];
+/** To samo, gdy w zdaniu jest jakaś troska, a o dorosłym była już mowa przed chwilą. Bez wesołego tonu. */
+export const OPOWIEDZ = ['Rozumiem. Opowiedz mi o tym więcej.', 'Słucham cię uważnie. Co było potem?', 'Dziękuję, że mi mówisz. Powiedz mi o tym jeszcze trochę.'];
+export const NIE_SZKODZI = ['Nic nie szkodzi! To może ja coś zaproponuję.', 'W porządku, ja też czasem nie wiem. Wybierz coś dla nas!'];
 export const SLUCHAM = ['Słucham całymi uszkami! Nie wszystko jeszcze rozumiem, ale mama, tata albo ktoś bliski na pewno chętnie też posłucha.', 'Aha, słucham cię! Możesz powiedzieć mi to innymi słowami. A jak to coś ważnego, powiedz też komuś dorosłemu.', 'Dziękuję, że mi o tym mówisz. Opowiedz o tym też komuś dorosłemu w domku.'];
 export const ROZMOWKI_DUZE = [
   [DOBRE.zwierzak, 'zwierzak', ['Świetne imię! Kto je wymyślił?', 'Pasuje idealnie! Pozdrów ode mnie.'], 1],
   [DOBRE.lubie, 'lubie', ['Fajnie wiedzieć! Ja najbardziej lubię bambus, pierożki i dobre pytania.', 'O, to mamy o czym gadać! Dobrze jest mieć coś, co się naprawdę lubi.']],
   [DOBRE.nielubie, 'nielubie', ['Jasne, nie wszystko trzeba lubić. Ja nie przepadam za schodami, bo zwykle je mierzę brzuchem.', 'Rozumiem. Dobrze jest umieć powiedzieć, czego się nie lubi.']],
   [DOBRE.mam, 'mam', ['Serio? Opowiedz o tym trochę więcej!', 'O, to ciekawe! Słucham dalej.']],
-  [DOBRE.czyta, 'czyta', ['Super! Dobre historie najlepiej smakują, kiedy ktoś je opowiada.', 'Fajnie! Zapytaj, jaka była ulubiona historia tej osoby, gdy była w twoim wieku.'], 1],
+  [DOBRE.czyta, 'czyta', ['Super! Dobre historie najlepiej smakują, kiedy ktoś je opowiada.', 'Fajnie! Zapytaj, jaką historię ta osoba lubiła najbardziej, gdy miała tyle lat co ty.'], 1],
   [DOBRE.bylem, 'bylem', ['Brzmi jak dobry dzień! Co zapamiętasz z niego najdłużej? Opowiedz to też komuś w domu.', 'Zazdroszczę! Mnie daleko nie zabierają, bo zjadam prowiant przed wyjazdem.']],
-  [DOBRE.dostalem, 'dostalem', ['Super! Cieszę się razem z tobą.', 'Fajnie! Niech długo służy.'], 1],
+  [DOBRE.dostalem, 'dostalem', ['Super! Cieszę się razem z tobą.', 'Fajnie! Takie dni dobrze się pamięta.'], 1],
   [DOBRE.umiem, 'umiem', ['Szacun! Ja na razie najlepiej umiem się potykać.', 'Super! Widać, że trening się opłacił.'], 1],
   [DOBRE.zrobilem, 'zrobilem', ['Brzmi świetnie! Pokaż to komuś w domu, niech też zobaczy.', 'Brawo! Moje łapy zrobiłyby z tego jedną wielką kulkę.'], 1],
   [DOBRE.jem, 'jem', ['Mniam! Aż mi zaburczało w brzuchu.', 'Zazdroszczę! Ja najchętniej zjadłbym całą górę pierogów.'], 1],
@@ -210,18 +215,19 @@ export const ROZMOWKI_DUZE = [
 export const WYGLUPY_DUZE = ['Hihihi! To brzmi jak hasło do tajnej bazy.', 'Beatbox? Moja kolej: bum, ts, ka, ts! I spadły mi słuchawki.', 'Tego słowa nie znam, ale już je lubię.'];
 export const NIE_DO_KONCA_DUZE = ['Dokładnej odpowiedzi nie znam, ale coś o tym wiem.', 'Tego dokładnie nie wiem. Wiem za to coś innego na ten temat.', 'Nie jestem pewien, czy o to ci chodzi, ale posłuchaj.'];
 export const NIE_LAPIE_DUZE = ['Tego jeszcze nie łapię. Powiesz to innymi słowami?', 'Słucham, ale nie wszystko rozumiem, bo ciągle się uczę. Spróbuj to powiedzieć trochę prościej.', 'Słyszę cię dobrze, tylko nie wiem, o co chodzi. Powiedz mi coś więcej.'];
+export const MOW_DALEJ_DUZE = ['Słucham. Co było dalej?', 'Aha. Powiedz coś więcej, bo chcę dobrze zrozumieć.', 'Mów dalej, słucham.', 'O, tego jeszcze nie słyszałem. Opowiesz więcej?'];
 export const SLUCHAM_DUZE = ['Słucham cię, choć nie wszystko jeszcze rozumiem. Opowiedz o tym też komuś dorosłemu w domu.', 'Powiedz to jeszcze raz, innymi słowami, bo chcę dobrze zrozumieć. A jeśli to coś ważnego, powiedz też komuś dorosłemu.', 'Dziękuję, że mi mówisz. Takie rzeczy warto też obgadać na żywo z kimś dorosłym, komu ufasz.'];
 /** Czujka się waha: może to nic takiego, a może coś ważnego. */
 /** „Chcę coś zbudować”: budowanie jest w pokoju, a nie na ekranie. */
 export const BUDUJEMY = ['Budowanie to świetny pomysł! Weź klocki albo poduszki i zbuduj domek dla misia. Potem opowiesz mi, jak wyszło.', 'Hurra, budujemy! Zrób z klocków wysoką wieżę. Ciekawe, ile klocków wytrzyma, zanim się zachwieje.', 'Super! Zbuduj most z klocków i sprawdź, czy przejedzie po nim autko. Trzymam łapki!'];
-export const OSTROZNIE = ['Dziękuję, że mi o tym mówisz. Opowiedz o tym też komuś dorosłemu, komu ufasz. Dorośli umieją pomóc o wiele lepiej niż mała panda.', 'Dobrze, że mi to mówisz. Jeśli coś cię martwi albo boli, powiedz o tym mamie, tacie albo innemu dorosłemu, któremu ufasz.'];
+export const OSTROZNIE = ['Dziękuję, że mi o tym mówisz. Opowiedz o tym też komuś dorosłemu, komu ufasz. Dorośli umieją pomóc o wiele lepiej niż mała panda.', 'Dobrze, że mi to mówisz. Jeśli coś cię martwi albo boli, powiedz o tym mamie, tacie albo innemu dorosłemu, któremu ufasz.', 'Rozumiem. Opowiedz mi o tym więcej. A jeśli dzieje się coś złego, zawołaj teraz kogoś dorosłego.'];
 
 export const PAMIEC = ['🐼', '🎋', '🥟', '🎧', '🍎', '⭐', '🚗', '🎁', '🐱', '🌈', '⚽', '🍌', '🦋', '🚀', '🧸', '🍊'];
 export const NAZWY_OBRAZKOW = { '🐼': 'panda', '🎋': 'bambus', '🥟': 'pierożek', '🎧': 'słuchawki', '🍎': 'jabłko', '⭐': 'gwiazdka', '🚗': 'auto', '🎁': 'prezent', '🐱': 'kotek', '🌈': 'tęcza',
   '⚽': 'piłka', '🍌': 'banan', '🦋': 'motylek', '🚀': 'rakieta', '🧸': 'miś', '🍊': 'mandarynka' };
 
 export const POCHWALY = ['Taaak, brawo!', 'Hurra, dokładnie tak!', 'Super! Aż podskoczył mi brzuszek!', 'Ale ci to świetnie poszło!', 'Tak jest! Przybijam ci piątkę łapką!'];
-export const PRAWIE = ['Ojejku, prawie! Spróbujmy jeszcze raz, powolutku. Ja też czasami liczę swoje łapki od nowa!', 'Oj, blisko! Spróbuj jeszcze raz, mamy czas.', 'Hmmm, jeszcze nie to. Nic nie szkodzi, próbujemy dalej!'];
+export const PRAWIE = ['Ojejku, jeszcze nie. Spróbujmy jeszcze raz, powolutku. Ja też czasami liczę swoje łapki od nowa!', 'Oj, to nie to. Spróbuj jeszcze raz, mamy czas.', 'Hmmm, jeszcze nie to. Nic nie szkodzi, próbujemy dalej!'];
 // {i} to imię w wołaczu. Gdy go nie ma, „Cześć, {i}!” zmienia się w „Cześć!”. Wersje _DUZE są dla dzieci od 9 lat.
 export const POWITANIA = {                                   // każde powitanie mówi wprost, że to bajkowa postać AI
   zwykly: ['Puk, puk! Cześć, {i}! To ja, Pandziczek, twoja bajkowa panda AI! Chciałem ci pomachać, ale chyba usiadłem na własnej łapce! Hihihi! O czym dzisiaj pogadamy?',
@@ -250,18 +256,22 @@ export const AWANS = ['Idzie ci świetnie! Chcesz coś trudniejszego?', 'Ale tem
 export const JESZCZE_DUZE = ['Jeszcze jedno?', 'Kolejne?', 'Gramy dalej?', 'Następne?'];
 export const W_CO_SIE_BAWIMY_DUZE = ['Mam łamigłówki, szyfry, prawdę i fałsz albo misje w Szkole AI. Na co masz ochotę?', 'Możemy złamać szyfr, poćwiczyć matmę albo sprawdzić, czy dasz się nabrać w prawdę i fałsz. Co wybierasz?'];
 export const ZARTY_DUZE = [
+  'Jaki zamek nie ma króla? Zamek w kurtce!',
+  'Który pilot nie umie latać? Pilot od telewizora!',
+  'Jaki język nic nie mówi? Język w bucie!',
+  'Które oczka nic nie widzą? Oczka w rosole!',
   'Co robi informatyk, kiedy jest mu zimno? Siada w kącie, bo tam jest dziewięćdziesiąt stopni!',
   'Co mówi zero do ósemki? Fajny pasek!',
   'Pani prosi: Jasiu, podaj dwa zaimki. A Jaś na to: Kto? Ja? Bardzo dobrze, siadaj!',
   'Dlaczego komputer poszedł do lekarza? Bo złapał wirusa!',
   'Wchodzi pająk do sklepu z komputerami i pyta: czy macie szybką sieć?',
-  'Dlaczego książka do matematyki jest taka smutna? Bo ma w sobie za dużo zadań!',
-  'Jaki jest ulubiony przedmiot węża? Przyroda, bo tam ciągle coś sssyczy!',
+  'Pani pyta: Jasiu, dlaczego masz w dyktandzie te same błędy co Kuba? Bo mamy tę samą panią od polskiego!',
+  'Jaki jest ulubiony przedmiot węża? Hisssstoria!',
   'Co mówi jedna ściana do drugiej? Spotkamy się w rogu!',
-  'Dlaczego panda nigdy się nie gubi? Bo widać ją na czarno na białym! Hihihi!',
-  'Rozmawiają dwa ołówki. Jeden mówi: coś ty dziś taki zatemperowany?',
+  'Dlaczego panda nigdy się nie gubi? Bo widać ją czarno na białym! Hihihi!',
+  'Rozmawiają dwa ołówki, długi i krótki. Długi pyta: co ci się stało? A krótki na to: było dyktando!',
 ];
-export const PRAWIE_DUZE = ['Blisko! Spróbuj jeszcze raz.', 'Jeszcze nie to. Spokojnie, mamy czas.', 'Prawie. Sprawdź to jeszcze raz, krok po kroku.'];
+export const PRAWIE_DUZE = ['Nie tym razem. Spróbuj jeszcze raz.', 'Jeszcze nie to. Spokojnie, mamy czas.', 'Coś tu nie pasuje. Sprawdź to jeszcze raz, krok po kroku.'];
 
 /** Pierwsze spotkanie z dzieckiem: kim jest Pandziczek i co robi z tym, co słyszy. */
 export const POZNANIE = 'Cześć, {i}! Jestem Pandziczek, bajkowa panda AI! Nie jestem żywym zwierzątkiem, tylko gadającym programem z wielkim brzuszkiem. Hihihi! Gdy coś cię zmartwi, zawsze powiedz o tym dorosłemu.{z} A teraz dotknij mojego brzuszka! O czym pogadamy?';
@@ -361,12 +371,14 @@ export const PRZYKRE = [
     t: ['Ojej, to smutny widok. Lepiej nie dotykać, tylko zawołać kogoś dorosłego. Możesz mu też opowiedzieć, co czujesz.'], d: ['Oj, to smutny widok. Lepiej nie dotykać, tylko zawołać kogoś dorosłego.'] },
   { id: 'strata', re: new RegExp(`^(?!.*\\b(autobus|tramwaj|pociag|metro)\\b).*(\\b(uciekl\\w*|zdech\\w*|zgin(al|ela|elo|eli)|zagin(al|ela|elo)|przepadl\\w*|martw(y|a|e|ego|ej|ych)|niezyw\\w*|uspi(li|ony|ona|c))\\b.*\\b(mi|moj\\w*|nasz\\w*|nam|${PUPIL})\\b|\\b(mi|moj\\w*|nasz\\w*|nam|widzial\\w*|znalazl\\w*|${PUPIL})\\b.*\\b(uciekl\\w*|zdech\\w*|zgin(al|ela|elo|eli)|zagin(al|ela|elo)|przepadl\\w*|martw(y|a|e|ego|ej|ych)|niezyw\\w*|uspi(li|ony|ona|c))\\b)`),
     t: ['Ojej, bardzo mi przykro. Wolno się wtedy smucić. Powiedz o tym zaraz mamie, tacie albo komuś bliskiemu, razem będzie łatwiej.'], d: ['Oj, bardzo mi przykro. To normalne, że jest wtedy smutno. Powiedz o tym mamie, tacie albo komuś bliskiemu, razem będzie łatwiej.'] },
+  { id: 'przegrana', re: /^(?!.*\bale (i tak )?(bylo|jest) (\w+ )?(smieszn|fajn|super|wesol|dobrze)).*\b(przegral|nie wygral)(em|am|ismy|ysmy)\b/, t: ['Oj, szkoda! Przegrywać nikt nie lubi, ja też nie. Przytulas od mamy albo taty pomaga od razu.', 'Ojej, szkoda! Wolno się trochę pozłościć. Opowiedz o tym komuś bliskiemu, zaraz zrobi się lżej.'], d: ['Szkoda, przegrana potrafi zaboleć. Opowiedz o tym komuś bliskiemu, zaraz zrobi się lżej.', 'Oj, znam to. Ja przegrałem w warcaby nawet z wróblem! Opowiedz o tym mamie albo tacie.'] },
   { id: 'klopot', re: new RegExp('^(?!.*\\bale (?:i tak )?(?:bylo|jest) (?:\\w+ )?(?:smieszn|fajn|super|wesol|dobrze)).*(?:' + [
       '\\b(mam|mialem|mialam|dostal(em|am)|dali|dala|dal|wlepil\\w*|przynios\\w*)\\b.*\\b(kare|kara|kary|szlaban\\w*|uwage|uwagi|nagane|ochrzan\\w*|opieprz\\w*|opr|bure|jedynk\\w*|dwojk\\w*|dwoje(?= ze? |$)|pale|zakaz\\w*|zl[ae] ocen\\w*)\\b',
       '\\bmamy? (juz |tak |taki |taka |dzis |dzisiaj |wszystkiego |tego |w (szkole|domu|klasie) )*(dosc|dola|pecha|klopot\\w*|problem\\w*|dlugi|wrog\\w*|zly|zla|okropn\\w*|fataln\\w*|kiepsk\\w*|straszn\\w*|najgorsz\\w*|paskudn\\w*|zepsut\\w*|popsut\\w*|brzydk\\w*)\\b',
       '\\b(zgubil(em|am)|uciekl (mi|nam)|spoznil(em|am)|zepsul(em|am)|stlukl(em|am)|zbil(em|am)(?! balwan)|rozlal(em|am)|rozbil(em|am)(?! namiot)|ukradl\\w*|ukradzion\\w*|zabral\\w* mi|mi zabral\\w*|zniszczyl\\w*|podarl\\w*|przegral\\w*)\\b',
       '\\b(poklocil\\w*|obrazil\\w*|nie (zaprosil\\w*|gada|odzywa|rozmawia|zaliczyl\\w*|zdal\\w*|udalo|wyszlo|przyjeli|wybrali|wygral\\w*)|nie (chce|chca) (sie )?(ze mna|mnie)|nie mam (z kim|nikogo|kolegow|kolezanek|przyjaciol\\w*)|nikt (sie )?(mnie|mi|ze mna|nas)|(mnie|mi) nikt|mnie nie lubi\\w*|nie lubi mnie)\\b',
       '\\b(plaka\\w*|placze|smutn\\w*|smutno|przykro|samotn\\w*|rozczarowan\\w*|zawiodl\\w*|wstydze|wstyd mi|zle (mi )?(poszl\\w*|poszedl|wypadl\\w*|spal\\w*)|wypad(ek|ku|ki)|(bili|bija|pobili|klocili|kloca) sie|sie (bili|bija|pobili|klocili|kloca)|(na)?krzycz\\w*|wrzeszcz\\w*|awantur\\w*|klotni\\w*|bojk\\w*|stracil\\w* prace)\\b',
+      '\\b(mama|mamusia|tata|tatus|rodzice|nikt|wszyscy|babcia|pani|on|ona|oni|kolega|kolezanka|brat|siostra|przyjaciel\\w*)\\b.{0,16}\\b(mnie (wcale |nigdy |w ogole )?nie (rozumie\\w*|slucha\\w*)|nie (rozumie\\w*|slucha\\w*) mnie|nie ma(ja)? (nigdy |ciagle |w ogole )?(dla mnie czasu|czasu dla mnie))\\b',
       '\\bnie lubie (siebie|sie|byc|wracac|chodzic|zostawac|gdy|kiedy|jak|swoj\\w*|moj\\w*|pan[aiu]?|mam[yaeo]|tat[ay]|brata|siostry|babci|dziadka|wujka|cioci|trenera|ludzi|w domu|szkoly)\\b'].join('|') + ')'),
     t: ['Ojej, przykro mi. Dobrze, że mi o tym mówisz. Opowiedz o tym też mamie, tacie albo komuś, komu ufasz.', 'Oj, to musi być trudne. Powiedz o tym komuś dorosłemu, komu ufasz. We dwoje łatwiej coś wymyślić.', 'Ojej, wysyłam ci ciepłe myśli z mojego brzuszka. A z takim kłopotem najlepiej iść do kogoś dorosłego, komu ufasz.'],
     d: ['Oj, to słabe. Dobrze, że o tym mówisz. Pogadaj o tym też z kimś dorosłym, komu ufasz.', 'Współczuję. Takie rzeczy potrafią zepsuć cały dzień. Warto obgadać to na żywo z kimś dorosłym, komu ufasz.', 'Rozumiem, że to nic miłego. Nie trzeba tego dźwigać w pojedynkę. Powiedz o tym dorosłemu, któremu ufasz.'] },

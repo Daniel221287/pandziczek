@@ -8,26 +8,26 @@ odważny | odwazn* | Odważna osoba robi coś ważnego, chociaż trochę się bo
 uprzejmy | uprzejm* | Uprzejma osoba mówi miło, pamięta o proszę i dziękuję i myśli o innych. Na przykład przytrzyma komuś drzwi. | 🌷 | 5
 grzeczny | grzeczny, grzeczna, grzeczne, grzeczni | Grzeczna osoba jest miła i słucha innych. Ale grzeczność nie znaczy, że trzeba się na wszystko zgadzać! | 🙂 | 5
 uparty | uparty, uparta, uparte, uparci, upor, uporu | Uparta osoba trzyma się swojego zdania, nawet kiedy wszyscy namawiają ją do zmiany. | 🐴 | 6
-ciekawski | ciekawsk* | Ktoś ciekawski o wszystko pyta i wszędzie zagląda. Trochę jak ja, kiedy pachnie pierożkami! | 👀 | 5
+ciekawski | ciekawsk* | Ktoś ciekawski wtyka nos w cudze sprawy. Trochę jak ja, kiedy u sąsiadów pachnie pierożkami! | 👀 | 5
 skromny | skromn* | Skromna osoba nie chwali się tym, co umie i co ma. | 🌼 | 7
 szczery | szczer* | Szczera osoba mówi to, co naprawdę myśli, i nie oszukuje. Można być szczerym i miłym naraz! | 💬 | 6
 leniwy | leniw* | Komuś leniwemu nie chce się ruszać ani pracować. Mnie to się zdarza po dużym obiedzie. | 🦥 | 5
 pracowity | pracowit* | Pracowita osoba dużo i chętnie pracuje. O takiej mówi się: pracowita jak mrówka! | 🐜 | 5
-punktualny | punktualn* | Punktualna osoba przychodzi dokładnie na umówioną godzinę. Ani za wcześnie, ani za późno. | ⏰ | 7
+punktualny | punktualn* | Punktualna osoba się nie spóźnia. Przychodzi na tę godzinę, na którą się umówiła. | ⏰ | 7
 samodzielny | samodzieln* | Samodzielna osoba umie zrobić coś bez pomocy. Na przykład sama się ubiera albo pakuje plecak. | 🎒 | 6
 wrażliwy | wrazliw* | Wrażliwa osoba mocno czuje radość i smutek i szybko zauważa, że komuś jest przykro. | 💗 | 7
-zazdrość | zazdro* | Zazdrość czujemy, kiedy bardzo chcemy mieć to, co ma ktoś inny. Każdy ją czasem czuje i można o niej powiedzieć. | 💚 | 6
+zazdrość | zazdro* | Zazdrość to przykre uczucie: ktoś ma coś, co bardzo chcemy mieć my. Każdy ją czasem czuje i można o niej powiedzieć. | 💚 | 6
 duma | duma, dume, dumy, dumn* | Duma to miłe uczucie, kiedy coś udało się nam albo komuś, kogo lubimy. | 🏅 | 6
 rozczarowanie | rozczarow* | Rozczarowanie czujemy, kiedy na coś czekamy, a wychodzi inaczej. Na przykład miał być śnieg, a pada deszcz. | 🌧️ | 7
 wdzięczność | wdzieczn* | Wdzięczność czujemy, kiedy ktoś zrobił dla nas coś dobrego i chcemy powiedzieć: dziękuję! | 💐 | 7
 empatia | empati*, empatyczn* | Empatia to umiejętność wczucia się w to, co czuje ktoś inny. Pomaga domyślić się, że komuś jest smutno. | 🤝 | 8
 tolerancja | toleran* | Tolerancja to szanowanie tego, że ktoś jest inny: inaczej wygląda, myśli albo mówi. | 🌈 | 8
-szacunek | szacun*, szanowac | Szacunek to traktowanie kogoś jak kogoś ważnego, nawet jeśli myśli inaczej niż my. | 🤝 | 7
-odpowiedzialny | odpowiedzialn* | Odpowiedzialna osoba pamięta o swoich zadaniach i myśli, co z nich wyniknie. Na przykład codziennie karmi swojego psa. | 🐶 | 7
+szacunek | szacun*, szanowac | Szacunek to traktowanie innych jak ważnych ludzi, nawet jeśli myślą inaczej niż my. | 🤝 | 7
+odpowiedzialny | odpowiedzialn* | Odpowiedzialna osoba pamięta o swoich zadaniach i zanim coś zrobi, myśli, co z tego wyniknie. Na przykład codziennie karmi swojego psa. | 🐶 | 7
 rozsądny | rozsad* | Rozsądna osoba najpierw myśli, a dopiero potem robi. | 🦉 | 7
 optymista | optymis* | Optymista wierzy, że wszystko dobrze się ułoży. Mówi: szklanka jest do połowy pełna! | 🌞 | 8
 pesymista | pesymis* | Pesymista spodziewa się, że coś się nie uda. Mówi: szklanka jest do połowy pusta. | 🌧️ | 9
-ironia | ironi* | Ironia to mówienie odwrotnie, niż się myśli, często dla żartu. Na przykład ktoś patrzy na ulewę i mówi: piękna pogoda! | ☔ | 9
+ironia | ironi* | Ironia to mówienie odwrotnie, niż się myśli, czasem dla żartu, a czasem, żeby komuś dokuczyć. Na przykład ktoś patrzy na ulewę i mówi: piękna pogoda! | ☔ | 9
 samolubny | samolubn*, egois* | Samolubna osoba, czyli egoista, myśli tylko o sobie i nie chce się dzielić. | 🍬 | 7
 nieśmiały | niesmial* | Nieśmiała osoba czuje się niepewnie przy nowych ludziach. To nic złego, czasem trzeba po prostu więcej czasu. | 🌱 | 6
 gościnny | goscinn* | Gościnna osoba serdecznie przyjmuje gości. Na przykład częstuje herbatką i pierożkami! | 🫖 | 7
@@ -55,11 +55,11 @@ hipoteza | hipotez* | Hipoteza to przypuszczenie, które dopiero trzeba sprawdzi
 prawdopodobny | prawdopodobn* | Coś prawdopodobnego raczej się wydarzy, ale nie na pewno. Kiedy są ciemne chmury, prawdopodobnie spadnie deszcz. | 🌦️ | 8
 symbol | symbol* | Symbol to znak, który coś oznacza. Na przykład serce jest symbolem miłości. | ❤️ | 7
 budżet | budzet* | Budżet to plan, ile pieniędzy będzie i na co je wydamy. | 💰 | 9
-promocja | promocj*, rabat*, znizk* | Promocja albo rabat to niższa cena przez jakiś czas. Warto sprawdzić, czy ta rzecz jest nam w ogóle potrzebna. | 🏷️ | 8
-abonament | abonament*, subskrypcj* | Abonament albo subskrypcja to płacenie za coś co miesiąc. Zanim coś takiego klikniesz, zawołaj kogoś dorosłego. | 📅 | 9
+promocja | promocj*, rabat*, znizk* | Rabat to zniżka, czyli niższa cena. A promocja to niższa cena tylko przez jakiś czas. Warto sprawdzić, czy ta rzecz jest nam w ogóle potrzebna. | 🏷️ | 8
+abonament | abonament*, subskrypcj* | Abonament albo subskrypcja to stała opłata, na przykład co miesiąc, za to, że możemy z czegoś korzystać. Zanim coś takiego klikniesz, zawołaj kogoś dorosłego. | 📅 | 9
 regulamin | regulamin* | Regulamin to spis zasad, których trzymamy się w jakimś miejscu. Na przykład na basenie. | 📋 | 7
 umowa | umowa, umowe, umowy | Umowa to obietnica dwóch stron, co każda z nich zrobi. Bywa spisana na papierze i podpisana. | 📝 | 8
-gwarancja | gwarancj* | Gwarancja to obietnica, że jeśli nowa rzecz się zepsuje, zostanie naprawiona albo wymieniona. | 🧾 | 9
+gwarancja | gwarancj* | Gwarancja to obietnica, że jeśli nowa rzecz zepsuje się w ustalonym czasie, zostanie naprawiona albo wymieniona. | 🧾 | 9
 kondycja | kondycj* | Dobra kondycja to siła i wytrzymałość ciała. Rośnie, kiedy dużo się ruszamy. | 🏃 | 8
 rezerwat | rezerwat* | Rezerwat to miejsce, w którym chroni się przyrodę: rośliny, zwierzęta albo skały. | 🌲 | 8
 krajobraz | krajobraz* | Krajobraz to wszystko, co widać dookoła, gdy patrzymy daleko: góry, pola, domy i drzewa. | 🏞️ | 7
@@ -79,7 +79,7 @@ precyzyjny | precyzyj*, precyzj* | Precyzyjny znaczy bardzo dokładny. Zegarmist
 oryginalny | oryginaln* | Oryginalny znaczy niepodobny do innych. Albo prawdziwy, czyli taki, który nie jest kopią. | 🎨 | 8
 typowy | typow* | Typowy znaczy taki jak większość. Typowy kot lubi spać w ciepłym miejscu. | 🐈 | 8
 anonimowy | anonim* | Anonimowy znaczy: bez podanego nazwiska. Nie wiadomo, kto to napisał albo zrobił. | ✉️ | 9
-identyczny | identyczn* | Identyczny znaczy dokładnie taki sam. Jak dwie takie same skarpetki. | 🧦 | 7
+identyczny | identyczn* | Identyczny znaczy dokładnie taki sam. Jak dwie skarpetki z jednej pary. | 🧦 | 7
 przezroczysty | przezroczyst* | Przez coś przezroczystego widać na drugą stronę. Jak przez szybę w oknie. | 🪟 | 6
 jadalny | jadalny, jadalne, jadalnych | Jadalny znaczy taki, który można bezpiecznie zjeść. Zanim spróbujesz czegoś z lasu albo ogrodu, zawsze zapytaj kogoś dorosłego. | 🍓 | 7
 wyjątkowy | wyjatkow* | Wyjątkowy znaczy niezwykły, inny niż wszystkie. | ⭐ | 6
@@ -122,5 +122,5 @@ nie chwal dnia przed zachodem słońca | przed zachodem slonca | Nie chwal dnia 
 bez pracy nie ma kołaczy | kolaczy | Bez pracy nie ma kołaczy znaczy, że aby coś mieć, trzeba się postarać. Kołacz to takie okrągłe ciasto. | 🥧 | 7
 nie mój cyrk, nie moje małpy | nie moj cyrk, nie moje malpy | Nie mój cyrk, nie moje małpy znaczy: to nie jest moja sprawa. | 🎪 | 9
 raz na ruski rok | ruski rok | Raz na ruski rok znaczy: bardzo, bardzo rzadko. | 📅 | 9
-co ma piernik do wiatraka | piernik do wiatraka | Co ma piernik do wiatraka? Tak pytamy, gdy dwie rzeczy zupełnie do siebie nie pasują. | 🍪 | 7
+co ma piernik do wiatraka | piernik do wiatraka | Co ma piernik do wiatraka? Tak pytamy, gdy ktoś łączy dwie sprawy, które nie mają ze sobą nic wspólnego. | 🍪 | 7
 `;

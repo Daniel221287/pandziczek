@@ -82,7 +82,7 @@ export class Glos {
     const z = (this.zrodlo = this.ctx.createBufferSource()); z.buffer = bufor; z.playbackRate.value = ton; z.connect(this.kompresor);
     const start = this.ctx.currentTime + .03; z.start(start); this.zaczeto?.(); const opozn = this.ctx.outputLatency || this.ctx.baseLatency || 0;
     const stop = this.#animuj(os, () => { const t = (this.ctx.currentTime - start - opozn) * 1000 * ton; return t < 0 ? null : t; }, nr, calosc ? -9999 : 0);
-    const ok = await new Promise((r) => { z.onended = () => r(nr === this.nr); this.budzik = () => { this.budzik = null; r(false); }; }); stop(); this.budzik = null; return ok;
+    const ok = await new Promise((r, nie) => { z.onended = () => r(nr === this.nr); this.budzik = () => { this.budzik = null; r(false); }; setTimeout(() => { z.onended = null; try { z.stop(); } catch { /* już cicho */ } nie(new Error('dźwięk wstrzymany')); }, ms / ton + 3000); }).finally(stop); this.budzik = null; return ok;
   }
 
   async #tablet(tekst, widac, nr, ton, tempo, calosc = null) {

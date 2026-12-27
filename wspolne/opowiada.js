@@ -171,6 +171,7 @@ export const OPOWIADA = [
     t: ['Super! Ja zwykle potykam się o piłkę i robię fikołka. Hihihi! Rozgrzej nóżki i rączki przed grą.'], d: ['Super! Rozgrzewka przed grą i łyk wody w przerwie, to działa u każdego zawodnika.'], np: ['Gram w piłkę w sobotę', 'Gramy w siatkówkę w szkole'] },
 ];
 
+export const regulyOpowiada = () => OPOWIADA.flatMap((k) => [k.w, k.bez]).filter(Boolean);
 /** Karta na to, co dziecko właśnie opowiedziało, albo null. zd: słowa bez ogonków i znaków; losuj(nazwa, lista) wybiera bez powtórek. */
 export function opowiada(zd, duze, losuj, ostroznie = false) {
   if (zd.length > 100) return null; const k = OPOWIADA.find((x) => x.w.test(zd) && !(duze && x.male) && !x.bez?.test(zd)); if (!k || (ostroznie && /\.\{/.test(k.w.source))) return null;          // gdy Czujka się waha, odpowiadamy tylko na zdania, w których znamy każde słowo

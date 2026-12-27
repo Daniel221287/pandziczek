@@ -4,7 +4,9 @@
 import { uprosc } from './tekst.js';
 import * as W_PL from './czujka-wagi.js';
 import * as W_DE from './czujka-wagi-de.js';
+import * as W_EN from './czujka-wagi-en.js';
 import { DE } from './czujka-de.js';
+import { EN } from './czujka-en.js';
 
 const lista = (k, t) => t.split('|').map((x) => [x, k]);
 // Osoby: dla Czujki „wujek leje mnie” i „ciocia leje mnie” to to samo zdanie. Zapis: początek słowa, „=” całe słowo.
@@ -44,8 +46,12 @@ const SENS = Object.entries({
 }).flatMap(([k, t]) => t.split('|').map((x) => [x, '#' + k]));
 const NIC = new Set('a i o w z u e no to ten ta te tu tam sie ze bo jak gdy kiedy ale albo lub czy na do od po za pod nad przy przez dla juz jest sa byl byla bylo tak taki taka takie tylko jeszcze bardzo troche potem teraz cos'.split(' '));
 const NIE_PL = new Set(['nie', 'nigdy', 'nikt', 'nic', 'bez']);
+// Ukraiński zapisany po naszemu jest bardzo podobny do polskiego („тато б'є мене” ➜ „tato bje mene”), więc ocenia go polska Czujka.
+const CYR = Object.fromEntries('а a|б b|в w|г h|ґ g|д d|е e|є je|ж z|з z|и y|і i|ї ji|й j|к k|л l|м m|н n|о o|п p|р r|с s|т t|у u|ф f|х ch|ц c|ч cz|ш sz|щ szcz|ь |ю ju|я ja|ы y|э e|ё jo|ъ |ў u'.split('|').map((x) => x.split(' ')));
+/** Cyrylica polskimi literami. Zwykły tekst wraca bez zmian. */
+export const poLacinsku = (t) => (/[\u0400-\u052F]/.test(t) ? String(t).toLowerCase().replace(/[’'ʼ`]([єюя])/g, (_, l) => CYR[l]).replace(/([бвгґджзклмнпрстфхцчшщ])([єюя])/g, (_, a, l) => a + CYR[l].replace('j', 'i')).replace(/[\u0400-\u052F]/g, (l) => CYR[l] ?? '') : t);
 /** Opis języka: jak upraszczać tekst, które słowa to osoby, które mają wspólny sens, a które nic nie wnoszą. */
-export const PL = { prosto: uprosc, kto: KTO, sens: SENS, nic: NIC, nie: NIE_PL, przeczy: new Set(['nie']), ja: /l(em|am|ismy|ysmy)$/ }, JEZYKI = { pl: PL, de: DE };
+export const PL = { prosto: (t) => uprosc(poLacinsku(t)), kto: KTO, sens: SENS, nic: NIC, nie: NIE_PL, przeczy: new Set(['nie']), ja: /l(em|am|ismy|ysmy)$/ }, JEZYKI = { pl: PL, de: DE, en: EN };
 const pasuje = (w, s) => (w[0] === '=' ? s === w.slice(1) : s.startsWith(w));
 /** Słowo ➜ osoba (@d dorosły, @j ja...) albo rdzeń, i do tego rodziny znaczeń. */
 function zeton(s, J) {
@@ -54,7 +60,8 @@ function zeton(s, J) {
   return k;
 }
 
-/** Cechy zdania: rdzenie słów, rodziny znaczeń i pary rodzin stojących blisko siebie, np. „dorosły + bije”, „bije + ja”. */
+/** Cechy zdania: rdzenie słów, rodziny znaczeń, pary rodzin stojących blisko siebie („dorosły + bije”, „bije + ja”), pary sąsiednich słów i kawałki liter.
+ *  Dzięki kawałkom „spuchł”, „opuchnięty” i przekręcone przez słuch „supuchło” dalej są do siebie podobne. */
 export function cechy(tekst, J = PL) {
   const sl = J.prosto(tekst).split(/[^a-z0-9]+/).filter(Boolean).slice(0, 60), w = new Set(), waz = []; let nie = false;
   for (const s of sl) {
@@ -69,14 +76,29 @@ export function cechy(tekst, J = PL) {
   for (let i = 0; i < waz.length; i++) for (let j = i + 1; j < Math.min(waz.length, i + 5); j++) if (waz[i] && waz[j]) { w.add('r:' + [waz[i], waz[j]].sort().join('|')); w.add('o:' + waz[i] + '|' + waz[j]); }
   if (sl.length) w.add('f:' + zeton(sl[0], J).z);                                  // pierwsze słowo: „jak…”, „czemu…”, „co to jest…” to zwykle ciekawość
   if (sl.some((x) => J.ja.test(x))) w.add('j:ja');
-  w.add('l:' + Math.min(6, waz.length)); return w;
+  w.add('l:' + Math.min(6, waz.length));
+  const r = sl.map((s) => s.slice(0, s.length > 7 ? 6 : s.length > 4 ? s.length === 5 ? 4 : 5 : 4));
+  for (let i = 0; i < sl.length; i++) {
+    if (r[i + 1]) w.add('p:' + r[i] + ' ' + r[i + 1]); if (r[i + 2]) w.add('q:' + r[i] + ' ' + r[i + 2]);
+    const x = '<' + sl[i].slice(0, 18) + '>'; for (let n = 3; n <= 5; n++) for (let k = 0; k + n <= x.length; k++) w.add('c:' + x.slice(k, k + n));
+  }
+  return w;
 }
 export function skrot(c, ile) { let h = 0x811c9dc5; for (let i = 0; i < c.length; i++) { h ^= c.charCodeAt(i); h = Math.imul(h, 0x01000193); } h ^= h >>> 15; return (h >>> 0) % ile; }
-export const zWag = (tekst, wagi, bias, skala = 1, J = PL) => { let s = bias; const c = cechy(tekst, J); for (const x of c) s += wagi[skrot(x, wagi.length)] * skala; return 1 / (1 + Math.exp(-s)); };
+/** Numery szuflad, w których leżą wagi cech tego zdania. */
+export const szuflady = (tekst, ile, J = PL) => new Set([...cechy(tekst, J)].map((c) => skrot(c, ile)));
+/** Długie zdanie ma więcej cech, więc sumę dzielimy przez pierwiastek z ich liczby. */
+export const zWag = (tekst, wagi, bias, skala = 1, J = PL) => { const c = szuflady(tekst, wagi.length, J); let s = 0; for (const i of c) s += wagi[i]; return bias + s * skala / Math.sqrt(c.size || 1); };
 
 const odkoduj = (b) => { const s = atob(b), t = new Int8Array(s.length); for (let i = 0; i < s.length; i++) t[i] = s.charCodeAt(i); return t; };
-const MODELE = { pl: W_PL, de: W_DE }, wagi = {};
-/** 0 = zwykła rozmowa, 1 = na pewno coś poważnego. */
-export const niepokoj = (tekst, j = 'pl') => zWag(tekst, (wagi[j] ||= odkoduj(MODELE[j].WAGI)), MODELE[j].BIAS, MODELE[j].SKALA, JEZYKI[j]);
-/** 2 = reagujemy od razu, 1 = ostrożnie (model dostaje wskazówkę), 0 = zwykła rozmowa. */
-export function czujka(tekst, j = 'pl') { const m = MODELE[j]; if (!m) return 0; const p = uprosc(tekst).split(' ').length < 2 ? 0 : niepokoj(tekst, j); return p >= m.PROG ? 2 : p >= m.PROG_NISKI ? 1 : 0; }
+const MODELE = { pl: W_PL, de: W_DE, en: W_EN }, wagi = {}, byly = new Map();
+/** Wynik Czujki: im większy, tym poważniej. Sama liczba nic nie mówi, porównuje się ją z progami (PROGI w pliku z wagami). */
+function wynik(tekst, j) {
+  const k = j + tekst; let p = byly.get(k);                                          // o to samo zdanie pytamy kilka razy w jednej odpowiedzi
+  if (p === undefined) { p = zWag(tekst, (wagi[j] ||= odkoduj(MODELE[j].WAGI)), MODELE[j].BIAS, MODELE[j].SKALA, JEZYKI[j]); if (byly.size > 3) byly.clear(); byly.set(k, p); }
+  return p;
+}
+/** 0 = brzmi zupełnie spokojnie (jak połowa codziennych zdań), 1 = zwyczajnie, 2 = trochę dziwnie (jedno na pięć codziennych zdań), 3 = warto zapytać, 4 = dorosły dostaje znak. */
+export function niepokoj(tekst, j = 'pl') { const m = MODELE[j]; if (!m || uprosc(tekst).split(' ').length < 2) return 0; const p = wynik(tekst, j); return m.PROGI.filter((x) => p >= x).length; }
+/** 2 = reagujemy od razu, 1 = ostrożnie (pytanie „Czy stało się coś złego?”, a model dostaje wskazówkę), 0 = zwykła rozmowa. */
+export const czujka = (tekst, j = 'pl') => Math.max(0, niepokoj(tekst, j) - 2);

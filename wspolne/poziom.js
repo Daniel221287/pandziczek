@@ -45,7 +45,9 @@ export const czysteTematy = (x) => Object.fromEntries(Object.entries(x && typeof
 export const czystyPlan = (x) => [...new Set((Array.isArray(x) ? x : []).filter((id) => typeof id === 'string' && ID_TEMATU.test(id)))].slice(0, MAKS_PLAN);
 const jedynek = (s) => s.split('1').length - 1;
 /** Pięć zadań i co najmniej cztery z ostatnich pięciu dobrze za pierwszym razem. */
-export const dobrzeIdzie = (s = '') => s.length >= 5 && jedynek(s.slice(-5)) >= 4;
+export const dobrzeIdzie = (s = '', id = '') => (DWIE.has(id) ? s.length >= 10 && jedynek(s.slice(-10)) >= 8 : s.length >= 5 && jedynek(s.slice(-5)) >= 4);
+/** Tematy, w których do wyboru są tylko dwie odpowiedzi: łatwo zgadnąć, więc „dobrze idzie” znaczy tu osiem z dziesięciu. */
+const DWIE = new Set(['m-orto', 'm-wielka', 's-orto', 's-fakt']);
 /** Trzy ostatnie zadania i najwyżej jedno za pierwszym razem: tu przyda się pomoc dorosłego. */
 export const trudnoIdzie = (s = '') => s.length >= 3 && jedynek(s.slice(-3)) <= 1;
 /** Trudność zadań w temacie: 0, 1 albo 2. Dobra odpowiedź podnosi powoli, zła cofa szybciej. */

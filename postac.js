@@ -5,8 +5,8 @@
 import { Plynnosc, WOLNO } from './wspolne/plynnosc.js';
 
 /** Jeden zgubiony plik na słabym internecie nie może zostawić dziecka z nieruchomym obrazkiem zamiast Pandziczka: próbujemy trzy razy. */
-async function dajPlik(adres) {
-  for (let i = 0; ; i++) try { const o = await fetch(adres); if (!o.ok) throw new Error(`${adres}: ${o.status}`); return o; } catch (e) { if (i > 1) throw e; await new Promise((r) => setTimeout(r, 700 + i * 1600)); }
+async function dajPlik(adres, jak = 'blob') {
+  for (let i = 0; ; i++) try { const o = await fetch(adres); if (!o.ok) throw new Error(`${adres}: ${o.status}`); return await o[jak](); } catch (e) { if (i > 3) throw e; await new Promise((r) => setTimeout(r, 700 + i * 1600)); }
 }
 
 const WARSTWY = ['tulow', 'lapka_dol', 'glowa', 'lapka_gora'];
@@ -332,12 +332,12 @@ export class Pandziczek {
   }
 
   async wczytaj() {
-    this.opis = await (await dajPlik(this.baza + 'postac.json')).json();
+    this.opis = await dajPlik(this.baza + 'postac.json', 'json');
     const gl = this.plotno.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
     if (!gl) throw new Error('Brak WebGL2');
     this.gl = gl;
     this.plotno.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.utracony = true; });
-    this.plotno.addEventListener('webglcontextrestored', () => { this.utracony = false; this.zbudujGL().catch(() => {}); });
+    this.plotno.addEventListener('webglcontextrestored', () => { this.zbudujGL().then(() => { this.utracony = false; }, () => {}); });
     await this.zbudujGL();
     return this;
   }
@@ -395,7 +395,7 @@ export class Pandziczek {
     if (this.obrazy.has(plik)) return this.obrazy.get(plik);
     const gl = this.gl;
     const obietnica = (async () => {
-      const dane = await dajPlik(this.baza + plik).then((o) => o.blob());
+      const dane = await dajPlik(this.baza + plik);
       const obraz = await createImageBitmap(dane, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });
       const t = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, t);
@@ -409,7 +409,7 @@ export class Pandziczek {
       obraz.close?.();
       return t;
     })();
-    this.obrazy.set(plik, obietnica);
+    this.obrazy.set(plik, obietnica); obietnica.catch(() => this.obrazy.delete(plik));
     return obietnica;
   }
 
@@ -543,7 +543,7 @@ export class Pandziczek {
     });
   }
   stopRuch() { this.nrRuchu = (this.nrRuchu || 0) + 1; if (this.film) this.film.wyjscie = this.film.przerwany = true; }
-  #graj(f) { f.gra = true; f.t = .3; f.widac = false; f.v.play().catch(() => { f.wyjscie = f.przerwany = true; this.bezFilmow = true; }); }
+  #graj(f) { f.gra = true; f.t = .3; f.widac = false; f.v.play().catch((e) => { f.wyjscie = f.przerwany = true; if (e?.name !== 'AbortError') this.bezFilmow = true; }); }
   #krokFilmu(dt) {
     const f = this.film, v = f.v, dl = v.duration || 5; f.t += dt;
     if (!f.gra) { if (f.wyjscie) { this.film = null; return f.koniec(false); } if (f.t < .3 && !f.o.zDaleka) return; this.#graj(f); }      // najpierw lalka staje w pozie, od której zaczyna się film
@@ -614,7 +614,7 @@ export class Pandziczek {
     if (n === 'radosc') { dolna += .30; usmiech += .45; rumien += .40; uszy += .08; }
     else if (n === 'smiech') { gorna = 1; dolna = 1; luk = 1; usmiech += .6; rumien += .55; gy += Math.sin(t * 17) * 5 * cicho; rozc += Math.sin(t * 17) * .006 * cicho; }
     else if (n === 'zdziwienie') { oczy = 1.13; usmiech -= .15; pion -= .12; uszy += .16; }
-    else if (n === 'troska') { gorna = Math.max(gorna, .16); usmiech -= .25; obrot += .05; pion += .06; uszy -= .10; }
+    else if (n === 'troska') { gorna = Math.max(gorna, .16); usmiech -= 1.3; rumien *= .2; obrot += .05; pion += .06; uszy -= .10; }      // przy poważnej sprawie Pandziczek się nie szczerzy
     else if (n === 'duma') { usmiech += .35; pion -= .20; rumien += .25; }
 
     // --- gesty

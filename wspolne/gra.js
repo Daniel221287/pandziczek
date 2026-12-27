@@ -3,6 +3,9 @@
 // Słów dziecka nic nie zapisuje. Zostaje sam przepis na grę, dopóki aplikacja jest otwarta.
 import { liczbyW, odmowa, slownie, uprosc } from './tekst.js';
 import { BLEDY, BOHATER, GOSPODARZ, MIEJSCE, MYSLI, POMYSLY, RZECZ, Z_BLEDEM } from '../tresci/gry.js';
+import { JAK_GRAC, klocki, lista, oGrze } from './przepis.js';
+import { zamiastGry } from './droga.js';
+export { klocki, oGrze };
 
 const s = (t) => new Set(t.split(' ')), w = (t) => new RegExp('^(?:' + t + ')$'), wielka = (t) => t[0].toLocaleUpperCase('pl') + t.slice(1), ogr = (x, a, b) => Math.min(b, Math.max(a, x));
 const LAPIE = w('zlap\\w*|lap\\w*|wylap\\w*|zbier\\w*|uzbier\\w*|zebra\\w*|zje|zjada\\w*|zjesc|je|jedz|jesc|goni\\w*|dogania\\w*|zdobyw\\w*|zdoby\\w*|szuka\\w*|znajd\\w*|chwyta\\w*|polyka\\w*|pozera\\w*|lowi\\w*|bierz\\w*|dostaje');
@@ -61,27 +64,6 @@ export function dopelnij(r, cel = 5) {
   return [{ rodzaj, kto, dobre, zle, tlo: r.tlo || b.gdzie, cel: r.cel || cel, serca: r.serca || 3, tempo: r.tempo || 2, ile: 1 }, zgaduje];
 }
 
-const lista = (l) => l.map((x) => RZECZ[x].kilka).join(' i '), znaki = (l, lacznik = ' albo ') => l.map((x) => RZECZ[x].znak).join(lacznik), zn = (p) => BOHATER[p.kto].znak || '🐼';
-const RUSZA = { lapie: ['', 'łapie', 'omija'], skacze: ['biegnie, ', 'zbiera', 'przeskakuje'], leci: ['leci, ', 'zbiera', 'omija'], jedzie: ['jedzie, ', 'zbiera', 'omija'] };
-/** Jedno zdanie o grze: „Kot łapie rybki i omija kałuże.” */
-export function oGrze(p) {
-  if (p.rodzaj === 'stuka') return `Pojawiają się ${lista(p.dobre)}. Trzeba ich dotykać, zanim znikną.${p.zle.length ? ` Ale uwaga na ${lista(p.zle)}!` : ''}`;
-  const [a0, l, o] = RUSZA[p.rodzaj], a = p.tlo === 'woda' && p.rodzaj === 'leci' ? 'płynie, ' : a0, k = wielka(BOHATER[p.kto].n); if (!p.zle.length || !p.dobre.length) return `${k} ${a.replace(', ', ' i ')}${p.dobre.length ? l : o} ${lista(p.dobre.length ? p.dobre : p.zle)}.`;
-  return `${k} ${a}${l} ${lista(p.dobre)}${p.dobre.length + p.zle.length > 2 ? ', a' : ' i'} ${o} ${lista(p.zle)}.`;
-}
-/** Program z klocków, tak jak go widać na ekranie. `w` to wcięcie: te klocki są w środku pętli. */
-export function klocki(p) {
-  const Z = zn(p), D = znaki(p.dobre), X = znaki(p.zle), b = p.blad, plywa = p.tlo === 'woda' && p.rodzaj === 'leci' ? 'płynie' : { leci: 'leci', jedzie: 'jedzie' }[p.rodzaj];
-  const ruch = p.rodzaj === 'lapie' ? (b === 'odwrotnie' ? `Palec w lewo: ${Z} idzie w prawo` : `Palec w bok: ${Z} idzie za nim`) : p.rodzaj === 'skacze' ? `Dotknięcie: ${Z} skacze` : p.rodzaj === 'stuka' ? 'Dotknięcie: ta rzecz znika' : b === 'odwrotnie' ? `Palec w górę: ${Z} ${plywa} w dół` : `Palec w górę i w dół: ${Z} ${plywa}`;
-  return [
-    { id: 'start', t: `Start: ${MIEJSCE[p.tlo].n}${p.zle.length || b === 'serce' ? `, ${p.serca} ❤️` : ''}` }, { id: 'ruch', t: ruch },
-    { id: 'petla', t: `Powtarzaj aż do ${b === 'cel' ? 500 : p.cel} ${p.cel === 1 && b !== 'cel' ? 'punktu' : 'punktów'}` },
-    { id: 'leci', w: 1, t: `${p.rodzaj === 'lapie' ? 'Zrzucaj' : 'Pokazuj'} ${[znaki(p.dobre, ' '), znaki(p.zle, ' ')].filter(Boolean).join(' i ')}, prędkość ${b === 'szybko' ? 30 : p.tempo}` },
-    p.dobre.length ? { id: 'dobre', w: 1, t: `Jeżeli ${p.rodzaj === 'stuka' ? 'to' : Z + ' złapie'} ${D}: ${b === 'serce' ? '−1 ❤️' : `+${b === 'zero' ? 0 : 1} ${b === 'zero' ? 'punktów' : 'punkt'}`}` } : { id: 'dobre', w: 1, t: `Jeżeli ${Z} ominie ${X}: +1 punkt` },
-    ...(p.zle.length ? [{ id: 'zle', w: 1, t: `Jeżeli ${p.rodzaj === 'stuka' ? 'to' : Z + ' dotknie'} ${X}: ${b === 'nagroda' ? '+1 punkt' : '−1 ❤️'}` }] : []),
-  ];
-}
-
 // ------------------------------------------------------------------ zmiany zwykłymi słowami
 
 const punkty = (n) => `${slownie(n)} ${n === 1 ? 'punkt' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'punkty' : 'punktów'}`;
@@ -121,18 +103,17 @@ const mow = (m, t, wl) => m.mow(t, { zrodlo: 'gra', nastroj: 'radosc', gest: 'ki
 const Z_USTERKA = /\bz (?:jednym |jakims |ukrytym )?(?:bledem|bledami|pomylka)\b/;
 /** Początek: pytanie, co ma być w grze, i gotowe pomysły dla kogoś, kto jeszcze nie wie. */
 export function zrobGre(m, tok = null) {
-  if (m.wiek < 7) return m.propozycje('Robienie gier jest dla trochę starszych. Dla ciebie mam zagadki i kolorowanki! Co wybierasz?', ['Zagadka ❓', 'Kolorowanka 🖍️', 'Bajeczka 📖']);
+  if (m.wiek < 7) return zamiastGry(m);
   if (tok && Z_USTERKA.test(tok.join(' '))) return zBledem(m); const g = stan(m), r = tok && czytajOpis(tok); if (r && (cosWie(r) || r.przemoc)) return zOpisu(m, r); const pierwszy = !g.byl; g.byl = true;
   const pomysly = [0, 1, 2].slice(0, pierwszy ? 3 : 2).map(() => powiedz(m.zWorka('gra-pomysly', POMYSLY)));
   return mow(m, pierwszy ? 'Zróbmy prawdziwą grę! Ty mówisz, co ma w niej być, a ja składam program. Kto gra, co łapie i co omija?' : m.zWorka('gra-start', ['Nowa gra! Kto w niej gra, co łapie i co omija?', 'Opowiedz mi swoją grę. Kto jest bohaterem i co robi?']), { gest: 'przechyl', czeka: { typ: 'gra', krok: 'opis', wybor: [...pomysly, ...(pierwszy ? [] : [{ n: 'Znajdź błąd 🐞', a: 'blad' }])] } });
 }
 function zOpisu(m, r) {
   if (r.przemoc) return mow(m, 'W moich grach nikt nikogo nie rani. Można za to łapać, omijać, skakać i latać. Kto gra i co robi?', { nastroj: 'pogoda', gest: 'przechyl', czeka: { typ: 'gra', krok: 'opis', wybor: [0, 1, 2].map(() => powiedz(m.zWorka('gra-pomysly', POMYSLY))) } });
-  const g = stan(m), [p, zgaduje] = dopelnij(r, m.zWorka('gra-cel', [5, 8, 6, 10])); g.p = p; g.blad = null; g.grane0 = 0; return gotowa(m, `${m.zWorka('gra-mam', ['Gotowe!', 'Mam to!', 'Program gotowy!'])} ${oGrze(p)} ${zgaduje.slice(0, 2).join(' ')}`.trim(), { gest: 'brawo' });
+  const g = stan(m), [p, zgaduje] = dopelnij(r, m.zWorka('gra-cel', [5, 8, 6, 10])); p.nr = `${+m.teraz()}-${(g.ile = (g.ile || 0) + 1)}`; g.p = p; g.blad = null; g.grane0 = 0; return gotowa(m, `${m.zWorka('gra-mam', ['Gotowe!', 'Mam to!', 'Program gotowy!'])} ${oGrze(p)} ${zgaduje.slice(0, 2).join(' ')}`.trim(), { gest: 'brawo' });
 }
 const gotowa = (m, t, wl = {}, nowe = []) => { const p = stan(m).p; return mow(m, t, { ekran: program(p, { nowe }), czeka: { typ: 'gra', krok: 'gotowa', wybor: [ZAGRAJ, ZMIEN] }, ...wl }); };
 
-const JAK_GRAC = { lapie: 'Przesuwaj palcem w bok!', skacze: 'Dotknij ekranu, a będzie skok!', leci: 'Przesuwaj palcem w górę i w dół!', jedzie: 'Przesuwaj palcem w górę i w dół!', stuka: 'Dotykaj szybko, zanim zniknie!' };
 function graj(m) { const g = stan(m), p = g.p; if (!p) return zrobGre(m); g.grane++; g.grane0 = (g.grane0 || 0) + 1; return mow(m, JAK_GRAC[p.rodzaj], { gest: null, ekran: { typ: 'gra', p, opis: 'Gra' }, czeka: { typ: 'gra', krok: 'gra' } }); }
 
 /** Trzy podpowiedzi, co można zmienić. Każda to zwykłe zdanie, które dziecko może też powiedzieć. */
@@ -153,11 +134,14 @@ function oKlocku(m, id) {
 const ZNAK_MIEJSCA = { laka: '🌻', las: '🌲', kosmos: '🪐', woda: '🐠', miasto: '🏙️', zima: '⛄', plaza: '🏖️', noc: '🌙', pustynia: '🌵' };
 
 /** Po grze: co się stało i co można z tym zrobić. Nigdy „jeszcze raz, bo…”. */
+const DO_WYSLANIA = 'Tę grę można wysłać rodzinie. Poproś o to kogoś dorosłego!';
+/** Własna, wypróbowana gra: raz na całą zabawę Pandziczek mówi, że można ją komuś wysłać. Wysyła dorosły, po PIN-ie. */
+const oWysylaniu = (g) => { if (!g.p?.nr || !g.grane0 || g.wyslac) return ''; g.wyslac = 1; return ' ' + DO_WYSLANIA; };
 function poGrze(m, wynik, pkt, sek) {
   const g = stan(m), p = g.p; if (!p) return zrobGre(m); if (p.blad) return szukajBledu(m); if (m.ostatniaMinuta) return m.mow(wynik === 'wygrana' ? 'Wygrana! Super gra na koniec dnia.' : 'Fajna gra! Na dziś już wystarczy.', { zrodlo: 'gra', nastroj: 'duma', gest: 'kiwnij' });
   const mysl = wynik === 'wygrana' && g.mysl < MYSLI.length && g.grane % 2 === 1 ? ' ' + MYSLI[g.mysl++] : '', przerwa = g.grane % 5 === 0;
   const t = wynik === 'wygrana' ? `${m.pochwala()} Wynik: ${punkty(pkt)}${sek >= 2 && sek < 100 ? `, czas: ${slownie(sek)} ${sek % 10 >= 2 && sek % 10 <= 4 && (sek < 12 || sek > 14) ? 'sekundy' : 'sekund'}` : ''}.` : wynik === 'przegrana' ? m.zWorka('gra-po', ['Serduszka się skończyły. Jeśli gra jest za trudna, można ją zmienić: na przykład zwolnić.', 'Koniec serduszek! Program można poprawić, żeby gra była w sam raz.']) : wynik === 'czas' ? 'Czas minął! Może w tej grze przyda się mniej punktów do wygranej?' : 'Gra zatrzymana. Można coś w niej zmienić.';
-  return mow(m, t + (przerwa ? ' Zagrane już kilka razy, więc oczom przyda się przerwa.' : mysl), { nastroj: wynik === 'wygrana' ? 'duma' : 'pogoda', gest: wynik === 'wygrana' ? 'brawo' : 'kiwnij', dobrze: wynik === 'wygrana' || undefined, ekran: program(p), czeka: { typ: 'gra', krok: 'po', wybor: przerwa ? [DOSC, ZMIEN, { ...ZAGRAJ, n: 'Jeszcze raz ▶️' }] : wynik === 'przegrana' ? [powiedz('Łatwiej 🐢'), ZMIEN, DOSC] : [ZMIEN, { ...ZAGRAJ, n: 'Jeszcze raz ▶️' }, DOSC] } });
+  return mow(m, t + (przerwa ? ' Zagrane już kilka razy, więc oczom przyda się przerwa.' : mysl || (wynik === 'wygrana' ? oWysylaniu(g) : '')), { nastroj: wynik === 'wygrana' ? 'duma' : 'pogoda', gest: wynik === 'wygrana' ? 'brawo' : 'kiwnij', dobrze: wynik === 'wygrana' || undefined, ekran: program(p), czeka: { typ: 'gra', krok: 'po', wybor: przerwa ? [DOSC, ZMIEN, { ...ZAGRAJ, n: 'Jeszcze raz ▶️' }] : wynik === 'przegrana' ? [powiedz('Łatwiej 🐢'), ZMIEN, DOSC] : [ZMIEN, { ...ZAGRAJ, n: 'Jeszcze raz ▶️' }, DOSC] } });
 }
 
 // ------------------------------------------------------------------ znajdź błąd
@@ -183,6 +167,23 @@ export function gra(m, co) {
 }
 export function prosbaOGre(m, u, tok) { if (!chceGre(u) || tok.length > 40) return null; const i = tok.findIndex((x) => /^(gre|gry|gra|gierke|gierki)$/.test(x)); return zrobGre(m, i >= 0 ? tok.slice(i + 1) : null); }
 
+// Prośba o wysłanie gry. Każde słowo musi być z tej krótkiej listy, więc „wyślij mój adres” ani „pokaż mi kota” tu nie trafią.
+const WYSYLA = w('wysl\\w*|wysyla\\w*|przesl\\w*|podesl\\w*|udostepn\\w*'), POKAZUJE = w('poka(?:z|ze|zac|zemy|zmy)'), ZAGRA = w('zagra(?:c|la|l|ja)?|pogra(?:c|la|l|ja)?'), W_GRE = w('gr[aey]|gierk\\w*'), MOJA = w('moj\\w*|nasz\\w*|swoj\\w*|wlasn\\w*');
+const KOMU = w('babci\\w*|dziad(?:ek|ka|kowi|kom|ziowi|ziom|kami)|mam(?:a|ie|usi)|tat(?:a|usiowi)|tacie|rodzicom|rodzinie|rodzina|cioci\\w*|wuj(?:ek|kowi|owi)|kuzyn\\w*|brat(?:u|owi)?|siostr(?:a|ze)|kolega|koledze|kolegom|kolegi|kolezan\\w*|przyjaci\\w*|pani|panu|klasie|komus|ktos|innym|wszystkim');
+const PRZY_WYSYLANIU = s('a i no to te ta ten ja go czy mozna moge mozemy moze mozesz mogl moglby moglaby chce chcemy chcialbym chcialabym prosze jak da sie bym by zeby niech tez teraz potem jutro do dla w swieta pandziczku hej umiesz ci');
+/** Czy całe zdanie jest o wysłaniu gry? Wtedy Czujka nie bierze „czy mogę wysłać komuś moją grę” za kłopot z obcym. */
+export function oWysylaniuGry(m, tok) {
+  const wToku = m.czeka?.typ === 'gra' || (!m.czeka && m.ostatnie?.odp.zrodlo === 'gra'), jest = (r) => tok.some((x) => r.test(x)); if (!tok.length || tok.length > 12 || m.wiek < 7 || !tok.every((x) => [WYSYLA, POKAZUJE, ZAGRA, W_GRE, MOJA, KOMU].some((r) => r.test(x)) || PRZY_WYSYLANIU.has(x))) return false;
+  return jest(WYSYLA) ? wToku || jest(W_GRE) : (jest(POKAZUJE) || jest(ZAGRA)) && jest(KOMU) && (wToku || (jest(W_GRE) && jest(MOJA)));
+}
+export function prosbaOWyslanie(m, tok) {
+  if (!oWysylaniuGry(m, tok)) return null;
+  const g = stan(m), p = g.p, po = { ekran: p && program(p), czeka: { typ: 'gra', krok: 'po', wybor: [ZMIEN, { ...ZAGRAJ, n: 'Jeszcze raz ▶️' }, DOSC] } }; if (p?.blad) return szukajBledu(m, 'Najpierw naprawmy tę grę. W którym klocku siedzi błąd?');
+  if (!p?.nr) return mow(m, 'Wysłać można grę, którą razem zrobimy. Kto w niej gra, co łapie i co omija?', { gest: 'przechyl', czeka: { typ: 'gra', krok: 'opis', wybor: [0, 1, 2].map(() => powiedz(m.zWorka('gra-pomysly', POMYSLY))) } });
+  if (!g.grane0) return gotowa(m, 'Najpierw trzeba ją wypróbować. A potem wyśle ją ktoś dorosły.'); g.wyslac = 1;
+  return mow(m, 'Grę wysyła ktoś dorosły. Niech przytrzyma „Dla rodzica”, a potem wybierze „Wyślij grę”.', po);
+}
+
 const GRAJ = /^(?:(?:no|to|dobra|ok|okej|tak|teraz|juz|chce) )*(dalej|zagraj|zagrajmy|zagrac|zagramy|gramy|graj|grac|start|zaczynamy|zaczynaj|odpal|odpalaj|wlacz|sprawdzamy|jeszcze raz|gotowe|tak|dawaj)(?: (?:gre|to|teraz|jeszcze raz))*$/, SAMO_ZMIEN = /^(?:(?:no|to|chce|ja|cos) )*(zmien|zmienic|zmieniamy|zmienmy|popraw|poprawiamy|poprawic)(?: (?:cos|to|gre|w grze))*$/;
 /** Dziecko mówi coś w trakcie robienia gry. Null: to już o czymś innym. */
 export function graWToku(m, c, tekst, tok, dotyk) {
@@ -201,7 +202,7 @@ export function graWToku(m, c, tekst, tok, dotyk) {
 }
 const WYMYSL = /^(a )?(ty|sam|sama) (cos )?(wymysl\w*|wybierz\w*|powiedz)|^(wymysl|wybierz)( cos| sam| sama| za mnie)*$|^(cokolwiek|obojetnie|zaskocz mnie|wszystko jedno|a ty co wymyslisz)/;
 const KTORY = [[/\bpredkosc|\bpokazuj|\bzrzucaj/, 'leci'], [/\bpetl|\bpowtarzaj|\bpunktow bedzie/, 'petla'], [/\bstart/, 'start'], [/\bpalec|\bruch/, 'ruch'], [/\bzlapie|\bpiaty|^(ten z |to |te )?punkt(y|ami|ow)?$/, 'dobre'], [/\bdotknie|\bszosty|\bostatni/, 'zle']];
-const koniec = (m) => { const g = stan(m); g.p &&= { ...g.p, blad: null }; return m.mow(g.p ? m.zWorka('gra-koniec', ['Dobrze, kończymy robienie gier. Fajnie się z tobą programowało!', 'Jasne! Program odkładam na półkę.']) : 'Jasne! Zrobimy coś innego.', { zrodlo: 'gra', nastroj: 'radosc', gest: 'kiwnij' }); };
+const koniec = (m) => { const g = stan(m), wyslij = oWysylaniu(g); if (g.p?.blad) g.p = { ...g.p, blad: null }; return m.mow(wyslij ? 'Dobrze, kończymy robienie gier.' + wyslij : g.p ? m.zWorka('gra-koniec', ['Dobrze, kończymy robienie gier. Fajnie się z tobą programowało!', 'Jasne! Program odkładam na półkę.']) : 'Jasne! Zrobimy coś innego.', { zrodlo: 'gra', nastroj: 'radosc', gest: 'kiwnij' }); };
 /** Dziecko mówi o sobie albo o swoich, a nie o grze. */
 const O_SOBIE = w('ja|mnie|mi|mam|moj\\w*|nas|nam|my|jestem|bylam|bylem|mam\\w+|tat\\w*|rodzic\\w*|babci\\w*|dziad\\w*|brat\\w*|siostr\\w*|pani|pan|kolega|kolezank\\w*|szkol\\w*|przedszkol\\w*|opowiedziec|opowiem|porozmawia\\w*|pogada\\w*|powiedziec|smutn\\w*|boje|boli|placz\\w*');
 /** Opis albo zmiana, której Pandziczek nie zna. Mówi to wprost i podpowiada, co umie. */

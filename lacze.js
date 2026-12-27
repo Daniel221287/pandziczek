@@ -3,13 +3,13 @@
 import { WERSJA } from './wersja.js';
 import { czystyNumer, czystyPodpis, wazneZdalnie, zDziecka, zRodzica } from './wspolne/lacze.js';
 
-const KLUCZ = 'pandziczek-rodzice', CO_ILE_S = 20;
+const KLUCZ = 'pandziczek-rodzice', CO_ILE_S = 20, CO_ILE_ZNAK_MS = 120000;
 const magazyn = { ram: {}, wez() { try { return JSON.parse(localStorage.getItem(KLUCZ) || 'null') || this.ram; } catch { return this.ram; } }, daj(d) { this.ram = d; try { localStorage.setItem(KLUCZ, JSON.stringify(d)); } catch { /* zostaje w pamięci */ } } };
 export const laczeTelefonu = () => { try { const m = globalThis.PandziczekLacze; return m ? new Lacze(m) : null; } catch { return null; } };
 const nowyId = () => 'o' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
 
 export class Lacze extends EventTarget {
-  constructor(m) { super(); this.m = m; this.podpisy = magazyn.wez(); this.poczta = []; this.kod = ''; this.sam = null; this.prosi = 0; globalThis.__pandziczekLacze = (co, d) => this.#zdarzenie(co, d); this.#odswiez(); }
+  constructor(m) { super(); this.m = m; this.podpisy = magazyn.wez(); this.poczta = []; this.kod = ''; this.sam = null; this.prosi = 0; this.znakO = -Infinity; globalThis.__pandziczekLacze = (co, d) => this.#zdarzenie(co, d); this.#odswiez(); }
   #nadaj(n, d) { this.dispatchEvent(new CustomEvent(n, { detail: d })); }
   #odswiez() { try { this.s = JSON.parse(this.m.stan()); } catch { this.s = { rodzice: [], listy: [] }; } for (const l of this.s.listy || []) this.#list(l); }
   /** Sparowane telefony: [{ id, polaczony, od, numer }]. */
@@ -46,15 +46,19 @@ export class Lacze extends EventTarget {
   }
   #zdarzenie(co, d) {
     if (co === 'list') return this.#list(d); if (co === 'wiadomosc') { const o = zRodzica(d.tekst); return o && void this.#polecenie(o, d.id); }
-    if (co === 'polaczenie') { this.#odswiez(); if (d.jest) this.#stan(); else if (!this.polaczony) this.prosi = 0; return this.#nadaj('zmiana'); }
-    if (co === 'sparowany') { this.#odswiez(); this.sam?.ustaw({ zgoda: 'rodzic' }); this.#nadaj('zmiana'); } if (co === 'kod') this.kod = d.kod; this.#nadaj('parowanie', { co, ...d });
+    if (co === 'polaczenie') { this.#odswiez(); if (d.jest) { this.#stan(); this.#przypomnij(d.id); } else if (!this.polaczony) this.prosi = 0; return this.#nadaj('zmiana'); }
+    if (co === 'sparowany') { this.#odswiez(); this.sam?.ustaw({ zgoda: 'rodzic' }); for (const r of this.rodzice) if (r.id !== d.id) this.#list1(r.id, { t: 'nowy', ile: this.rodzice.length, kiedy: Date.now() }); this.#nadaj('zmiana'); } if (co === 'kod') this.kod = d.kod; this.#nadaj('parowanie', { co, ...d });
   }
+
+  /** Telefon rodzica po zerwaniu nie pamięta pytań. Dziecko nadal czeka, więc pytamy jeszcze raz. */
+  #przypomnij(id) { const z = this.sam?.zgoda, w = z && zDziecka({ t: 'zgoda', id: z.id, pytanie: z.z.tekst, odpowiedz: z.tekst, fakty: z.z.fakty }); if (w) this.m.wyslij(id, JSON.stringify(w)); if (this.prosi) this.m.wyslij(id, JSON.stringify({ t: 'prosba' })); }
 
   // ---- połączenie z zabawą
   /** sam: zabawa w tym telefonie (polaczenie.js). */
   podepnij(sam) {
     this.sam = sam; sam.lacze = this; sam.addEventListener('stan', () => this.#stan()); sam.addEventListener('zgoda', ({ detail: z }) => this.#wszystkim(z ? { t: 'zgoda', ...z } : { t: 'zgoda-koniec' }));
-    sam.addEventListener('wazne', ({ detail: w }) => { for (const r of this.rodzice) this.#list1(r.id, { t: 'wazne', tekst: wazneZdalnie(w.o), kiedy: Date.now() }); });
+    sam.addEventListener('wazne', ({ detail: w }) => { const t = performance.now(); if (!this.rodzice.length || t - this.znakO < CO_ILE_ZNAK_MS) return; this.znakO = t;      // dalszy ciąg tej samej sprawy: rodzic już wie, a treść znaku jest zawsze taka sama
+      for (const r of this.rodzice) this.#list1(r.id, { t: 'wazne', tekst: wazneZdalnie(w.o), kiedy: Date.now() }); });
     sam.addEventListener('czyste', ({ detail: { zapomnianyPin } }) => { for (const r of this.rodzice) if (zapomnianyPin) this.#list1(r.id, { t: 'pin', kiedy: Date.now() }); else this.odlacz(r.id); });
     setInterval(() => { if (this.polaczony && sam.stan.stan === 'aktywna') this.#stan(); }, CO_ILE_S * 1000); this.#poOdlaczeniu(); this.#odswiez(); this.#stan();
   }
@@ -66,7 +70,7 @@ export class Lacze extends EventTarget {
     if (o.t === 'odlaczony') return this.#zapomnij(id); const s = this.sam, od = this.od(id), trwa = s?.stan.stan === 'aktywna'; if (!s) return;
     try {
       if (o.t === 'start' || o.t === 'wiecej') { this.prosi = 0; await s.sesja(trwa ? 'przedluz' : 'start', o.min, { ponadLimit: true }); this.#nadaj('polecenie', { co: trwa ? 'wiecej' : 'start', od, min: o.min }); }
-      else if (o.t === 'koniec') { if (trwa) await s.sesja('koniec'); } else if (o.t === 'nie-teraz') { this.prosi = 0; this.#nadaj('polecenie', { co: 'nie-teraz', od }); } else if (o.t === 'decyzja') await s.decyzja(o.id, o.co);
+      else if (o.t === 'koniec') { if (trwa) await s.sesja('koniec'); } else if (o.t === 'nie-teraz') { this.niePros(); this.#nadaj('polecenie', { co: 'nie-teraz', od }); } else if (o.t === 'decyzja') await s.decyzja(o.id, o.co);
     } catch { /* pytanie już nieaktualne albo zabawa właśnie się skończyła: rodzic zobaczy to w stanie */ } this.#stan();
   }
   nowyId() { return nowyId(); }

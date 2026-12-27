@@ -1,8 +1,9 @@
 // Własny głos Pandziczka w aplikacji na Androida. Liczy go sam telefon (android/…/Puszek.java), bez internetu.
-// Na stronie w przeglądarce tego głosu nie ma: tam mówi głos urządzenia.
+// Na stronie w przeglądarce ten sam głos jest z gotowych nagrań: nagrania.js.
+import { nagrania, Razem } from './nagrania.js';
 import { doCzytania, kawalkiMowy } from './wspolne/tekst.js';
 
-export const wlasnyGlos = () => { try { const p = globalThis.PandziczekPuszek; return p?.jest() ? new GlosTelefonu(p) : null; } catch { return null; } };
+export const wlasnyGlos = () => { try { const p = globalThis.PandziczekPuszek; if (p?.jest()) { const g = new GlosTelefonu(p), n = nagrania(); return n ? new Razem(n, g) : g; } } catch { /* bez niego zostają nagrania */ } return nagrania(); };
 const TON = 1.18;                                             // tak wybrał Daniel: „Puszek”
 
 export class GlosTelefonu {
@@ -11,6 +12,9 @@ export class GlosTelefonu {
     globalThis.__pandziczekPuszek = (nr, co) => { const f = this.czeka.get(nr); this.czeka.delete(nr); f?.(co); }; p.obudz();
   }
   get dziala() { return this.bledy < 3; }
+  /** Ten głos powie każde zdanie, także ułożone przez AI. */
+  ma() { return this.dziala; }
+  opisz() { return `własny, w telefonie${this.ost ? ` (${this.ost.ms} ms na ${this.ost.dzwiek} ms mowy)` : ''}`; }
   /** Zdanie zamienione na dźwięk w tej samej postaci, co z domowego komputera (opis + wav), albo null: wtedy mówi głos telefonu. */
   daj(tekst, { jezyk = '', tempo = 1 } = {}) {
     if (!this.dziala) return Promise.resolve(null); const klucz = [jezyk, tempo, tekst].join('|'), jest = this.pamiec.get(klucz); if (jest) { this.pamiec.delete(klucz); this.pamiec.set(klucz, jest); return jest; }

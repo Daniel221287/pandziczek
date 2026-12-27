@@ -35,7 +35,7 @@ const DWUZNACZNE = new Set(['kraj:CU', 'kraj:DM', 'kraj:ML', 'kraj:DK', 'kraj:TG
 const MOCNE = /\b(s?tolic\w*|flag\w*|choragiew|globus\w*|map[aeiy]\w*|kraj\w*|panstw\w*|lez[yea]\w*|polozon\w*|granic\w*|sasiad\w*|sasiedz\w*|wysp\w*|miast\w*|miescie|kontynent\w*)\b/;
 /** Słowa, które nie zmieniają sensu prośby. Jeśli zostaje cokolwiek innego („czy w Egipcie są krokodyle?”), to nie jest pytanie do atlasu. */
 export const WYPELNIACZE = new Set(('a i o w we z ze u na do od po ale no ej hej co to ten ta te tego tej jest sa jaki jacy jaka jakie jakim jakiej jak ktory ktora ktore ktorym ktorej gdzie czy za sie mi mnie nam ty ja my tam tu teraz jeszcze raz tez prosze pandziczku pandziczek kto ' +
-  'powiedz powiesz opowiedz opowiesz pokaz pokazesz pokazac mozesz moglbys umiesz chce chcemy chcialbym chcialabym zobaczyc zobaczymy zobacze wiedziec dowiedziec znajdz znajdziesz wskaz wskazesz wiesz wiem nie cos ciekawego temat temacie nazywa wyglada lezy leza stoi stoja znajduje znajduja ' +
+  'powiedz powiesz opowiedz opowiesz pokaz pokazesz pokazac mozesz moglbys umiesz chce chcemy chcialbym chcialabym zobaczyc zobaczymy zobacze wiedziec dowiedziec znajdz znajdziesz wskaz wskazesz wiesz wiem nie cos ciekawego fajnego mozna warto temat temacie nazywa wyglada lezy leza stoi stoja znajduje znajduja ' +
   'polozony polozona polozone globus globusie globusa globusem zakrec pokrec mapa mape mapie mapy swiat swiata swiecie ziemi kraj kraju kraje krajow panstwo panstwa panstwie panstw miasto miasta miescie wyspa wyspe wyspy wyspie wysp gora gore gory gor rzeka rzeke rzeki plynie plyna wpada jezioro morze morza morzu ocean oceanu oceanie zamek zamku pomnik wodospad ' +
   'pustynia pustynie wulkan kontynent kontynentem kontynencie kontynentu wieza wieze most tak wlasciwie dokladnie naprawde bo zgadnij hm hmm yyy eee').split(' '));
 const reszta = (tok, nazwy) => { const u = new Set(nazwy.flatMap((x) => x.cale || x.u)); return tok.filter((s, i) => !u.has(i) && !WYPELNIACZE.has(s)); };
@@ -81,7 +81,7 @@ function kr(k) {
 const miasto = (x) => (x.glos ? `[[${x.s}|~${x.glos}]]` : x.s), GDZIE_LEZY = { RU: 'w Europie i w Azji', TR: 'w Azji i trochę w Europie', CY: 'na skraju Azji, ale należy do Unii Europejskiej' };
 const gdzieLezy = (x) => GDZIE_LEZY[x.k] || CZESCI[x.cz][1];
 /** Kraje, o których mówi się w liczbie mnogiej: „Niemcy leżą”, „Włochy mają”. */
-const LICZNE = /^(Niemcy|Czechy|Włochy|Węgry|Chiny|Indie|Stany|Wyspy|Filipiny|Malediwy|Bahamy|Seszele|Komory|Zjednoczone|Antigua|Trynidad|Saint Kitts|Saint Vincent|Bośnia|Trynidad)/;
+const LICZNE = /^(Katowice|Kielce|Niemcy|Czechy|Włochy|Węgry|Chiny|Indie|Stany|Wyspy|Filipiny|Malediwy|Bahamy|Seszele|Komory|Zjednoczone|Antigua|Trynidad|Saint Kitts|Saint Vincent|Bośnia|Trynidad)/;
 const stolicaTo = (x) => `Stolicą ${x.d} ${/^(Ateny|Helsinki)$/.test(x.s) ? 'są' : 'jest'} ${miasto(x)}`;
 const lista = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' i ' + l.at(-1)), ileK = (n) => `${slownie(n)} ${odmien(n, ['kraj', 'kraje', 'krajów'])}`;
 
@@ -128,7 +128,7 @@ const CZESC_ZDANIE = {
 /** Opowiada o tym, co dziecko nazwało: kraj, stolica, miasto, słynne miejsce albo kontynent. */
 function miejsce(m, h, przed = '') {
   if (h.r === 'miejsce') { const x = MIEJSCA[h.k]; return mow(m, [przed, x[1]], { ekran: ekranMiejsca(x), ...oKraju(x[4]) }); }
-  if (h.r === 'miasto') { const x = MIASTA[h.k]; return mow(m, [przed, `${x[0]} leży ${x[1]}.`, x[5]], { ekran: ekranMiasta(x), ...oKraju(x[2]) }); }
+  if (h.r === 'miasto') { const x = MIASTA[h.k]; return mow(m, [przed, `${x[0]} ${LICZNE.test(x[0]) ? 'leżą' : 'leży'} ${x[1]}.`, x[5]], { ekran: ekranMiasta(x), ...oKraju(x[2]) }); }
   if (h.r === 'stolica') { const x = kr(h.k); return mow(m, [przed, `${miasto(x)} to stolica ${x.d}.`, x.zd], { zrodlo: 'stolice', ekran: globusKraju(x), czeka: dalej(x, 'stolica') }); }
   if (h.r === 'czesc') return mow(m, [przed || `Oto ${CZESCI[h.k][0]}!`, CZESC_ZDANIE[h.k]], { gest: 'glowka', ekran: globusCzesci(h.k) });
   return kraj(m, h.k, przed);
@@ -170,7 +170,7 @@ function rekord(tok0, { bezMiejsca = false, luzno = false } = {}) {
 export const nieznanyRekord = (tok0) => { const tok = tok0.flatMap((s) => s.split(/[^a-z0-9]/)).filter(Boolean); return !rekord(tok) && !!rekord(tok, { bezMiejsca: true }); };
 const maGlobus = (r) => !!(r.k || r.m);
 const globusRekordu = (r) => ({ typ: 'globus', ...(r.k && { kraj: r.k, ...(KRAJE[r.k] && { flaga: r.k }) }), ...(r.kraje && { kraje: r.kraje }), ...(r.m?.[0] && { znak: r.m.slice(1), napis: r.m[0] }), ...(r.z ? { zoom: r.z, ...(r.m && { srodek: r.m.slice(1) }) } : {}), opis: `Globus. Zaznaczone miejsce: ${r.m?.[0] || kr(r.k)?.n || ''}` });
-export const opisPorownania = (e) => (e.l ? 'Porównanie: ' + e.l.map((x) => `${e.jak === 'pasy' ? `${x[0]} ${x[2] || x[1]}` : `${x[2] || x[0]} ${x[1]}`}${e.j ? ' ' + e.j : ''}`).join(', ') : e.jak === 'most' ? 'Rysunek: most wysoko nad kanionem, a pod nim dwie wieże Eiffla, jedna na drugiej' : 'Rysunek: cały Mount Everest schowany w najgłębszym miejscu oceanu');
+export const opisPorownania = (e) => (e.l ? 'Porównanie: ' + e.l.map((x) => `${e.jak === 'pasy' ? `${x[0]} ${x[2] || x[1]}` : `${x[2] || x[0]} ${x[1]}`}${e.j ? ' ' + e.j : ''}`).join(', ') : e.jak === 'most' ? 'Rysunek: most wysoko nad kanionem, a pod nim dwie Wieże Eiffla, jedna na drugiej' : 'Rysunek: cały Mount Everest schowany w najgłębszym miejscu oceanu');
 function pokazRekord(m, r, naGlobusie = false, przed = '') {
   const glob = maGlobus(r) && (naGlobusie || !r.e), wybor = [...(glob ? (r.e ? [{ n: 'Porównaj 📏', zrob: 'rekord:' + r.id }] : []) : maGlobus(r) ? [{ n: 'Gdzie to jest? 🌍', zrob: 'gdzie:' + r.id }] : []), { n: 'Inny rekord 🏆', zrob: 'rekordy' }];
   const krotko = naGlobusie && m.czeka?.rekord === r.id && `Popatrz, to tutaj! ${KRAJE[r.k] ? `Ten kraj to ${KRAJE[r.k][0]}.` : r.m?.[0] ? r.m[0] + '.' : ''}`.trim();      // dziecko już to słyszało, teraz tylko patrzy
@@ -180,7 +180,7 @@ function pokazRekord(m, r, naGlobusie = false, przed = '') {
 // ------------------------------------------------------------------ pytanie dziecka
 
 const GRA = /\b(quiz\w*|zapytaj|pytaj|zgad\w*|poucz\w*|naucz\w*|pouczymy|pobaw\w*|zagra\w*|pogra\w*|gra|gre|gry|grac|gramy|test|odpytaj|przepytaj|pocwicz\w*|cwicz\w*|zagadk\w*|konkurs\w*)\b/;
-const GDZIE = /\b(gdzie|w (jakim|ktorym) (kraju|panstwie|miescie|miejscu)|na (jakim|ktorym) kontynencie|lez[ay]|polozon\w*|globus\w*|mapie|map[aey])\b/, POKAZ = /\b(pokaz\w*|zobacz\w*|znajdz\w*|wskaz\w*|opowiedz|opowiesz|powiedz|wiesz|co to|co wiesz)\b/;
+const GDZIE = /\b(gdzie|w (jakim|ktorym) (kraju|panstwie|miescie|miejscu)|na (jakim|ktorym) kontynencie|lez[ay]|polozon\w*|globus\w*|mapie|map[aey])\b/, POKAZ = /\b(pokaz\w*|zobacz\w*|znajdz\w*|wskaz\w*|opowiedz|opowiesz|powiedz|wiesz|co to|co wiesz|co (jest )?(ciekawego|fajnego)|co (mozna|warto)|co jest (w|we|na))\b/;
 const calaCzesc = (h) => h.r === 'kraj' || h.r === 'czesc';
 /** Czy dokładne miejsce `h` leży w kraju albo na kontynencie `k`: „Paryż we Francji” to jedno miejsce, a nie dwa. */
 const nalezy = (h, k) => { const kod = h.r === 'stolica' ? h.k : h.r === 'miasto' ? MIASTA[h.k][2] : MIEJSCA[h.k][4]; return !kod || (k.r === 'kraj' ? k.k === kod : KRAJE[kod]?.[4] === k.k || !!GDZIE_LEZY[kod]); };
@@ -204,12 +204,14 @@ export function samaMapa(tok0) {
 export function atlas(m, tok0) {
   if (/^(a )?(jak|skad|dlaczego|czemu|kiedy) (sie )?(powsta\w*|wzi[ea]l\w*|rosn\w*) (sie )?(gor\w*|himalaj\w*|tatry|alpy|karpaty|andy|sudety)( |$)/.test(tok0.join(' '))) return null;      // „Jak powstały Himalaje?” to pytanie o góry, a nie o miejsce na mapie
   const tok = tok0.flatMap((s) => s.split(/[^a-z0-9]/)).filter(Boolean); if (!tok.length || tok.length > 14 || (m.niepewne && !samaMapa(tok))) return null; const q = tok.join(' '), mocne = MOCNE.test(q);
+  if (/\bstan(y|ow|ach|om|ami)\b (?!zjedn)/.test(q) && /\b(depres|lek(u|ow)|emocj|skupien|ducha|zapaln|gazow|ciekl|stal(y|e|ego)|przygnebi)\w*/.test(q)) return null;      // „stany depresyjne”, „trzy stany skupienia”
   const r = rekord(tok); if (r) return pokazRekord(m, r, /\bgdzie\b/.test(q));
   if (!mocne && !GDZIE.test(q) && !POKAZ.test(q) && tok.length > 3) return null;
   const n = nazwyW(tok, { mocne: mocne || GDZIE_JEST.test(q) || SAMO_POKAZ.test(q), luzno: mocne }), kraje = n.filter((h) => h.r === 'kraj'), czesci = n.filter((h) => h.r === 'czesc'), koree = /\bkore(a|i|e|ach)\b/.test(q) && !/\b(polnocn|poludniow)/.test(q);
   if (/\bs?tolic/.test(q) && !/\bkatolic/.test(q)) return oStolicy(m, tok, q, n, koree);
   if (/\b(flag\w*|choragiew)\b/.test(q)) return oFladze(m, tok, q, kraje);
   if (/\b(granicz\w*|sasiaduj\w*|sasiedz\w*|sasiad(em|ami|ow|a)?|granic[aey]?)\b/.test(q)) return oSasiadach(m, tok, q, n, kraje);
+  if (/\bile\b.*\b(krajow|panstw)\b.*\buni(i|a|e)\b/.test(q)) return mow(m, 'W Unii Europejskiej jest teraz dwadzieścia siedem krajów. Polska należy do niej od dwa tysiące czwartego roku.', { gest: 'glowka', ekran: doKrecenia() });
   if (/\bile\b.*\b(krajow|panstw)\b/.test(q) && !kraje.length) return /\b(zwiedzil\w*|byl\w*|znasz|umiesz)\b/.test(q) ? null : ileKrajow(m, czesci[0]?.k);
   if (/\bkontynent\w*\b/.test(q) && !n.length && /\b(ile|jakie|wymien|pokaz\w*|nazwy)\b/.test(q)) return mow(m, 'Kontynentów jest siedem: Europa, Azja, Afryka, Ameryka Północna, Ameryka Południowa, Australia i Antarktyda. Zakręć globusem i znajdź je wszystkie!', { gest: 'glowka', ekran: doKrecenia() });
   if (/\b(znajdz\w*|szuka\w*|poszuka\w*)\b.*\bkraj/.test(q) && !n.length && !reszta(tok, []).some((s) => !/^(po)?(szuka|znajdz|gra|zagra|baw)/.test(s))) return m.zacznij('znajdz');
@@ -230,7 +232,7 @@ export function prosbaOMape(m, tok0) { const q = tok0.join(' '); return MOCNE.te
 function kilkaMiejsc(m, n) {
   const kod = (h) => (h.r === 'kraj' || h.r === 'stolica' ? h.k : h.r === 'miasto' ? MIASTA[h.k][2] : MIEJSCA[h.k][4]); if (n.length > 4 || n.some((h) => h.r === 'czesc' || !kr(kod(h)))) return null; const l = n.map((h) => kr(kod(h)));
   if (n.every((h) => h.r === 'kraj')) return mow(m, `Oto ${lista(l.map((x) => x.n))}! ${l.length === 2 ? 'Oba miejsca' : 'Wszystkie miejsca'} są teraz zaznaczone.`, { ekran: kilkaKrajow(l) });
-  const zdanie = (h, x) => (h.r === 'stolica' ? `${miasto(x)} to stolica ${x.d}.` : h.r === 'kraj' ? `${x.n} ${LICZNE.test(x.n) ? 'leżą' : 'leży'} ${gdzieLezy(x)}.` : h.r === 'miasto' ? `${MIASTA[h.k][0]} leży ${MIASTA[h.k][1]}.` : /^.+?[.!?](?= |$)/.exec(MIEJSCA[h.k][1])[0]);
+  const zdanie = (h, x) => (h.r === 'stolica' ? `${miasto(x)} to stolica ${x.d}.` : h.r === 'kraj' ? `${x.n} ${LICZNE.test(x.n) ? 'leżą' : 'leży'} ${gdzieLezy(x)}.` : h.r === 'miasto' ? `${MIASTA[h.k][0]} ${LICZNE.test(MIASTA[h.k][0]) ? 'leżą' : 'leży'} ${MIASTA[h.k][1]}.` : /^.+?[.!?](?= |$)/.exec(MIEJSCA[h.k][1])[0]);
   return mow(m, n.map((h, i) => zdanie(h, l[i])), { gest: 'glowka', ekran: new Set(l.map((x) => x.mapa)).size === 1 ? globusKraju(l[0], false) : kilkaKrajow(l) });
 }
 const dwieKoree = (m) => mow(m, 'Są dwie Koree! Stolicą Korei Południowej jest Seul, a stolicą Korei Północnej jest Pjongjang.', { zrodlo: 'stolice', gest: 'glowka', ekran: dwaKraje(kr('KR'), kr('KP')) });
@@ -332,7 +334,7 @@ const CIEZKIE = /\b(wojn|bomb|zgin|umar|umier|umrz|smier|zabi|zabo|strzel|atak|n
 /** Pewne zdania o miejscach i rekordach z pytania, dla modelu: najpierw to, co najdokładniejsze. */
 export function faktyAtlasu(tekst, ile = 2) {
   const tok = slowaZ(tekst), r = rekord(tok, { luzno: true }), n = nazwyW(tok, { mocne: MOCNE.test(tok.join(' ')) }), KOLEJ = ['miejsce', 'miasto', 'stolica', 'kraj', 'czesc'];
-  const zdanie = { miejsce: (k) => MIEJSCA[k][1], miasto: (k) => [`${MIASTA[k][0]} leży ${MIASTA[k][1]}.`, MIASTA[k][5]], stolica: (k) => [`${kr(k).s} to stolica ${kr(k).d}.`, kr(k).zd], czesc: (k) => `${CZESCI[k][0]}: ${CZESC_ZDANIE[k]}`,
+  const zdanie = { miejsce: (k) => MIEJSCA[k][1], miasto: (k) => [`${MIASTA[k][0]} ${LICZNE.test(MIASTA[k][0]) ? 'leżą' : 'leży'} ${MIASTA[k][1]}.`, MIASTA[k][5]], stolica: (k) => [`${kr(k).s} to stolica ${kr(k).d}.`, kr(k).zd], czesc: (k) => `${CZESCI[k][0]}: ${CZESC_ZDANIE[k]}`,
     kraj: (k) => { const x = kr(k); return [`${x.n} ${LICZNE.test(x.n) ? 'leżą' : 'leży'} ${gdzieLezy(x)}, a ${x.kraina ? 'główne miasto' : 'stolica'} to ${x.s}.`, x.zd]; } };
   const w = [...(r ? [r.t] : []), ...n.sort((a, b) => KOLEJ.indexOf(a.r) - KOLEJ.indexOf(b.r)).map((h) => [zdanie[h.r](h.k)].flat().filter(Boolean).join(' '))];
   return [...new Set(w)].slice(0, ile).map((t) => t.replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, '$1'));

@@ -30,7 +30,7 @@ export function odRodzica({ S, el, glos, odegraj, nowaTura, pokazWybor, ustaw, z
     if (!(await mow(doPrzeczytania(od, w.tekst), { nastroj: 'radosc', gest: 'sluchawki' }))) { trwa = false; return; } l().przeczytana(w);
     pokazWybor(['❤️ Serduszko', '📞 Zadzwoń do mnie', '✏️ Odpisz'], (i) => odpowiedz(w.rodzic, i, w.id)); doSnu();
   }
-  const poszlo = (id) => (l().polaczony ? `Już wysłane! ${l().od(id)} zaraz to zobaczy.` : 'Dobrze! Wyślę, gdy tylko telefony się połączą.');
+  const poszlo = (id) => (l().rodzice.some((r) => r.id === id && r.polaczony) ? `Już wysłane! ${l().od(id)} zaraz to zobaczy.` : 'Dobrze! Wyślę, gdy tylko telefony się połączą.');
   async function odpowiedz(id, i, na = '') {
     clearTimeout(sen); if (i === 2) return pisz(id, na); l().odpisz(id, i ? 'Zadzwoń do mnie 📞' : '❤️', na); if (await mow(poszlo(id), { gest: 'brawo' })) dalej();
   }

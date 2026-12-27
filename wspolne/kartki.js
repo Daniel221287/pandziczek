@@ -83,7 +83,7 @@ const opcje = (z, id, los) => (z.d !== undefined ? miesz(los, [z.d, ...z.zle]) :
 export function tematyNaKartke({ wiek, plan = [], tematy = {} }, los = Math.random) {
   const e = etapWieku(wiek), P = czystyPlan(plan), wTym = Object.keys(tematy).filter((id) => id[0] === e), nowe = [], pula = Object.fromEntries(['mat', 'pol', 'swiat', 'zycie', 'inf', 'ang'].map((p) => [p, poKolei(wiek, p).slice(0, p === 'mat' ? 7 : 5)]));
   for (const p of ['mat', 'pol', 'mat', 'swiat', 'mat', 'pol', 'inf', 'mat', 'ang', 'zycie', 'mat', 'pol']) { const l = pula[p].filter((id) => !nowe.includes(id)); if (l.length) nowe.push(z1(los, l)); }
-  return [...new Set([...P, ...wTym.filter((id) => trudnoIdzie(tematy[id][1])), ...miesz(los, wTym.filter((id) => !trudnoIdzie(tematy[id][1]) && !dobrzeIdzie(tematy[id][1]))).slice(0, 4), ...nowe])];
+  return [...new Set([...P, ...wTym.filter((id) => trudnoIdzie(tematy[id][1])), ...miesz(los, wTym.filter((id) => !trudnoIdzie(tematy[id][1]) && !dobrzeIdzie(tematy[id][1], id))).slice(0, 4), ...nowe])];
 }
 /** Zadania na kartkę: [{ id, t, ramka, obr, fig, opcje, odp }]. tylko: konkretne tematy, wtedy po kilka zadań z każdego. */
 export function zadania(d, { ile = 9, los = Math.random, tylko = null } = {}) {

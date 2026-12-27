@@ -118,7 +118,7 @@ export const nieMamNiemieckiego = (m) => m.mow(NIE_MAM_DE[0], { zrodlo: 'slownic
 export function pomost(m, tekst) {
   const p = proste(tekst).replace(/^(?:(?:hallo|hey|hi|du|und|also|pandziczek|panda) )+(?=\S+ \S)/, ''), x = POMOST.find((y) => y.w.test(p)); if (!x) return null;
   const podpis = `Auf Polnisch sagst du: ${x.pl}`;
-  if (x.jako || x.zabawa) { const r = x.zabawa ? m.zacznij(x.zabawa) : m.odpowiedz(x.jako) || m.awaryjnie(x.jako); return { ...r, tekst: `Po polsku powiesz to tak: ${x.pl} ${r.tekst}`, ...(r.ekran || r.obrazek ? {} : { ekran: tablica(['duze', x.pl], ['male', x.de]) }), tlum: de([podpis, x.odp || r.tlum?.t].filter(Boolean).join(' ')) }; }
+  if (x.jako || x.zabawa) { m.przedtem = ''; const r = x.zabawa ? m.zacznij(x.zabawa) : m.odpowiedz(x.jako) || m.awaryjnie(x.jako); return { ...r, tekst: `Po polsku powiesz to tak: ${x.pl} ${r.tekst}`, ...(r.ekran || r.obrazek ? {} : { ekran: tablica(['duze', x.pl], ['male', x.de]) }), tlum: de([podpis, x.odp || r.tlum?.t].filter(Boolean).join(' ')) }; }
   const [t, d] = m.zWorka('rozm-teraz', R.teraz);
   return m.mow(`${x.t} A po polsku powiesz to tak: ${x.pl} ${t}`, { zrodlo: 'pomost', nastroj: 'radosc', gest: 'kiwnij', ekran: tablica(['duze', x.pl], ['male', x.de]), tlum: de(`${podpis} ${d}`), zadanie: true, czeka: { typ: 'rozmowki', krok: 'powiedz', zdanie: x.pl, w: { n: x.pl, de: x.de }, proby: 0, wybor: POWTORKA } });
 }

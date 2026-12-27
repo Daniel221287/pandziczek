@@ -58,13 +58,28 @@ export const NA_EKRANIE_DE = {                                                  
 /** Zabawy na półce. Klucze jak w ikony.js. */
 /** Nazwy działów półki. */
 export const DZIALY_DE = { rozmowa: 'Plaudern', gry: 'Spiele und KI', glowa: 'Knobeln', nauka: 'Lernen', palcem: 'Malen und Schreiben', swiat: 'Die Welt', dzien: 'Mein Tag', polski: 'Polnisch sprechen' };
-export const POLKA_DE = { gra: 'Spiel bauen', nauka: 'Mein Lernplan', slad: 'Schreiben', koloruj: 'Ausmalen', kolory: 'Farben', globus: 'Globus', rekordy: 'Rekorde', rozmowki: 'Gespräche', slowka: 'Wörter', pogaduchy: 'Plaudern', bajka: 'Märchen', zagadka: 'Rätsel', odglosy: 'Tiere', liczymy: 'Rechnen', coumiem: 'Mein Können', literki: 'Buchstaben', uczucia: 'Gefühle', pamiec: 'Merkspiel', ciekawostka: 'Wusstest du?', angielski: 'Englisch', wyzwanie: 'Aufgabe', zart: 'Witze', oddech: 'Atmen', odcinki: 'Folgen', kalendarz: 'Kalender', misje: 'KI-Schule', prawda: 'Stimmt das?', lamiglowka: 'Knobeln', szyfr: 'Geheimschrift' };
+export const POLKA_DE = { gra: 'Spiel bauen', droga: 'Pfeile legen', nauka: 'Mein Lernplan', slad: 'Schreiben', koloruj: 'Ausmalen', kolory: 'Farben', globus: 'Globus', rekordy: 'Rekorde', rozmowki: 'Gespräche', slowka: 'Wörter', pogaduchy: 'Plaudern', bajka: 'Märchen', zagadka: 'Rätsel', odglosy: 'Tiere', liczymy: 'Rechnen', coumiem: 'Mein Können', literki: 'Buchstaben', uczucia: 'Gefühle', pamiec: 'Merkspiel', ciekawostka: 'Wusstest du?', angielski: 'Englisch', wyzwanie: 'Aufgabe', zart: 'Witze', oddech: 'Atmen', odcinki: 'Folgen', kalendarz: 'Kalender', misje: 'KI-Schule', prawda: 'Stimmt das?', lamiglowka: 'Knobeln', szyfr: 'Geheimschrift' };
 export const PODPISY_DE = [
   ['Ojej, nie dosłyszałem. Powiedz jeszcze raz, troszkę głośniej!', 'Oje, das habe ich nicht verstanden. Sag es noch einmal, ein bisschen lauter!'],
   ['Hmm, słuchaweczki mi się zsunęły. Powtórzysz jeszcze raz?', 'Hm, meine Kopfhörer sind verrutscht. Sagst du es noch einmal?'],
   ['Coś zaszumiało mi w uszku. Spróbujmy jeszcze raz!', 'In meinem Ohr hat es gerauscht. Versuchen wir es noch einmal!'],
   ['Dziękuję, że mi o tym mówisz. Opowiedz o tym też komuś dorosłemu, komu ufasz. Dorośli umieją pomóc o wiele lepiej niż mała panda.', 'Danke, dass du mir das sagst. Erzähl es auch einem Erwachsenen, dem du vertraust. Erwachsene können viel besser helfen als ein kleiner Panda.'],
   ['Dobrze, że mi to mówisz. Jeśli coś cię martwi albo boli, powiedz o tym mamie, tacie albo innemu dorosłemu, któremu ufasz.', 'Gut, dass du mir das sagst. Wenn dich etwas bedrückt oder dir etwas wehtut, sag es Mama, Papa oder einem anderen Erwachsenen, dem du vertraust.'],
+  ['Rozumiem. Opowiedz mi o tym więcej. A jeśli dzieje się coś złego, zawołaj teraz kogoś dorosłego.', 'Ich verstehe. Erzähl mir mehr davon. Und wenn etwas Schlimmes passiert, ruf jetzt einen Erwachsenen.'],
+  ['Aha, słucham cię! Opowiedz mi o tym coś jeszcze.', 'Aha, ich höre dir zu! Erzähl mir noch etwas davon.'],
+  ['Słucham cię. I co było dalej?', 'Ich höre dir zu. Und wie ging es weiter?'],
+  ['Mhm! Mów dalej, słucham całymi uszkami.', 'Mhm! Erzähl weiter, ich bin ganz Ohr.'],
+  ['O, tego jeszcze nie słyszałem! Opowiesz mi więcej?', 'Oh, das habe ich noch nie gehört! Erzählst du mir mehr?'],
+  ['Słucham, słucham! Moje uszka aż się nastawiły.', 'Ich höre, ich höre! Meine Ohren haben sich schon aufgestellt.'],
+  ['Rozumiem. Opowiedz mi o tym więcej.', 'Ich verstehe. Erzähl mir mehr davon.'],
+  ['Słucham cię uważnie. Co było potem?', 'Ich höre dir genau zu. Was war danach?'],
+  ['Dziękuję, że mi mówisz. Powiedz mi o tym jeszcze trochę.', 'Danke, dass du es mir sagst. Erzähl mir noch ein bisschen davon.'],
+  ['Słucham. Co było dalej?', 'Ich höre zu. Wie ging es weiter?'],
+  ['Aha. Powiedz coś więcej, bo chcę dobrze zrozumieć.', 'Aha. Sag mir etwas mehr, damit ich es richtig verstehe.'],
+  ['Mów dalej, słucham.', 'Erzähl weiter, ich höre zu.'],
+  ['O, tego jeszcze nie słyszałem. Opowiesz więcej?', 'Oh, das habe ich noch nicht gehört. Erzählst du mehr?'],
+  ['Nic nie szkodzi! To może ja coś zaproponuję.', 'Macht nichts! Dann schlage ich etwas vor.'],
+  ['W porządku, ja też czasem nie wiem. Wybierz coś dla nas!', 'Alles gut, ich weiß es manchmal auch nicht. Such etwas für uns aus!'],
   ['Dziękuję, że mi o tym mówisz. Opowiedz o tym też komuś dorosłemu w domku.', 'Danke, dass du mir das erzählst. Erzähl es auch einem Erwachsenen zu Hause.'],
   ['Słucham całymi uszkami! Nie wszystko jeszcze rozumiem, ale mama, tata albo ktoś bliski na pewno chętnie też posłucha.', 'Ich bin ganz Ohr! Ich verstehe noch nicht alles, aber Mama, Papa oder jemand, der dir nahesteht, hört dir bestimmt auch gern zu.'],
   ['Aha, słucham cię! Możesz powiedzieć mi to innymi słowami. A jak to coś ważnego, powiedz też komuś dorosłemu.', 'Aha, ich höre dir zu! Du kannst es mir auch mit anderen Worten sagen. Und wenn es etwas Wichtiges ist, sag es auch einem Erwachsenen.'],
@@ -131,8 +146,8 @@ export const PODPISY_DE = [
   ['Hurra, bawimy się! Wybierz coś z obrazków albo powiedz: pobawmy się w literki!', 'Hurra, wir spielen! Such dir ein Bild aus oder sag laut: pobawmy się w literki!'],
   ['Mam łamigłówki, szyfry, prawdę i fałsz albo misje w Szkole AI. Na co masz ochotę?', 'Ich habe Knobelaufgaben, Geheimschriften, „Stimmt das?“ und Missionen in der KI-Schule. Worauf hast du Lust?'],
   ['Możemy złamać szyfr, poćwiczyć matmę albo sprawdzić, czy dasz się nabrać w prawdę i fałsz. Co wybierasz?', 'Wir können eine Geheimschrift knacken, Mathe üben oder testen, ob du auf einen Trick hereinfällst. Was nimmst du?'],
-  ['Ojejku, prawie! Spróbujmy jeszcze raz, powolutku. Ja też czasami liczę swoje łapki od nowa!', 'Oje, fast! Versuchen wir es noch einmal, ganz langsam. Ich zähle meine Pfoten auch manchmal neu!'],
-  ['Oj, blisko! Spróbuj jeszcze raz, mamy czas.', 'Oh, knapp! Versuch es noch einmal, wir haben Zeit.'],
+  ['Ojejku, jeszcze nie. Spróbujmy jeszcze raz, powolutku. Ja też czasami liczę swoje łapki od nowa!', 'Oje, noch nicht. Versuchen wir es noch einmal, ganz langsam. Ich zähle meine Pfoten auch manchmal neu!'],
+  ['Oj, to nie to. Spróbuj jeszcze raz, mamy czas.', 'Hm, das ist es nicht. Versuch es noch einmal, wir haben Zeit.'],
   ['Hmmm, jeszcze nie to. Nic nie szkodzi, próbujemy dalej!', 'Hm, das ist es noch nicht. Macht nichts, wir versuchen es weiter!'],
   ['Hmmm, drapię się po główce i nie wiem! Powiedz mi, proszę!', 'Hm, ich kratze mich am Kopf und weiß es nicht! Sag es mir bitte!'],
   ['Ojej, myślę całym brzuszkiem i nic! Poddaję się. Jaka jest odpowiedź?', 'Oje, ich denke mit dem ganzen Bauch und nichts! Ich gebe auf. Wie heißt die Antwort?'],
@@ -220,7 +235,7 @@ export const ZDROBNIENIA_DE = { kotek: 'die Katze', piesek: 'der Hund', rybka: '
 /** Gdy Pandziczek mówi coś z troską, a dokładnego podpisu nie ma. */
 export const TROSKA_DE = 'Das klingt nicht leicht. Erzähl es auch Mama, Papa oder einem anderen Erwachsenen, dem du vertraust.';
 /** Drugi wiersz na najczęstszych przyciskach. */
-export const PRZYCISKI_DE = { 'Zagraj ▶️': 'Spielen', 'Podpowiedź 💡': 'Tipp', 'Zmień coś ✏️': 'Etwas ändern', 'Wystarczy ✋': 'Genug', 'Jeszcze raz ▶️': 'Noch einmal', 'Inny błąd 🐞': 'Anderer Fehler', 'Znajdź błąd 🐞': 'Fehler suchen', 'Łatwiej 🐢': 'Leichter', 'Szybciej ⏩': 'Schneller', 'Wolniej 🐌': 'Langsamer', 'Więcej przeszkód 🚧': 'Mehr Hindernisse', 'Mniej przeszkód 🚧': 'Weniger Hindernisse', 'Dodaj przeszkody 🚧': 'Hindernisse dazu', 'Inny bohater 🎭': 'Andere Figur', 'Inne miejsce 🏝️': 'Anderer Ort', 'Niech skacze 🐸': 'Soll springen', 'Pokaż mi 👀': 'Zeig es mir', 'Inna literka 🔁': 'Anderer Buchstabe', 'Inna cyfra 🔁': 'Andere Zahl', 'Inne słowo 🔁': 'Anderes Wort', 'Inny szlaczek 🔁': 'Anderes Muster', 'Inny obrazek 🔁': 'Anderes Bild', 'Gotowe ✅': 'Fertig', 'Tak ▶️': 'Ja', 'Nie teraz ✋': 'Jetzt nicht', 'Powiedz! 👂': 'Sag es!', 'Jeszcze jedno ▶️': 'Noch eins', 'Dalej ▶️': 'Weiter', 'Wystarczy ✋': 'Das reicht', 'Przerwa ✋': 'Pause', 'Jeszcze raz 🔊': 'Noch einmal', 'Następne słówko ▶️': 'Nächstes Wort', 'Następne ▶️': 'Weiter', 'Inne pytanie 🔁': 'Andere Frage', 'Prawda ✅': 'Stimmt', 'Fałsz ❌': 'Stimmt nicht', 'Nie ✋': 'Nein',
+export const PRZYCISKI_DE = { 'Zagraj ▶️': 'Spielen', 'Układamy ▶️': 'Los geht es', 'Podpowiedź 💡': 'Tipp', 'Zmień coś ✏️': 'Etwas ändern', 'Wystarczy ✋': 'Genug', 'Jeszcze raz ▶️': 'Noch einmal', 'Inny błąd 🐞': 'Anderer Fehler', 'Znajdź błąd 🐞': 'Fehler suchen', 'Łatwiej 🐢': 'Leichter', 'Szybciej ⏩': 'Schneller', 'Wolniej 🐌': 'Langsamer', 'Więcej przeszkód 🚧': 'Mehr Hindernisse', 'Mniej przeszkód 🚧': 'Weniger Hindernisse', 'Dodaj przeszkody 🚧': 'Hindernisse dazu', 'Inny bohater 🎭': 'Andere Figur', 'Inne miejsce 🏝️': 'Anderer Ort', 'Niech skacze 🐸': 'Soll springen', 'Pokaż mi 👀': 'Zeig es mir', 'Inna literka 🔁': 'Anderer Buchstabe', 'Inna cyfra 🔁': 'Andere Zahl', 'Inne słowo 🔁': 'Anderes Wort', 'Inny szlaczek 🔁': 'Anderes Muster', 'Inny obrazek 🔁': 'Anderes Bild', 'Gotowe ✅': 'Fertig', 'Tak ▶️': 'Ja', 'Nie teraz ✋': 'Jetzt nicht', 'Powiedz! 👂': 'Sag es!', 'Jeszcze jedno ▶️': 'Noch eins', 'Dalej ▶️': 'Weiter', 'Wystarczy ✋': 'Das reicht', 'Przerwa ✋': 'Pause', 'Jeszcze raz 🔊': 'Noch einmal', 'Następne słówko ▶️': 'Nächstes Wort', 'Następne ▶️': 'Weiter', 'Inne pytanie 🔁': 'Andere Frage', 'Prawda ✅': 'Stimmt', 'Fałsz ❌': 'Stimmt nicht', 'Nie ✋': 'Nein',
   'Rozmówki 💬': 'Gespräche', 'Słówka 🔤': 'Wörter', 'Bajeczka 📖': 'Märchen', 'Ciekawostka 🌍': 'Wusstest du?', 'Ciekawostka ✨': 'Wusstest du?', 'Co je? 😋': 'Was frisst es?', 'Gdzie mieszka? 🌍': 'Wo lebt es?', 'Gdzie mieszka? 🏡': 'Wo wohnt es?', 'Ile waży? ⚖️': 'Wie schwer?', 'Ile żyje? 🎂': 'Wie alt wird es?', 'Jak szybko? 💨': 'Wie schnell?', 'Ile mierzy? 📏': 'Wie groß?', 'Inne zwierzę 🐾': 'Anderes Tier', 'Zagadka ❓': 'Rätsel', 'Pogadajmy 💬': 'Reden', 'Łamigłówka 🧠': 'Knobeln', 'Szkoła AI 🤖': 'KI-Schule' };
 
 /** Dziecko powiedziało coś po niemiecku i nie wiemy co. Żadnego poprawiania ani zawstydzania. */

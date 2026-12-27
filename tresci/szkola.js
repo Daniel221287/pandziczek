@@ -144,9 +144,9 @@ export const MISJE = [
     { t: 'AI zgaduje, jakie słowo pasuje dalej. Zgaduj razem ze mną!', tab: [['duze', 'Zimą na głowę zakładam…']], w: [
       ['czapkę 🧢', true, 'Tak samo zgadłaby AI!'],
       ['garnek 🍲', false, 'Hihihi! Byłoby głośno! AI wybrałaby czapkę, bo ona najlepiej pasuje.']] },
-    { t: 'AI napisała, że rower ma trzy koła. Prawda czy pomyłka?', w: [
-      ['Pomyłka 🚲', true, 'Brawo! Rower ma dwa koła. AI czasem się myli, nawet gdy mówi bardzo pewnie.'],
-      ['Prawda ✅', false, 'Sprawdźmy: rower ma dwa koła! AI czasem się myli, nawet gdy mówi bardzo pewnie.']] }],
+    { t: 'AI napisała, że pies ma sześć nóg. Prawda czy pomyłka?', w: [
+      ['Pomyłka 🐶', true, 'Brawo! Pies ma cztery nogi. AI czasem się myli, nawet gdy mówi bardzo pewnie.'],
+      ['Prawda ✅', false, 'Sprawdźmy: pies ma cztery nogi! AI czasem się myli, nawet gdy mówi bardzo pewnie.']] }],
     dom: 'Zacznij zdanie, a ktoś z domu niech dopowie ostatnie słowo. Potem zamiana!' },
   { id: 'm-dobra-prosba', gr: 's', tytul: 'Jak prosić AI', znak: '✍️', kroki: [
     { t: 'Chcę narysować psa, ale nie wiem, jakiego. Która podpowiedź jest lepsza?', w: [

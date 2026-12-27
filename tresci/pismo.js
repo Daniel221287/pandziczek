@@ -57,7 +57,7 @@ export const SLOWA_LITER = {
   S: ['sowa', '🦉'], Ś: ['ślimak', '🐌'], T: ['tort', '🎂'], U: ['ucho', '👂'], W: ['wieloryb', '🐳'], Y: ['syrena', '🧜‍♀️', 1], Z: ['zebra', '🦓'], Ź: ['źrebak', '🐴'], Ż: ['żaba', '🐸'],
 };
 /** Krótkie słowa do napisania w całości. */
-export const DO_SLOW = [['kot', '🐱'], ['dom', '🏠'], ['lis', '🦊'], ['nos', '👃'], ['miś', '🧸'], ['ser', '🧀'], ['oko', '👁️'], ['lew', '🦁'], ['rak', '🦀'], ['koń', '🐴'], ['wąż', '🐍'], ['las', '🌲'], ['sok', '🧃']];
+export const DO_SLOW = [['kot', '🐱'], ['dom', '🏠'], ['lis', '🦊'], ['nos', '👃'], ['miś', '🧸'], ['ser', '🧀'], ['oko', '👁️'], ['lew', '🦁'], ['krab', '🦀'], ['koń', '🐴'], ['wąż', '🐍'], ['las', '🌲'], ['sok', '🧃']];
 
 const KROK = 2, R = Math.PI / 180;
 /** Jedna kreska jako punkty co dwie jednostki: [[x, y], …]. Kropka to jeden punkt. */

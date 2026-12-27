@@ -2,7 +2,7 @@
 // Liczy program, a słowa pochodzą ze sprawdzonych list (tresci/polski.js, słowniczek, zwierzęta, kraje). Czego tu nie ma, tego Pandziczek nie zmyśla.
 import { uprosc, liczbyW, slownie, odmien } from './tekst.js';
 import { porzadkowy } from './czytanie.js';
-import { wielka, wyjasnij, policz, SLOWNIE_D } from './matematyka.js';
+import { wielka, wyjasnij, policz, SLOWNIE_D, ULAMKOWE } from './matematyka.js';
 import { TRUDNE, TAK_SAMO, DO_RYMU, FIGURY, BRYLY, MIARY, PO_KAWALKU, REGULY, PRZECIWNE } from '../tresci/polski.js';
 import { CECHY, CZYNNOSCI, RZECZY, SLOWNICZEK } from '../tresci/slowniczek.js';
 import { WIECEJ_OBRAZKOW } from '../tresci/obrazki.js';
@@ -41,7 +41,10 @@ export function dlaczegoTak(slowo, tylko = null) {
   for (const [co, bo] of r) {
     if (bo === 'wyjątek') w.push(`Przez ${jak(co)}, to wyjątek od reguły.`);
     else if (bo && !LITERKI[co]) w.push(`Na końcu jest ${litera(co)}, bo mówimy: ${bo}.`);
-    else if (bo) w.push(`Przez ${jak(co)}, bo mówimy: ${bo}.`); else pamiec.push(jak(co));
+    else if (bo) w.push(`Przez ${jak(co)}, bo mówimy: ${bo}.`);
+    else if (co === 'u' && s[0] === 'u') w.push(`Przez ${jak('u')}, bo na początku słowa prawie zawsze piszemy zwykłe u.`);
+    else if (co === 'ó' && s.endsWith('ówka')) w.push(`Przez ${jak('ó')}, bo tak piszemy zakończenie ówka.`);
+    else pamiec.push(jak(co));
   }
   const po = !tylko && /(ch|[pbtdkgjw])rz/.exec(s); if (po && !ma('rz')) w.push(`Przez ${jak('rz')}, bo stoi po literze ${po[1] === 'ch' ? jak('ch') : litera(po[1])}.`);
   if (tylko) { /* reszta liter to inne lekcje */ } else if (/sch/.test(s) && !ma('ch')) w.push(`Przez ${jak('ch')}, bo stoi po literze ${litera('s')}.`); else if (/ch$/.test(s) && !ma('ch')) w.push(`Przez ${jak('ch')}, bo tak piszemy na końcu słowa.`);
@@ -52,7 +55,7 @@ export function dlaczegoTak(slowo, tylko = null) {
 
 // ------------------------------------------------------------------ sylaby, głoski i rymy
 
-const SAMO = 'aąeęioóuy', DWUZNAK = /ch|cz|dz|dź|dż|rz|sz/y, POCZATKI = new Set('bl br bj cz ch dr dl fl fr gl gł gn gr gw hr kl kł kr kw ml mł mr mn pl pł pr ps sk sł sm sn sp st str sw śl śm śn śp św tr tw wł wr zł zm zn zw źl źr dw wi szk szp szt spr skr skl spl czł chł chm chl chr chw krz prz trz drz brz grz'.split(' '));
+const SAMO = 'aąeęioóuy', DWUZNAK = /ch|cz|dz|dź|dż|rz|sz/y, POCZATKI = new Set('bl bł br bj cj sj stw cz ch dr dl fl fr gl gł gn gr gw hr kl kł kr kw ml mł mr mn pl pł pr ps sk sł sm sn sp st str sw śl śm śn śp św tr tw wł wr zł zm zn zw źl źr dw wi szk szp szt spr skr skl spl czł chł chm chl chr chw krz prz trz drz brz grz'.split(' '));
 /** Słowo pocięte na głoski: [{ z: zapis, v: czy niesie sylabę }]. „i” przed samogłoską tylko zmiękcza. */
 function gloski(slowo) {
   const s = slowo.toLowerCase(), w = []; let i = 0;
@@ -114,21 +117,40 @@ function dzialanie(z) {
   return null;
 }
 
+const MIARY_W = [['km', /\b(?:km|kilomet\w*)\b/], ['m', /\b(?:m|metr\w*)\b/], ['cm', /\b(?:cm|centymet\w*)\b/], ['mm', /\b(?:mm|milimet\w*)\b/], ['dm', /\b(?:dm|decymet\w*)\b/], ['kg', /\b(?:kg|kilo|kilogram\w*)\b/], ['dag', /\b(?:dag|deko|dekagram\w*)\b/], ['g', /\b(?:g|gramow)\b|\d gramy?\b/], ['t', /\bton[aey]?\b/], ['l', /\b(?:l|litr\w*)\b/], ['ml', /\b(?:ml|mililitr\w*)\b/], ['h', /\b(?:h|godz\w*)\b/], ['min', /\bmin(?:ut\w*)?\b/], ['s', /\b(?:sek|sekund\w*)\b/], ['dzien', /\b(?:dni|dzien|dob[aey]?)\b/], ['tydz', /\b(?:tyg|tygodni\w*|tydzien)\b/], ['mies', /\bmiesi\w*/], ['rok', /\b(?:lata?|rok\w*)\b/], ['gr', /\bgr(?:osz\w*)?\b/], ['zl', /\bzl(?:ot\w*)?\b/]];
+const NADRZEDNE = /^(?:owoc|warzyw|kwiat|zwierz|zabaw|rzecz|dziec|osob|ludzi|uczni|rodzenstw|slodycz|przedmiot|figur|pojazd|sztuk|ptak|drzew|ubran|przybor|naczyn|mebl|napoj|skarb)/, CZASOWNIK = /^(?!\w*ol[ya]$)[a-z]{2,}(?:la|li|ly|lo|lam|lem|smy)$|^[a-z]{3,}[aeiy]l$/, JAKIE = /(?:ych|ich|ne|we|te|[kg]ie)$/, KONIEC_RZECZY = /^(?:i|a|oraz|ale|potem|na|do|od|z|ze|w|we|po|u|dla|przez|rano|wczoraj|dzisiaj|dzis|wieczorem|teraz|jeszcze|to|sa|jest|ma|maja|mam|mamy|juz|jutro|pierwsz\w+|drug\w+|nastepn\w+)$/;
+const SLUZBOWE = /^(?:ile|ilu|razem|lacznie|sumie|jest|sa|ma|maja|mam|mamy|to|ich|teraz|bed\w+|bylo|byly|wszystkich|wszystkie|wszystkiego|mu|jej|im|mi|nam|on|ona|oni|one|ja|i|a|o|ze|by|no|juz|jeszcze|zostan\w+|zostaj\w+|zostal\w*|pozostal\w*|lez\w+|stoi|stoja|siedz\w+|waz\w+|rosn\w+|plywa\w*|trzeba|wtedy|wychodzi|wyjdzie|dostan\w+|zrobi\w*|tam|tu|tych|tego|nich|obaj|oboje|obie)$/;
+/** Czy pytanie jest o to samo, o czym są liczby: „3 psy i 2 kury, ile mają nóg” to nie pięć, a od dziesięciu złotych nie odejmie się dwóch jabłek. */
+const UBYLO = 'zjadl\\w*|zjedl\\w*|oddal\\w*|zgubil\\w*|zgubily|odlecial\\w*|odjechal\\w*|wyszl\\w*|odeszl\\w*|uciekl\\w*|wydal\\w*|pekl\\w*|sprzedal\\w*|zuzyl\\w*|wypil\\w*|wysiadl\\w*|wysiedl\\w*|stlukl\\w*|spadl\\w*|podarowal\\w*|zwiedl\\w*';
+function toSamoLicze(s, l, pyt, dodaje) {
+  const jed = (w) => MIARY_W.find(([, r]) => r.test(w))?.[0], rdzen = (p, q) => { const k = Math.min(p.length, q.length) < 6 ? 3 : 4; return p === q || (p.length > 2 && q.length > 2 && Math.abs(p.length - q.length) < 4 && p.slice(0, k) === q.slice(0, k) && !(p.startsWith('dzie') && q.startsWith('dzie') && p[4] !== q[4])) || (!!jed(p) && jed(p) === jed(q)); }, wsp = (x, y) => x.some((p) => y.some((q) => rdzen(p, q)));
+  const po = (i) => { const k = []; for (const q of s.slice(l[i].do, i ? s.length : l[1].od)) { if (KONIEC_RZECZY.test(q) || CZASOWNIK.test(q)) break; k.push(q); } return k; }, A = po(0), B = po(1), mA = A.some(jed), mB = B.some(jed); if (A.length && B.length && mA !== mB) return false;
+  const reszta = s.filter((q, i) => q.length > 2 && !(i >= l[0].do && i < l[0].do + A.length) && !(i >= l[1].do && i < l[1].do + B.length)), w = pyt.split(' '), P = w.filter((q, i) => q.length > 1 && !SLUZBOWE.test(q) && !CZASOWNIK.test(q) && !/^(?:w|we|na|u|z|ze|do|od|przy|pod|za|dla)$/.test(q) && !/^(?:w|we|na|u|z|ze|do|od|przy|pod|dla)$/.test(w[i - 1] || '') && !wsp([q], reszta)); if (!P.length) return true;
+  if (P.some((q) => /^pienied/.test(q))) return A.some((q) => /^(?:zl|gr)$/.test(jed(q) || '')); const inne = A.length > 0 && B.length > 0 && !wsp(A, B); if (!inne || (wsp(P, [...A, ...B]) && [A, B].some((k) => k.every((q) => JAKIE.test(q))))) return wsp(P, [...A, ...B]) || (!A.length && !B.length); if (!dodaje && wsp(P, A)) return true;
+  return P.some((q) => NADRZEDNE.test(q)) && !(/^(?:brac|brat|siost)/.test(A[0]) && P.some((q) => /^(?:dziec|osob|ludzi)/.test(q)));
+}
+/** „O ile więcej”: karty porównujemy z kartami. Jabłonie z gruszami tylko wtedy, gdy pytanie je nazywa. */
+function toSamoPorownuje(s, l, pyt) {
+  const po = (i) => { const k = []; for (const q of s.slice(l[i].do, i ? s.length : l[1].od)) { if (KONIEC_RZECZY.test(q) || CZASOWNIK.test(q)) break; k.push(q); } return k.filter((q) => q.length > 1); }, [A, B] = [po(0), po(1)], blisko = (x, y) => x.some((p) => y.some((q) => p.length > 2 && q.length > 2 && p.slice(0, 4) === q.slice(0, 4)));
+  return !A.length || !B.length || blisko(A, B) || [A, B].some((k) => k.every((q) => JAKIE.test(q))) || blisko(pyt.split(' '), [...A, ...B]);
+}
 /** Zadanie z treścią: dwie liczby i pytanie „ile”. Gdy cokolwiek jest niejasne, wolimy nic nie mówić. */
 export function zadanieTekstowe(z) {
+  if (ULAMKOWE.test(z) || /\bpredkosc|\bkm ?\/? ?h\b|\bna godzin|\bskal[aie]\b|\bobwod|\bbok(?:i|u|ow|ach)?\b/.test(z) || new Set(MIARY_W.filter(([, r]) => r.test(z)).map(([j]) => j)).size > 1) return null;      // „wydał jedną czwartą” to nie jeden, a trzy kilometry i pięćset metrów to nie pięćset trzy: takie zadania liczy matematyka-starsza.js
   const i = z.lastIndexOf(' ile '); if (i < 6) return null; const tresc = z.slice(0, i), pyt = z.slice(i + 1), l = liczbyW(tresc); if (l.length !== 2 || liczbyW(pyt).length || l.some((x) => x.wart > 1000 || !Number.isInteger(x.wart))) return null;
   const [a, b] = l.map((x) => x.wart), ma = (r) => new RegExp(`(?:^| )(?:${r})(?= |$)`).test(tresc), py = (r) => new RegExp(`(?:^| )(?:${r})(?= |$)`).test(pyt);
   if (ma('wiecej|mniej|razy|polowa|polowe|pol|kilka|pozostal\\w*|reszta|reszte|kazd\\w+ inn\\w+|starsz\\w+|mlodsz\\w+|drozsz\\w+|tansz\\w+|kosztuj\\w*|kosztowal\\w*|cen\\w+|najpierw nic') && !/o ile (?:wiecej|mniej)/.test(z)) return null;
   if (py('na poczatku|wczesniej|przedtem|najpierw|brakuje|kosztuj\\w*|zaplac\\w*|lat|kupil\\w*|dostal\\w*|zjadl\\w*|zjedl\\w*|oddal\\w*|zgubil\\w*|zabral\\w*|dal\\w*|dolozyl\\w*|przyszl\\w*|odlecial\\w*|wydal\\w*|razy|dni|godzin\\w*')) return null;
   const razem = py('razem|lacznie|w sumie|wszystkich|wszystkie'), zostalo = py('zostal\\w*|zostanie|zostaje|zostana|pozostal\\w*'), jest = py('(?:teraz )?(?:ma|jest|bedzie|maja|beda)(?: teraz)?|ma teraz|jest teraz'), poRowno = ma('po rowno|rowno|sprawiedliwie');
   const naKazdym = new RegExp('(?:w|na) kazd\\w+(?: \\w+){0,3} (?:jest|sa|lezy|leza|miesci sie|ma)?|kazd\\w+(?: \\w+)? (?:ma|maja|dostal\\w*|ma po)').test(tresc) || / po (\d+|\S+) \S+(?= |$)/.test(tresc.slice(tresc.split(' ').slice(0, l[0].do).join(' ').length)) && tresc.split(' ')[l[1].od - 1] === 'po';
-  if (/^o ile (?:wiecej|mniej)/.test(z.slice(z.lastIndexOf(' o ile ') + 1)) && z.includes(' o ile ')) return a === b ? null : { a: Math.max(a, b), d: '-', b: Math.min(a, b), bo: 'Pytanie „o ile” to różnica, więc od większej liczby odejmujemy mniejszą.' };
+  if (/^o ile (?:wiecej|mniej)/.test(z.slice(z.lastIndexOf(' o ile ') + 1)) && z.includes(' o ile ')) return a === b || !toSamoPorownuje(tresc.split(' '), l, z.slice(z.lastIndexOf(' o ile ') + 7)) ? null : { a: Math.max(a, b), d: '-', b: Math.min(a, b), bo: 'Pytanie „o ile” to różnica, więc od większej liczby odejmujemy mniejszą.' };
   if (poRowno || ma('rozdziel\\w+|podziel\\w+|rozdal\\w*')) return poRowno && /(?:kazd\w+|jedn\w+|po ile|na \w+ przypad\w+)/.test(pyt) && !razem && !zostalo && a > b && b > 1 && a % b === 0 && !ma('siebie|sobie') ? { a, d: '/', b, bo: 'Dzielimy po równo, więc to dzielenie.' } : null;
-  const plus = ma('dostal\\w*|dokupil\\w*|dolozyl\\w*|dolozon\\w+|przybyl\\w*|przylecial\\w*|przyjechal\\w*|przyszl\\w*|doszl\\w*|dosiadl\\w*|dolaczyl\\w*|znalaz\\w*|dorysowal\\w*|dodal\\w*|dal\\w* (?:mu|jej|im|mi)|dorzucil\\w*|przyniosl\\w*|wsiadl\\w*|wsiedl\\w*|kupil\\w* (?:jeszcze|kolejn\\w+)'), minus = ma('zjadl\\w*|zjedl\\w*|oddal\\w*|zgubil\\w*|zgubily|odlecial\\w*|odjechal\\w*|wyszl\\w*|odeszl\\w*|uciekl\\w*|wydal\\w*|pekl\\w*|sprzedal\\w*|zuzyl\\w*|wypil\\w*|wysiadl\\w*|wysiedl\\w*|stlukl\\w*|spadl\\w*|podarowal\\w*|zwiedl\\w*');
+  const plus = ma('dostal\\w*|dokupil\\w*|dolozyl\\w*|dolozon\\w+|przybyl\\w*|przylecial\\w*|przyjechal\\w*|przyszl\\w*|doszl\\w*|dosiadl\\w*|dolaczyl\\w*|znalaz\\w*|dorysowal\\w*|dodal\\w*|dal\\w* (?:mu|jej|im|mi)|dorzucil\\w*|przyniosl\\w*|wsiadl\\w*|wsiedl\\w*|kupil\\w* (?:jeszcze|kolejn\\w+)'), minus = ma(UBYLO); if (minus && new RegExp(`(?:^| )(?:${UBYLO})(?= |$)`).test(tresc.split(' ').slice(0, l[0].od).join(' '))) return null;      // „Kuba zjadł 3 kawałki, a Ola 2, ile zostało”: nie wiadomo, ile było na początku
   if (naKazdym) return razem && !plus && !minus && !zostalo ? { a, d: '*', b, bo: 'W każdej grupie jest tyle samo, więc mnożymy.' } : null;
-  if (minus && !plus && (zostalo || (jest && !razem)) && a >= b) return { a, d: '-', b, bo: 'Coś ubyło, więc odejmujemy.' };
-  if (plus && !minus && !zostalo && (razem || jest)) return { a, d: '+', b, bo: 'Coś przybyło, więc dodajemy.' };
-  if (razem && !plus && !minus && !zostalo && !ma('dal\\w*|bez|oprocz')) return { a, d: '+', b, bo: 'Liczymy wszystko razem, więc dodajemy.' };
+  const s_ = tresc.split(' '), zgoda = (dodaje) => toSamoLicze(s_, l, pyt, dodaje);
+  if (minus && !plus && (zostalo || (jest && !razem)) && a >= b) return !zgoda(false) ? null : { a, d: '-', b, bo: 'Coś ubyło, więc odejmujemy.' };
+  if (plus && !minus && !zostalo && (razem || jest)) return !zgoda(true) ? null : { a, d: '+', b, bo: 'Coś przybyło, więc dodajemy.' };
+  if (razem && !plus && !minus && !zostalo && !ma('dal\\w*|bez|oprocz')) return !zgoda(true) ? null : { a, d: '+', b, bo: 'Liczymy wszystko razem, więc dodajemy.' };
   if (zostalo && !plus && ma('dal\\w*|zabral\\w*|wzial\\w*|wziel\\w*|odlozyl\\w*|zuzyto|wyjal\\w*|wyjel\\w*') && a >= b) return { a, d: '-', b, bo: 'Coś ubyło, więc odejmujemy.' };
   return null;
 }
@@ -249,7 +271,7 @@ function oMiarach(z, sl, mow) {
   if (!/\bile\b|\bzamien|\bprzelicz|^co to (?:jest )?(?:tuzin|kwadrans)/.test(z)) return null; const k = sl.length <= 7 && !liczbyW(z).some((x) => x.wart >= 1) && PO_KAWALKU.find(([r]) => r.test(z)); if (k && /^(?:ile |co to )/.test(z)) return mow('miary', k[1], tablica(k[2]));
   const L = liczbyW(z); if (L.length > 1) return null; const n = L[0]?.wart ?? 1, wl = sl.filter((_, i) => !L.some((x) => i >= x.od && i < x.do)).filter((s) => !/^(ile|to|jest|sa|ma|maja|w|we|miesci|mieszcza|sie|a|jeden|jedna|jednym|jednej|przelicz|zamien|zamienic|zamieniac|zamienia|przeliczyc|przelicza|jak|na|wynosi|trwa|czyli|caly|cala|calym)$/.test(s)); if (wl.length !== 2 || !Number.isInteger(n)) return null;
   for (const x of MIARKI) {
-    const i = wl.findIndex((s) => x.m.w.test(s)), j = wl.findIndex((s, q) => q !== i && x.d.w.test(s)); if (i < 0 || j < 0) continue; const poIle = sl[sl.indexOf('ile') + (['to', 'jest'].includes(sl[sl.indexOf('ile') + 1]) ? (sl[sl.indexOf('ile') + 2] === 'jest' ? 3 : 2) : 1)], doDuzych = L.length && x.d.w.test(poIle || '');
+    const i = wl.findIndex((s) => x.m.w.test(s)), j = wl.findIndex((s, q) => q !== i && x.d.w.test(s)); if (i < 0 || j < 0) continue; const poIle = sl[sl.indexOf('ile') + (['to', 'jest'].includes(sl[sl.indexOf('ile') + 1]) ? (sl[sl.indexOf('ile') + 2] === 'jest' ? 3 : 2) : 1)], przyL = L.length ? sl[L[0].do] || '' : '', doDuzych = L.length && (x.m.w.test(przyL) || (x.d.w.test(poIle || '') && !x.d.w.test(przyL)));      // „zamień 3000 gramów na kilogramy”: liczba stoi przy mniejszej mierze
     if (doDuzych) { if (n % x.ile) return null; const w = n / x.ile; return mow('miary', `${S(n, x.m.r)} ${odmien(n, x.m.f)} to ${slownie(w, x.d.r)} ${odmien(w, x.d.f)}.`, tablica(`${n} ${x.m.s} = ${w} ${x.d.s}`)); }
     if (n === 1 && NA_KARTACH.has(x.d.n)) return null; const w = n * x.ile; if (!L.length && sl[0] === 'jak') return mow('miary', `${wielka(x.d.n)} to ${slownie(w, x.m.r)} ${odmien(w, x.m.f)}. ${j < i ? 'Więc mnożymy przez' : 'Więc dzielimy przez'} ${slownie(x.ile)}.`, tablica(`1 ${x.d.s} = ${w} ${x.m.s}`)); return mow('miary', n === 1 ? `${wielka(x.d.n)} to ${slownie(w, x.m.r)} ${odmien(w, x.m.f)}.` : `${S(n, x.d.r)} ${odmien(n, x.d.f)} to ${slownie(w, x.m.r)} ${odmien(w, x.m.f)}. Bo ${x.d.r === 'k' ? 'jedna' : 'jeden'} to ${slownie(x.ile, x.m.r)}.`, tablica(`${n} ${x.d.s} = ${w} ${x.m.s}`));
   }
@@ -279,6 +301,7 @@ function oFigurach(z, sl, mow, duze) {
 function miaraFigury(z, f, L, sl, mow, rys, duze) {
   const n = L.map((x) => x.wart), cm = sl.some((s) => /^(cm|centymetr)/.test(s)) ? ['centymetr', 'centymetry', 'centymetrów'] : sl.some((s) => /^(m|metr\w*)$/.test(s)) ? ['metr', 'metry', 'metrów'] : null, j = (w) => (cm ? ' ' + odmien(w, cm) : ''), obwod = /obwod/.test(z);
   if (!n.length) { if (duze) return null; if (obwod) return mow('figury', 'Obwód to długość całego brzegu, dookoła. Dodajemy do siebie wszystkie boki i gotowe!', rys(f || 'prostokat')); return f === 'kwadrat' || f === 'prostokat' ? mow('figury', `Pole mówi, ile miejsca zajmuje figura w środku. ${f === 'kwadrat' ? 'W kwadracie mnożymy bok przez bok.' : 'W prostokącie mnożymy jeden bok przez drugi.'}`, rys(f)) : null; }
+  if (/\bo (?:polu|obwodzie)\b|\bpole (?:to|wynosi|jest rowne)\b.*\bobwod|\bobwod\w* (?:to|wynosi|jest rowny)\b.*\bpol/.test(z) || new Set(sl.flatMap((s) => (/^(?:mm|milimetr)/.test(s) ? ['mm'] : /^(?:cm|cent[iy]metr)/.test(s) ? ['cm'] : /^(?:dm|decymetr)/.test(s) ? ['dm'] : /^(?:km|kilometr)/.test(s) ? ['km'] : /^(?:m|metr\w*)$/.test(s) ? ['m'] : []))).size > 1) return null;      // „3 cm na 2 dm”, „kwadrat o obwodzie 20”: to liczy matematyka-starsza.js
   if (n.some((x) => !Number.isInteger(x) || x < 1 || x > 1000)) return null; const kwadratowe = (w) => (cm ? ` ${odmien(w, cm)} ${odmien(w, ['kwadratowy', 'kwadratowe', 'kwadratowych'])}` : '');
   if (f === 'kwadrat' && n.length === 1) { const [a] = n, w = obwod ? 4 * a : a * a; return mow('figury', obwod ? `Kwadrat ma cztery takie same boki, więc liczymy: cztery razy ${slownie(a)}. Obwód to ${slownie(w)}${j(w)}.` : `Pole kwadratu to bok razy bok, czyli ${slownie(a)} razy ${slownie(a)}. Wychodzi ${slownie(w)}${kwadratowe(w)}.`, tablica(obwod ? `4 × ${a} = ${w}` : `${a} × ${a} = ${w}`)); }
   if (f === 'prostokat' && n.length === 2) { const [a, b] = n, w = obwod ? 2 * (a + b) : a * b; return mow('figury', obwod ? `Prostokąt ma dwa boki po ${slownie(a)} i dwa po ${slownie(b)}. Dodajemy wszystkie cztery i obwód to ${slownie(w)}${j(w)}.` : `Pole prostokąta to ${slownie(a)} razy ${slownie(b)}. Wychodzi ${slownie(w)}${kwadratowe(w)}.`, tablica(obwod ? `${a} + ${b} + ${a} + ${b} = ${w}` : `${a} × ${b} = ${w}`)); }

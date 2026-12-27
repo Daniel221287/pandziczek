@@ -22,6 +22,6 @@ export const POLA_KOLORY = {
 /** [od ilu lat, wiadomość]. Same miłe rzeczy do zrobienia bez ekranu, bez kosztów i bez wychodzenia samemu z domu. */
 export const SZYFRY = [
   [7, 'NARYSUJ SMOKA'], [7, 'UPIECZCIE RAZEM CIASTO'], [7, 'POWIEDZ KOMUŚ COŚ MIŁEGO'], [7, 'ZBUDUJ BAZĘ Z KOCÓW'], [7, 'ZRÓB KOMUŚ LAURKĘ'], [7, 'OPOWIEDZ MI BAJKĘ'],
-  [9, 'NARYSUJ MAPĘ SWOJEGO POKOJU'], [9, 'ZAGRAJCIE RAZEM W PLANSZÓWKĘ'], [9, 'ZAPYTAJ BABCIĘ O JEJ SZKOŁĘ'], [9, 'WYMYŚL WŁASNY SZYFR I DAJ GO KOMUŚ'], [10, 'HASŁA NIE PODAJEMY NAWET KOLEDZE Z KLASY'], [10, 'AI TEŻ SIĘ MYLI WIĘC SPRAWDZAJ'],
+  [9, 'NARYSUJ MAPĘ SWOJEGO POKOJU'], [9, 'ZAGRAJCIE RAZEM W PLANSZÓWKĘ'], [9, 'ZAPYTAJ BABCIĘ O JEJ SZKOŁĘ'], [9, 'WYMYŚL WŁASNY SZYFR I DAJ GO KOMUŚ'], [10, 'HASŁA NIE PODAJEMY NAWET KOLEDZE Z KLASY'], [10, 'AI TEŻ CZASEM SIĘ MYLI'],
 ];
 export const ZNAKI_SZYFRU = [...'🐼🍎⭐🌙🐟🚗🎈🍄🌈🐸🔑🎲🍌🐝🚀🌻🎁🦊⚽🐙🍓🐢🎵🧀🐘☂🍪🐌🌵🏠🍕🐧'].map((z) => (z === '☂' ? '☂️' : z));

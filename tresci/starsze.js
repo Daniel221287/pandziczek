@@ -3,7 +3,7 @@
 export const KARTY_DUZE = [
   // ------------------------------------------------------------------ szkoła
   { id: 'fotosynteza', w: ['fotosyntez', 'chlorofil', 'lisci|liscie+zielon'], o: '🌿',
-    t: 'Fotosynteza to kuchnia roślin. Z wody, dwutlenku węgla i światła robią cukier, czyli swoje jedzenie, a przy okazji oddają tlen.', p: 'Zgadniesz, dlaczego liście są zielone?',
+    t: 'Fotosynteza to kuchnia roślin. Z wody i dwutlenku węgla, dzięki światłu, robią cukier, czyli swoje jedzenie, a przy okazji oddają tlen.', p: 'Zgadniesz, dlaczego liście są zielone?',
     d: 'Przez chlorofil, czyli barwnik, który łapie światło. Pochłania głównie czerwone i niebieskie, a zielone odbija. I właśnie to odbite widzimy.' },
   { id: 'grawitacja', w: ['grawitacj', 'dlaczego|czemu+spada|spadaja', 'przyciaga+ziemi|planet'], o: '🍎',
     t: 'Grawitacja to siła, z którą wszystko się przyciąga. Im większa masa, tym mocniej. Ziemia trzyma przy sobie nas, a Słońce trzyma wszystkie planety.', p: 'Wiesz, dlaczego na Księżycu skacze się wyżej?',

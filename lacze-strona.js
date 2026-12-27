@@ -9,17 +9,17 @@ const KLOPOT = {
 
 /** strona(tytul, …tresc): okno dorosłego. */
 export function telefonRodzica({ S, el, strona, naPanelu }) {
-  const calosc = el('div', { className: 'profil' }), l = () => S.pol.lacze || null; let etap = '', klopot = '', adresy = [], probowane = new Set(), reczny = false, zegar = 0, podlaczone = null, dodaje = false;
+  const calosc = el('div', { className: 'profil' }), l = () => S.pol.lacze || null; let etap = '', klopot = '', adresy = [], probowane = new Set(), reczny = false, zegar = 0, podlaczone = null, dodaje = false, ostatni = ''; const odrzucone = new Set();
   const p = (textContent, className = '') => el('p', { textContent, className }), guzik = (textContent, zrob, className = '') => { const b = el('button', { type: 'button', textContent, className }); b.addEventListener('click', zrob); return b; }, rzad = (...b) => el('div', { className: 'rzad' }, ...b);
 
   function szukaj() { klopot = ''; adresy = []; probowane = new Set(); reczny = false; etap = 'szuka'; clearTimeout(zegar); zegar = setTimeout(() => { if (etap === 'szuka') { reczny = true; rysuj(); } }, DLUGO_MS); l().szukaj(true); rysuj(); }
   function koniec(co = '') { clearTimeout(zegar); if (etap) l()?.szukaj(false); etap = ''; klopot = co; rysuj(); }
-  function sprobuj(a) { probowane.add(a); etap = 'laczy'; if (!l().paruj(a)) { etap = 'szuka'; klopot = 'zly-adres'; reczny = true; } rysuj(); }
+  function sprobuj(a) { ostatni = a; probowane.add(a); etap = 'laczy'; if (!l().paruj(a)) { etap = 'szuka'; klopot = 'zly-adres'; reczny = true; } rysuj(); }
   function zdarzenie({ co, adres, kod }) {
     if (!etap) return;
-    if (co === 'znaleziony') { if (!adresy.includes(adres)) adresy.push(adres); if (etap === 'szuka' && !probowane.has(adres)) sprobuj(adres); return; }
+    if (co === 'znaleziony') { if (!adresy.includes(adres)) adresy.push(adres); if (etap === 'szuka' && !probowane.has(adres) && !odrzucone.has(adres)) sprobuj(adres); return; }
     if (co === 'kod') { etap = 'kod'; klopot = ''; } else if (co === 'sparowany') { clearTimeout(zegar); l().szukaj(false); etap = ''; dodaje = false; klopot = ''; }
-    else if (co === 'blad') { const nast = adresy.find((a) => !probowane.has(a)); if (etap === 'laczy' && nast) return sprobuj(nast); if (kod === 'sieci' || etap === 'kod' || etap === 'potwierdza') return koniec(kod); etap = 'szuka'; klopot = kod; reczny = true; if (kod === 'nie-czeka') probowane.clear(); }       // w domu mogą być dwa telefony rodziców, a czeka tylko jeden
+    else if (co === 'blad') { const nast = adresy.find((a) => !probowane.has(a) && !odrzucone.has(a)); if (etap === 'laczy' && nast) return sprobuj(nast); if (kod === 'sieci' || etap === 'kod' || etap === 'potwierdza') return koniec(kod); etap = 'szuka'; klopot = kod; reczny = true; if (kod === 'nie-czeka') probowane.clear(); }       // w domu mogą być dwa telefony rodziców, a czeka tylko jeden
     rysuj();
   }
 
@@ -28,7 +28,7 @@ export function telefonRodzica({ S, el, strona, naPanelu }) {
 
   function rysuj() {
     const x = l(); if (!x) return; const r = x.rodzice, t = [];
-    if (etap === 'kod') t.push(p('Czy na telefonie rodzica widać ten sam kod?'), el('p', { className: 'kod-lacza', textContent: x.kod }), rzad(guzik('Tak, ten sam', () => { etap = 'potwierdza'; x.zgoda(true); rysuj(); }, 'glowny'), guzik('Nie', () => { x.zgoda(false); koniec('kod'); })));
+    if (etap === 'kod') t.push(p('Czy na telefonie rodzica widać ten sam kod?'), el('p', { className: 'kod-lacza', textContent: x.kod }), p('Nie ma tam żadnego kodu albo jest inny? Dotknij „Nie”.', 'drobny'), rzad(guzik('Tak, ten sam', () => { etap = 'potwierdza'; x.zgoda(true); rysuj(); }, 'glowny'), guzik('Nie', () => { odrzucone.add(ostatni); x.zgoda(false); koniec('kod'); })));
     else if (etap === 'potwierdza') t.push(p('Czekam, aż rodzic potwierdzi kod u siebie.'), el('p', { className: 'kod-lacza', textContent: x.kod }), rzad(guzik('Przerwij', () => { x.zgoda(false); koniec(); })));
     else if (etap) {
       const pasek = el('progress', {}); pasek.setAttribute('aria-label', 'Szukam telefonu rodzica'); t.push(p(etap === 'laczy' ? 'Znaleziony! Łączę telefony.' : 'Szukam telefonu rodzica w tym Wi-Fi.'), pasek); if (klopot && KLOPOT[klopot]) t.push(p(KLOPOT[klopot], 'blad'));
@@ -48,7 +48,7 @@ export function telefonRodzica({ S, el, strona, naPanelu }) {
   }
   function podlacz() { const x = l(); if (!x || podlaczone === x) return; podlaczone = x; x.addEventListener('zmiana', () => { if (!etap) rysuj(); }); x.addEventListener('parowanie', ({ detail }) => zdarzenie(detail)); }
   return {
-    otworz() { podlacz(); dodaje = false; klopot = ''; etap = ''; strona('Telefon rodzica', calosc); rysuj(); },
+    otworz() { podlacz(); odrzucone.clear(); dodaje = false; klopot = ''; etap = ''; strona('Telefon rodzica', calosc); rysuj(); },
     /** Odnośnik w panelu; null, gdy to nie aplikacja na Androida. */
     panel() { const x = l(); if (!x) return null; podlacz(); const r = x.rodzice; return !r.length ? 'Połącz telefon rodzica' : `Telefon rodzica: ${r.some((y) => y.polaczony) ? 'połączony' : 'poza zasięgiem'}`; },
     schowaj() { if (etap) { l()?.zgoda(false); l()?.szukaj(false); clearTimeout(zegar); etap = ''; } },

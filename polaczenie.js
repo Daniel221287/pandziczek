@@ -3,7 +3,9 @@
 import { swieta } from './wspolne/kalendarz.js';
 import { Mozg } from './wspolne/mozg.js';
 import { porcje } from './wspolne/tekst.js';
-import { dlaRodzica, sprawdzWejscie } from './wspolne/straznik.js';
+import { dlaRodzica, sprawdzWejscie, regulyStraznika } from './wspolne/straznik.js';
+import { regulyObce } from './wspolne/obce.js';
+import { regulyOpowiada } from './wspolne/opowiada.js';
 import { Dzieci, polecenie } from './wspolne/dzieci.js';
 import { przedstawienie } from './tresci/poznanie.js';
 import { MYSLE, PYTAM, ZAMIAST, nastrojZ } from './wspolne/namysl.js';
@@ -59,7 +61,8 @@ export class Dom extends EventTarget {
 /** Pierwsze pytanie uruchamia setki reguł naraz i na słabszym telefonie potrafiło zatrzymać Pandziczka na sekundę. Dlatego przechodzimy je na sucho, po kawałku, dopóki Pandziczek śpi. */
 export function rozgrzej(wiek = 7) {
   const kroki = ['dlaczego niebo jest niebieskie', 'co słychać', 'opowiedz bajkę'].flatMap((z) => [() => sprawdzWejscie(z), () => new Mozg({ wiek }).odpowiedz(z)]);
-  const dalej = () => { const k = kroki.shift(); if (!k) return; try { k(); } catch { /* to tylko rozgrzewka */ } setTimeout(dalej, 250); }; dalej();
+  const reguly = [...regulyStraznika(), ...regulyObce(), ...regulyOpowiada()];      // pierwsze użycie reguły jest najdroższe, więc po 8 ms na raz: dotknięcie „Obudź” w tym czasie nie czeka
+  const dalej = () => { if (reguly.length) { const t = performance.now(); while (reguly.length && performance.now() - t < 8) { const r = reguly.pop(); r.test('dlaczego niebo jest niebieskie'); r.lastIndex = 0; } return void setTimeout(dalej, 16); } const k = kroki.shift(); if (!k) return; try { k(); } catch { /* to tylko rozgrzewka */ } setTimeout(dalej, 250); }; dalej();
 }
 
 /** Co dziecko może teraz powiedzieć: napisy z przycisków, a przy pytaniu „tak czy nie” także same „Tak” i „Nie”. null: czekamy na coś własnego (imię, notatkę, żart), tam niczego nie podpowiadamy. */
@@ -80,11 +83,12 @@ const CZEKAM_NA_DOROSLEGO_S = 90;
 export class Sam extends EventTarget {
   /** wolnoBezPinu: tylko strona testowa z linku, gdzie dorosły może świadomie pominąć PIN. ucho: słuch w samym telefonie (ucho.js), tylko w wydaniu dla rodzin. glos i rozum: własny głos i AI w aplikacji na Androida (glos-telefon.js, rozum-telefon.js). */
   constructor({ wolnoBezPinu = false, ucho = null, glos = null, rozum = null } = {}) {
-    super(); this.rodzaj = 'sam'; this.wolnoBezPinu = wolnoBezPinu; this.jest = true; this.z = magazyn.wez(); this.koniecO = 0; this.pinNaChwile = ''; this.wlasny = glos; this.rozum = rozum; this.zgoda = null; this.nrZgody = 0; this.rozmawiali = null;
+    super(); this.rodzaj = 'sam'; this.wolnoBezPinu = wolnoBezPinu; this.jest = true; this.z = magazyn.wez(); this.koniecO = 0; this.pinNaChwile = ''; this.wlasny = glos; this.rozum = rozum; this.zgoda = null; this.nrZgody = 0; this.rozmawiali = null; this.wazne = this.z.wazne || null;
     this.dzieci = new Dzieci(this.z.dzieci, (d) => { this.z = { ...this.z, dzieci: d }; magazyn.daj(this.z); });
+    globalThis.addEventListener?.('storage', (e) => { if (e.key !== 'pandziczek') return; this.z = magazyn.ram = JSON.parse(e.newValue || '{}'); if (+this.wazne?.kiedy !== +this.z.wazne?.kiedy) { this.wazne = this.z.wazne || null; this.#nadaj('znak'); } const d = new Dzieci(this.z.dzieci); this.dzieci.lista = d.lista; this.dzieci.ktory = d.ktory; this.stan.ust = { ...USTAWIENIA, ...this.z.ust, ...this.#zProfilu() }; Object.assign(this.stan, { maPin: !!this.z.pin, dzieci: d.lista.length }); });      // to samo w karcie i w ikonce: kto zapisał ostatni, ten nie kasuje drugiemu
     const u = { ...USTAWIENIA, ...this.z.ust, ...this.#zProfilu() };
     this.stan = { stan: 'spi', zostaloS: 0, dlugoscS: 0, wariant: this.#wariant(u), maPin: !!this.z.pin, dzieci: this.dzieci.lista.length, znaDom: !!this.z.dom, ust: u, mozliwosci: { sluch: 'brak', glos: 'tablet', model: false } };
-    setInterval(() => this.#tik(), 1000); this.ucho = ucho; ucho?.addEventListener('zmiana', () => { this.stan.mozliwosci.sluch = ucho.stan; this.#nadaj('ucho', ucho.stan); }); ucho?.sprawdz().catch(() => {});
+    setInterval(() => this.#tik(), 1000); if (glos) glos.imiona = () => this.dzieci.lista.flatMap((d) => [d.wolacz, d.imie]); this.ucho = ucho; ucho?.addEventListener('zmiana', () => { this.stan.mozliwosci.sluch = ucho.stan; this.#nadaj('ucho', ucho.stan); }); ucho?.sprawdz().catch(() => {});
   }
   #wariant(u) { return u.wariant === 'auto' ? (swieta() ? 'swiateczny' : 'zwykly') : u.wariant; }
   #zProfilu() { const d = this.dzieci.teraz(); return d ? { wiek: d.wiek, jezyk: d.jezyk } : { jezyk: 'pl' }; }
@@ -93,7 +97,9 @@ export class Sam extends EventTarget {
   /** Zdanie spoza mózgu Pandziczka (na przykład wiadomość od rodzica) powiedziane tym samym głosem. */
   mowa(o) { return this.#porcje(o); }
   /** Słowa, które dziecko dyktuje do rodzica, też mogą być wołaniem o pomoc. Wtedy pomaga ta sama ochrona co w rozmowie. null: zwykła wiadomość. */
-  powazneSlowa(tekst) { const o = sprawdzWejscie(tekst); if (!o?.powazne) return null; const w = dlaRodzica(o); this.wazne = w; this.#nadaj('wazne', w); return this.#porcje(o); }
+  powazneSlowa(tekst) { const o = sprawdzWejscie(tekst); if (!o?.powazne) return null; this.#znak(dlaRodzica(o)); return this.#porcje(o); }
+  /** Znak dla dorosłego zostaje w telefonie, dopóki dorosły go nie przeczyta, także po zamknięciu strony. Jest w nim tylko dzień i godzina, bez słów dziecka. */
+  #znak(w) { this.wazne = w; this.#zapisz({ wazne: w || undefined }); if (w) this.#nadaj('wazne', w); this.#nadaj('znak'); }
   async przedstawienie() { return przedstawienie(true).map((o) => this.#porcje(o)); }
   #dzis() { return new Date().toDateString(); }
   #zuzyte() { return this.z.dzien === this.#dzis() ? this.z.sekundy || 0 : 0; }
@@ -110,13 +116,14 @@ export class Sam extends EventTarget {
   #usnij(powod) { if (this.stan.stan !== 'aktywna') return; const p = powod === 'pozegnanie' ? null : this.mozg.pozegnanie(); this.stan.stan = 'spi'; this.mozg = null; this.#rozstrzygnij({ co: 'przerwane' }); this.rozmawiali = null; this.#drzemka(); magazyn.daj(this.z); this.#nadaj('stan', { ...this.stan, powod, ...(p ? { odp: this.#porcje(p) } : {}) }); }
   /** Gdy nikt się nie bawi, słuch i AI po chwili oddają pamięć telefonu. */
   #drzemka() { if (!this.ucho && !this.rozum) return; clearTimeout(this.drzemie); this.drzemie = setTimeout(() => { if (this.stan.stan !== 'aktywna') { this.ucho?.uspij(); this.rozum?.uspij(); } }, 20000); }
-  #p(t, jezyk = '') { return this.wlasny?.dziala ? { t, g: { t, jezyk } } : { t }; }
-  #porcje(o) { return o && { ...o, porcje: porcje(o.tekst).map((t) => this.#p(t)), ...(o.ekran?.mow ? { ekran: { ...o.ekran, mow: o.ekran.mow.map((t) => this.#p(t)) } } : {}), ...(this.wlasny && o.powazne && o.tlum ? { tlum: { ...o.tlum, porcje: porcje(o.tlum.t).map((t) => this.#p(t, o.tlum.j)) } } : {}), ...(o.potem ? { potem: this.#porcje(o.potem) } : {}) }; }
+  /** Cała wypowiedź jednym głosem: własnym tylko wtedy, gdy umie on powiedzieć każde jej zdanie. Dwa głosy na zmianę brzmiałyby jak dwie osoby. */
+  #mow(l, jezyk = '') { const moj = !!this.wlasny && l.every((t) => this.wlasny.ma(t, jezyk)); return l.map((t) => (moj ? { t, g: { t, jezyk } } : { t })); }
+  #porcje(o) { if (!o) return o; const obcy = o.powazne && o.tlum ? this.#mow(porcje(o.tlum.t), o.tlum.j) : []; return { ...o, porcje: this.#mow(porcje(o.tekst)), ...(o.ekran?.mow ? { ekran: { ...o.ekran, mow: this.#mow(o.ekran.mow) } } : {}), ...(obcy[0]?.g ? { tlum: { ...o.tlum, porcje: obcy } } : {}), ...(o.potem ? { potem: this.#porcje(o.potem) } : {}) }; }
   async tura(d, odbierz, signal = null) {
     if (this.stan.stan !== 'aktywna') return odbierz({ typ: 'spi' }); const m = this.mozg, moze = d.tekst ? this.moze : null, t0 = performance.now(); this.moze = null; m.zatwierdza = this.maAI(); m.maModel = m.zatwierdza && this.poAI; this.poAI = false;       // „A dlaczego?” zaraz po odpowiedzi AI też należy do AI
     let o = d.co === 'start' ? m.przywitanie(d.nazwa) : d.co === 'zabawa' ? m.zacznij(d.nazwa) : d.co === 'cisza' ? m.nieSlysze() : d.co === 'minuta' ? m.zarazKoniec() : Number.isInteger(d.wybor) ? m.wybierz(d.wybor) : m.odpowiedz(d.tekst || '', moze) || m.awaryjnie(d.tekst || '');
     if (o.ogolna && d.tekst && this.maAI() && !(o = await this.#zAI(d.tekst, o, odbierz, signal))) return odbierz({ typ: 'przerwane' });
-    m.maModel = false; m.powiedziane(o); this.poAI = o.zrodlo === 'model'; const w = dlaRodzica(o); if (w) { this.wazne = w; this.#nadaj('wazne', w); } odbierz({ typ: 'odpowiedz', odp: this.#porcje(o), czasy: { razemMs: performance.now() - t0 } }); if (o.koniec) this.#usnij('pozegnanie');
+    m.maModel = false; m.powiedziane(o); this.poAI = o.zrodlo === 'model'; const w = dlaRodzica(o); if (w) this.#znak(w); odbierz({ typ: 'odpowiedz', odp: this.#porcje(o), czasy: { razemMs: performance.now() - t0 } }); if (o.koniec) this.#usnij('pozegnanie');
     this.rozmawiali = d.tekst && !o.prywatne && !o.powazne && !o.czyscKontekst && !m.byloPowazne ? [d.tekst.slice(0, 200), o.tekst.replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, '$1').slice(0, 200)] : null;
   }
 
@@ -144,7 +151,7 @@ export class Sam extends EventTarget {
   async decyzja(id, co) {
     const o = this.zgoda; if (!o || o.id !== id) throw new BladApi('juz-po-wszystkim', 409);
     if (co === 'powiedz') this.#rozstrzygnij({ co, tekst: o.tekst }); else if (co === 'pomin') this.#rozstrzygnij({ co });
-    else { const w = await uloz(this.rozum, { ...o.z, proba: o.proba }).catch(() => null); o.proba += 2; if (w && this.zgoda === o) { o.tekst = w.tekst; this.#nadaj('zgoda', { id, pytanie: o.z.tekst, odpowiedz: w.tekst, fakty: o.z.fakty }); } return { ok: !!w, odpowiedz: o.tekst }; }
+    else { const w = await uloz(this.rozum, { ...o.z, proba: o.proba }).catch(() => null); o.proba += 2; if (this.zgoda === o) { if (w) { o.tekst = w.tekst; o.id = 'ai' + ++this.nrZgody; } this.#nadaj('zgoda', { id: o.id, pytanie: o.z.tekst, odpowiedz: o.tekst, fakty: o.z.fakty }); } return { ok: !!w, id: o.id, odpowiedz: o.tekst }; }
     return { ok: true };
   }
   /** Dzisiejszy czas zabawy na tym urządzeniu, w minutach. */
@@ -183,10 +190,10 @@ export class Sam extends EventTarget {
     const s = Math.min(dzien, minuty * 60); this.stan = { ...this.stan, stan: 'aktywna', zostaloS: s, dlugoscS: s, wariant: this.#wariant(this.stan.ust) }; this.koniecO = performance.now() + s * 1000; this.ostrzezone = false; if (this.maSluch()) this.ucho.obudz().catch(() => {}); if (this.maAI()) this.rozum.obudz();       // uszka i AI budzą się w czasie powitania
     this.mozg = new Mozg({ wiek: this.stan.ust.wiek, wariant: this.stan.wariant, dzieci: this.dzieci }); this.#nadaj('stan', { ...this.stan, powod: 'start' }); return { ok: true, sekundy: s };
   }
-  wyjdz() { this.#drzemka(); } przeczytane() { this.wazne = null; } async ustaw(u) { const d = this.dzieci.teraz(); if (d && 'wiek' in u) this.dzieci.zmien(d.id, { wiek: u.wiek }); this.stan.ust = { ...this.stan.ust, ...u }; this.stan.wariant = this.#wariant(this.stan.ust); this.z = { ...this.z, ust: { ...this.z.ust, ...u } }; magazyn.daj(this.z); this.#nadaj('stan', { ...this.stan }); }
+  wyjdz() { this.#drzemka(); } przeczytane() { this.#znak(null); } async ustaw(u) { const d = this.dzieci.teraz(); if (d && 'wiek' in u) this.dzieci.zmien(d.id, { wiek: u.wiek }); this.stan.ust = { ...this.stan.ust, ...u }; this.stan.wariant = this.#wariant(this.stan.ust); this.z = { ...this.z, ust: { ...this.z.ust, ...u } }; magazyn.daj(this.z); this.#nadaj('stan', { ...this.stan }); }
   /** Usuwa PIN, profile, ważne dni i ustawienia. Przy zapomnianym PIN-ie zostaje dzisiejszy czas, żeby nie dało się tak obejść limitu. */
   wyczysc({ zostawCzas = false } = {}) {
-    this.#nadaj('czyste', { zapomnianyPin: zostawCzas }); const { dzien, sekundy } = this.z; this.dzieci.wyczysc(); magazyn.czysc(); this.z = {}; this.pinNaChwile = ''; this.wazne = null; if (zostawCzas && dzien) this.#zapisz({ dzien, sekundy });
+    this.#nadaj('czyste', { zapomnianyPin: zostawCzas }); const { dzien, sekundy } = this.z; this.dzieci.wyczysc(); magazyn.czysc(); this.z = {}; this.pinNaChwile = ''; const { wazne } = this; this.wazne = null; if (zostawCzas) { if (dzien) this.#zapisz({ dzien, sekundy }); if (wazne) this.#znak(wazne); } this.#nadaj('znak');
     this.mozg = null; const ust = { ...USTAWIENIA }; this.stan = { ...this.stan, stan: 'spi', zostaloS: 0, dlugoscS: 0, maPin: false, dzieci: 0, znaDom: false, ust, wariant: this.#wariant(ust) }; this.#nadaj('stan', { ...this.stan });
   }
 }

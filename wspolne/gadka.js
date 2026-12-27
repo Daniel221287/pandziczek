@@ -1,7 +1,16 @@
 // Zwykła gadka przy poznaniu: „Miło mi cię poznać”, „Jak tam?”, „Nie rozumiesz mnie”, „Patrz, co mam!”. Zwracają się wprost do Pandziczka.
 // Jak w opowiada.js: pasuje tylko CAŁE zdanie z zamkniętej listy słów, a ochrona czyta je wcześniej. Dlatego „Zobacz, co on mi zrobił” tu nie trafi.
 import { CO_SLYCHAC, POGADUCHY } from '../tresci/pogaduchy.js';
+import { GADKI as UCZUCIA } from '../tresci/gadki-uczucia.js';
+import { GADKI as OPOWIESCI } from '../tresci/gadki-opowiesci.js';
+import { GADKI as O_PANDZICZKU } from '../tresci/gadki-pandziczek.js';
+import { GADKI as NA_NIBY } from '../tresci/gadki-zabawy.js';
+import { GADKI as PRAKTYCZNE } from '../tresci/gadki-praktyczne.js';
 import { doroslej } from '../tresci/glebiej.js';
+import { uprosc } from './tekst.js';
+
+/** Większe działy gadki, każdy w osobnym pliku. zd: zdania rozpoznawane słowo w słowo, w: wzór całego zdania zapisany tekstem. */
+export const GADKI = [...UCZUCIA, ...OPOWIESCI, ...O_PANDZICZKU, ...NA_NIBY, ...PRAKTYCZNE];
 
 const PRZED = '^(?:(?:czesc|hej|hejka|siema|witaj|witam|halo|dzien dobry|dobry wieczor|a|no|ale|ja|i|o|oj|ojej|wow|tak|ok|okej|sluchaj|pandziczku|pandziczek|pando) )*', PO = '(?: (?:pandziczku|pandziczek|pando|dzisiaj|dzis|teraz|naprawde|bardzo|prosze|co|tam))*$';
 const z = (s) => new RegExp(PRZED + '(?:' + s + ')' + PO), CZY = '(?:czy )?(?:ty )?', MNIE = '(?:mnie|nas|mi|nam)';
@@ -129,11 +138,12 @@ const DOKLADNIE = new Map(Object.entries({
   zartujesz: 'zartujesz|zartujesz sobie|chyba zartujesz|ty zartujesz|zartujesz sobie ze mnie|zarty sobie robisz', dotknac: 'moge cie dotknac|moge cie poglaskac|moge cie polaskotac|chce cie poglaskac|chce cie dotknac|poglaszcze cie|polaskocze cie',
   'kto-wygra': 'kto wygra ty czy lew|kto wygra ty czy smok|kto jest silniejszy ty czy lew|ty czy lew', 'gdzie-byles': 'gdzie byles|a gdzie byles|gdzie ty byles', cichy: 'jestes tam|jestes tu|jestes|slychac mnie', 'nie-podoba': 'nudne to|to nudne|to jest nudne|nudne',
   udalo: 'strzelilem gola|strzelilam gola|strzelilem bramke|strzelilam bramke', 'jestem-duzy': 'umiem sie podpisac|umiem juz sie podpisac|umiem juz czytac|umiem czytac|umiem juz pisac|umiem sam sie ubrac|umiem sama sie ubrac',
-}).flatMap(([id, t]) => t.split('|').map((x) => [x, id])));
+}).flatMap(([id, t]) => t.split('|').map((x) => [x, id])).concat(GADKI.flatMap((k) => (k.zd || []).map((x) => [uprosc(x).replace(/[^a-z0-9 ]/g, ' ').replace(/ +/g, ' ').trim(), k.id]))));
+const WZORY = [...GADKA, ...GADKI.filter((k) => k.w).map((k) => ({ ...k, w: z(k.w) }))];
 const WKROTCE = /^((a|ja|no|wiesz co|wiesz ze|pandziczku) )*((jutro|pojutrze|niedlugo|wkrotce|zaraz|za (\w+ )?(dni|tydzien|tygodnie|miesiac)|w (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele)) (ja )?(mam|sa moje|beda moje|bede (mial|miala|miec)) (swoje |moje )?urodziny|(mam|bede (mial|miala|miec)) (jutro|pojutrze|niedlugo|wkrotce) urodziny)$/;
 
 /** Wszystko, o czym Pandziczek umie sobie pogadać: karty stąd i z tresci/pogaduchy.js. Te drugie rozpoznaje Rozumek. */
-const WSZYSTKIE = new Map([...POGADUCHY, ...GADKA].map((k) => [k.id, k]));
+const WSZYSTKIE = new Map([...POGADUCHY, ...GADKI, ...GADKA].map((k) => [k.id, k]));
 const pasujePora = (x, h) => !x.pora || (x.pora === 'rano' ? h >= 5 && h < 11 : h >= 18 || h < 5);
 /** Karta o podanym id. losuj(nazwa, lista) wybiera bez powtórek, h: godzina. d w gotowej karcie: ciąg dalszy, gdy dziecko chce słuchać. */
 export function kartaGadki(id, duze, losuj, h = 12) {
@@ -145,6 +155,6 @@ export function kartaGadki(id, duze, losuj, h = 12) {
 /** Karta na zwykłą gadkę albo null. zd: słowa bez ogonków i znaków; waha: Czujka nie jest pewna. */
 export function gadka(zd, duze, losuj, waha = false, h = 12) {
   if (zd.length > 90) return null; const od = WKROTCE.test(zd) ? 'urodziny-wkrotce' : DOKLADNIE.get(zd.replace(/^((czesc|hej|a|no|ej|pandziczku) )+/, '').replace(/ pandziczku$/, '')); if (od) return kartaGadki(od, duze, losuj, h);
-  const k = GADKA.find((x) => x.w.test(zd) && !(duze && x.male)); if (!k || (waha && !k.wahanie)) return null;
+  const k = WZORY.find((x) => x.w.test(zd) && !(duze && x.male)); if (!k || (waha && !k.wahanie)) return null;
   return kartaGadki(k.id, duze, losuj, h);
 }
