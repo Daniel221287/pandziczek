@@ -24,9 +24,10 @@ export const poziomZadan = (wiek, trudnosc = 'auto', o = 0) => Math.min(POZIOM_D
  * Póki idzie gładko, wystarczą dwa trafienia z rzędu; po pierwszym potknięciu trzy. Wybór z dwóch odpowiedzi łatwo zgadnąć, więc liczy się słabiej.
  */
 export function krok(s, { dobrze, odRazu, zgadywanka = false, sprawdzian = false }) {
-  if (sprawdzian) return dobrze ? (odRazu ? 1 : 0) : -1;
-  if (!dobrze) { s.ok = 0; s.potkniecie = true; if (++s.zle < 2) return 0; s.zle = 0; return -1; }
-  s.zle = 0; if (!odRazu) { s.ok = 0; return 0; }
+  // W „Co umiem?” nieudane zadanie od razu obniża poziom, ale awans też wymaga serii bez podpowiedzi.
+  if (!dobrze) { s.ok = 0; s.potkniecie = true; if (!sprawdzian && ++s.zle < 2) return 0; s.zle = 0; return -1; }
+  s.zle = 0;
+  if (!odRazu) { s.ok = 0; if (sprawdzian) s.potkniecie = true; return 0; }
   if (++s.ok < (s.potkniecie ? 3 : 2) + (zgadywanka ? 1 : 0)) return 0; s.ok = 0; return 1;
 }
 export const nowaSeria = () => ({ ok: 0, zle: 0, potkniecie: false });

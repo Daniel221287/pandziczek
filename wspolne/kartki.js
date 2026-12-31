@@ -3,6 +3,7 @@ import { etapWieku } from '../tresci/program.js';
 import { KOLOROWANKI } from '../tresci/kolorowanki.js';
 import { DO_SLOW, SLOWA_LITER, SZLACZKI, ZNAKI } from '../tresci/pismo.js';
 import { POLA_KOLORY, SZYFRY, ZNAKI_SZYFRU } from '../tresci/kartki.js';
+import { czytaj, naId, nazwa, zaplanuj } from './czyta-rysunek.js';
 import { poKolei, przyklady } from './nauka.js';
 import { czystyPlan, dobrzeIdzie, stopien, trudnoIdzie } from './poziom.js';
 
@@ -12,11 +13,11 @@ export const miesz = (los, l) => { const t = [...l]; for (let i = t.length - 1; 
 // ------------------------------------------------------------------ jakie kartki
 
 export const RODZAJE = {
-  zadania: ['📝', 'Zadania', 'Z tematów, które dziecko teraz ćwiczy'], labirynt: ['🎋', 'Labirynt', 'Pandziczek szuka drogi do bambusa'], liczby: ['🔢', 'Kolorowanka z liczbami', 'Najpierw rachunek, potem kolor'], koloruj: ['🖍️', 'Kolorowanka', 'Zwykła, do kredek'],
+  zadania: ['📝', 'Zadania', 'Z tematów, które dziecko teraz ćwiczy'], labirynt: ['🎋', 'Labirynt', 'Pandziczek szuka drogi do bambusa'], liczby: ['🔢', 'Kolorowanka z liczbami', 'Najpierw rachunek, potem kolor'], koloruj: ['🖍️', 'Kolorowanka', 'Zwykła, do kredek'], moja: ['✨', 'Kolorowanka na życzenie', 'Kto, gdzie i co ma na sobie'],
   pisanie: ['✏️', 'Pisanie po śladzie', 'Imię, litera, słowo albo cyfry'], szlaczki: ['〰️', 'Szlaczki', 'Rozgrzewka ręki przed pisaniem'], szyfr: ['🕵️', 'Tajna wiadomość', 'Szyfr z obrazków'],
 };
 /** Które kartki mają sens w tym wieku, w kolejności na ekranie. */
-export const naWiek = (wiek) => ['zadania', 'labirynt', ...(wiek >= 4 ? ['liczby'] : []), 'koloruj', ...(wiek <= 9 ? ['pisanie'] : []), ...(wiek <= 7 ? ['szlaczki'] : []), ...(wiek >= 7 ? ['szyfr'] : [])];
+export const naWiek = (wiek) => ['zadania', 'labirynt', ...(wiek >= 4 ? ['liczby'] : []), 'koloruj', 'moja', ...(wiek <= 9 ? ['pisanie'] : []), ...(wiek <= 7 ? ['szlaczki'] : []), ...(wiek >= 7 ? ['szyfr'] : [])];
 /** Cztery różne kartki na wolny dzień. */
 export const naWeekend = (wiek) => (wiek <= 4 ? ['szlaczki', 'koloruj', 'labirynt', 'zadania'] : wiek <= 6 ? ['pisanie', 'liczby', 'labirynt', 'zadania'] : ['liczby', 'labirynt', 'szyfr', 'zadania']);
 
@@ -41,6 +42,13 @@ const zima = (d) => [11, 0, 1].includes(d.getMonth());
 export const rysunki = (wiek, teraz = new Date()) => KOLOROWANKI.filter((x) => (wiek >= 9 ? x.od >= 5 || x.id === 'pandziczek' : x.od <= Math.max(3, wiek)) && (!x.zima || zima(teraz)));
 export const rysunkiZLiczbami = (wiek, teraz = new Date()) => rysunki(wiek, teraz).filter((x) => POLA_KOLORY[x.id]);
 /** Rachunki, których wyniki są numerami kolorów. Każdy wynik jest inny. t: działanie albo nic, gdy dziecko jeszcze nie liczy. */
+/** Kolorowanka na życzenie z pola dla rodzica: { id, uwaga } albo { brak: dlaczego się nie da }. Ziarno zmienia układ tego samego życzenia. */
+export function naZyczenie(tekst, wiek, ziarno = 1) {
+  const w = czytaj(tekst), umiem = 'Umiem na przykład: kotka, jednorożca, dinozaura, rakietę, zamek.'; if (!String(tekst).trim()) return { brak: 'Wpisz, kto i gdzie ma być na obrazku.' }; if (w.straszne || w.brzydkie || (w.bron && !w.kto.length)) return { brak: 'Tego nie rysuję. ' + umiem };
+  if (w.ja) w.kto = [{ id: 'dziewczynka', na: [] }, { id: 'chlopiec', na: [] }]; if (!w.kto.length && !w.gdzie && !w.luzem.length) return { brak: 'Tego jeszcze nie umiem narysować. ' + umiem };
+  const plan = zaplanuj(w, { wiek, ziarno }), uwaga = w.cudze ? `Cudzych postaci nie przerysowuję. Jest za to mój pomysł: ${KTO_JEST(plan)}.` : w.bron ? 'Narysowane bez broni.' : w.nadmiar ? 'Na kartce mieszczą się trzy postacie.' : w.nieznane.length ? `Jest ${KTO_JEST(plan)}. Pominięte słowa: ${w.nieznane.slice(0, 4).join(', ')}.` : ''; return { id: naId(plan), uwaga };
+}
+const KTO_JEST = (plan) => nazwa(plan).n;
 export function rachunki(wiek, ile, los = Math.random) {
   if (wiek <= 5) return Array.from({ length: ile }, (_, i) => ({ w: i + 1, t: '' })); const byly = new Set(), w = [];
   for (let i = 0; w.length < ile && i < 5000; i++) {

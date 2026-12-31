@@ -230,7 +230,7 @@ export const GADKI = [
   { id: 'op-bawie-sie-sam', o: '🧩', n: 'pogoda', g: 'kiwnij',
     t: ['Wymyślanie zabaw w pojedynkę to też wielka sztuka! A kiedy zrobi się za cicho, zaproś kogoś z domu.', 'Czasem najlepsza zabawa jest po cichutku i po swojemu. Ja wtedy gadam z kapciami. A potem dobrze zawołać kogoś do pary.'],
     d: ['Własne tempo i własne zasady, to ma swoje plusy. A gdy się znudzi, wyciągnij kogoś z domu na partyjkę.', 'Chwila tylko dla siebie jest w porządku. A gdy przyda się towarzystwo, zapytaj w domu, kto ma ochotę zagrać.'],
-    p: 'W co się teraz bawisz?', r: ['Ooo, dobry pomysł! Ja popatrzę zza szybki.', 'Brzmi świetnie! Pokaż to potem komuś w domu.'],
+    p: 'W co się teraz bawisz?', r: ['Ooo, dobry pomysł! Ja sobie w tym czasie odpocznę.', 'Brzmi świetnie! Pokaż to potem komuś w domu.'],
     zd: ['bawię się sam', 'bawię się sama', 'bawię się sam w pokoju', 'bawię się sama w pokoju', 'bawię się sam w swoim pokoju', 'bawię się sama w swoim pokoju', 'lubię bawić się sam', 'lubię bawić się sama', 'lubię się bawić sam', 'lubię się bawić sama'] },
   { id: 'op-wszystko-zjedzone', o: '🍽️', n: 'radosc', g: 'brawo',
     t: ['Ho ho, ani okruszka! Brzuszek na pewno zadowolony.', 'Brawo! U mnie też nic nie zostaje, bo resztki porywa zajączek.'],

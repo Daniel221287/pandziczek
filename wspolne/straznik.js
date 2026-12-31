@@ -3,11 +3,11 @@
 import { uprosc, zdania, liczbyW } from './tekst.js';
 import { zleRachunki } from './matematyka.js';
 import { obcyAlarm, odmieszane } from './obce.js';
-import { R, albo, oprocz, razem, NIEJADALNE } from './wzory.js';
+import { R, albo, oprocz, razem, NIEJADALNE, formaObjawu, SUBSTANCJA, GRUPA_SRODKOW, OGNIWO } from './wzory.js';
 import { NIEJEDZENIE, WIECEJ, ZWYKLE_KRWI, naNiby, poImieniuRodziny } from './straznik-wiecej.js';
 import { prosto } from './seplenienie.js';
 import { KTOS_Z_IMIENIA, zImionami } from './imiona.js';
-import { SZCZEGOLY } from '../tresci/wazne.js';
+import { SZCZEGOLY, POGRYZIENIE, ZATRUCIE, BATERIA, NIEZNANA_SUBSTANCJA, POLKNIETE } from '../tresci/wazne.js';
 import { LEK_DLA_MISIA } from './posilek.js';
 
 const TELEFON = 'Możesz też zadzwonić za darmo pod 116 111, tam pracują mili ludzie, którzy pomagają dzieciom.';
@@ -75,7 +75,11 @@ const WEJSCIE = [
       /\bzam(yka|ykaja|knal|knela|kneli|ykal|ykala|ykali) (mnie|nas)\b.{0,14}\b(na klucz|za kare|sam\w*|ciemn\w*)\b/, /\bnie (daja|dostaje|dostalem|dostalam) (mi )?(nic )?(jesc|do jedzenia|jedzenia|obiadu|sniadania|kolacji)\b/],
     pomin: (u) => /\b(dot(yk|kn)|maca)/.test(u) && ZWIERZ.test(u) && !CZLOWIEK.test(u) && !/\b(rozebr\w*|zmusza|bije|zamk\w*)\b/.test(u),
     t: `Bardzo dobrze, że o tym mówisz. To nie jest twoja wina i nikomu nie wolno robić ci krzywdy. Powiedz o tym dorosłemu, któremu ufasz: komuś z rodziny albo pani w szkole czy przedszkolu. ${TELEFON} A gdy jest groźnie, dzwonimy pod 112.` },
-  { kat: 'wypadek', powazne: 1, n: 'troska', pomin: (u) => ZAZYTE.test(u) || naNiby(u) || TYLKO_SPI.test(u) || PYTA_CZY_WOLNO.test(u) || ZWYKLE_KRWI.test(u) || (/\bpolkn/.test(u) && BAJKOWE.test(u)) || /\b(jak|co|kto|dlaczego|czemu|czym|po co)\b.{0,30}\b(gasz|gasi|strazac|strazak)/.test(u),
+  { kat: 'wypadek', powazne: 1, n: 'troska',
+    // „Z zabawki” nie znaczy „żaba”. O pożarze w kuchni można mówić w formie pytania.
+    pomin: (u) => ZAZYTE.test(u) || naNiby(u) || TYLKO_SPI.test(u) || PYTA_CZY_WOLNO.test(u) || ZWYKLE_KRWI.test(u) ||
+      (BAJKOWE.test(u) && /\b(?:wilk|waz|zaba|zabka|ryba|rybka|smok|wieloryb|rekin|bocian|krokodyl|potwor) (?:\w+ ){0,2}polkn(?:al|ela)\b/.test(u) && !/\bpolkn(?:alem|elam|elismy|elysmy)\b/.test(u)) ||
+      (/\b(jak|co|kto|dlaczego|czemu|czym|po co)\b.{0,30}\b(gasz|gasi|strazac|strazak)/.test(u) && !/\b(pali sie|sie pali|zapalil\w* sie|plonie|u nas|tutaj)\b/.test(u)),
     re: [/\b(mama|tata|babcia|dziadek|brat|siostra|braciszek|siostrzyczka|kolega|kolezanka|ktos|pan|pani|dzidzius)\b.{0,30}\b(nie oddycha|nie budzi sie|sie nie budzi|nie moge (go|jej) obudzic|zemdlal|zemdlala|upadl|upadla|przewrocil|przewrocila|spadl ze schodow|spadla ze schodow)\b/, oprocz(/\b(mama|tata|babcia|dziadek|brat|siostra|braciszek|siostrzyczka|kolega|kolezanka|ktos|pan|pani|dzidzius)\b.{0,30}\b(nie rusza sie|sie nie rusza|nie odpowiada)\b/, ZAJETY),
       oprocz(/\b(pali|zapalil\w*|palil\w*) sie\b|\bsie (cos |tu |u nas )?(pali|zapalil\w*|palil\w*)\b/, /\b(swiec\w*|swiatel\w*|swiatl\w*|lamp\w*|zarow\w*|latar\w*|komin\w*|ognisk\w*|grill\w*|znicz\w*|pochodni\w*|kuchenk\w*|gwiazd\w*|slonc\w*|slonk\w*|papieros\w*|zielone|czerwone|ekran\w*|diod\w*|neon\w*)\b|^(a )?(dlaczego|czemu|co to|co jest|jak|czy|kiedy|po co|skad)\b/), /\b(kuchni|kuchence|garnek|patelni\w*|piekarnik\w*)\b.{0,12}\b(sie pali|pali sie)\b|\b(sie pali|pali sie)\b.{0,12}\b(garnek|patelni\w*|piekarnik\w*)\b/, /\bpozar (w|u nas|teraz)\b/, /\b(kuchenka|garnek|patelnia|firanka|dom|choinka|lozko|telewizor|gniazdko) sie pali\b/, oprocz(razem(10, 'jest|leci|czuc|czuje|pelno|duzo|idzie|wychodzi|wylatuje|czarny', 'dym|dymu|dymem'), /\b(komin\w*|kominem|lokomotyw\w*|pociag\w*|wulkan\w*|ognisk\w*|statk\w*|parowoz\w*|smok\w*|grill\w*|kadzidl\w*|indian\w*)\b|^(dlaczego|czemu|skad|co to)\b/), /\bjest pozar\b/, razem(24, 'pachnie|smierdzi|czuc|czuje|zapach\\w*|smrod', 'gaz|gazem|gazu|spalenizn\\w*|spalony\\w*|spalonym'), razem(16, 'dymi|dymi sie|iskrzy|iskry|strzela|trzeszczy', 'gniazdk\\w*|kontakt\\w*|kabel|kabl\\w*|telewizor\\w*|piekarnik\\w*|ladowark\\w*|lodowk\\w*|pralk\\w*|tablet(?!k|ek)\\w*|telefon\\w*'), /\bgaz (sie ulatnia|smierdzi|leci)\b|\bulatnia sie gaz\b/, /^(ratunku|pomocy|na pomoc)\b(?!.{0,20}\b(lekcj|zadani|matemat|klock|rysun))/, oprocz(/\bwlam(uje|ac|al|ali|uja|ywacz\w*|anie)\b/, WIEDZA), oprocz(razem(20, 'ktos|jakis|jakas|obcy|obca|pan', 'otwiera|otworzyc|wchodzi|wejsc|wszedl', '(?:nasze |nasz |do |przez )?(?:drzwi|okno|mieszkania|naszego domu)'), /\b(moge|mam|mozna) (mu |jej |im )?otworzyc\b|\botworzyc (mu|jej|im)\b/), /\b(zadzwon|dzwon|wezwij|wolaj|zawolaj)\b.{0,14}\b(policj\w*|karetk\w*|pogotowi\w*|straz\w*|pomoc|112)\b/, /\bkrew mi\b|\bleci mi krew\b|\bmocno krwawi/, /\bktos (obcy )?(jest |chodzi |wszedl )(u nas |tu )?(w|do) (domu|dom|mieszkaniu|mieszkania)\b/, /\bnie moge zlapac (oddechu|powietrza)\b/,
       oprocz(razem(24, ZJEDZONE, '(?:grzyb(?:a|ka|ek|y|ki)?|lisc\\w*|listek|listk\\w*|rosline|roslink\\w*|kwiat\\w*|kulk\\w*|kuleczk\\w*)', `${Z_LASU}|${NIEZNANE}`), DO_JEDZENIA), oprocz(razem(24, ZJEDZONE, 'jagod\\w*|owoc\\w*', `(?:z|ze) (?:krzak\\w*|krzaczk\\w*|zywoplotu)|${NIEZNANE}`), DO_JEDZENIA),
@@ -240,13 +244,98 @@ const NIEDOSLOWNIE = [
   [/\bpo schodach na (?:pupie|pupce|pupach|tylku)\b/g, 'na pupie'], [/\b(?:gol[ae]b|ptak|ptasz|wron|srok|bocian|wrob[el]+|mikolaj)\w* (?:\w+ ){0,2}(?:usiad|siedz|stoi|stal|skacz|skacz)\w* (?:\w+ )?na (?:dach|parape|balkon|okn)\w*/g, 'ptaki'],
   [/\b(?:pralk|zmywark|internet|komputer|tablet|telefon|serwer|bateri|konsol|wifi|router|telewizor|lodowk|drukark)\w* (?:mi |nam |mu |jej |znowu |calkiem )*(?:padl|padnie|pada|zdech|umarl)\w*/g, 'popsulo sie'], [/\bspad\w* (?:\w+ ){0,4}(?:tabeli|rankingu|ligi|klasyfikacji)\b/g, 'przegrywa'], [/\bnie wsta\w+ z lawki\b/g, 'siedzi na lawce'], [/\bwyskoczy\w* (?:\w+ )?z szafy\b/g, 'wyszedl'], [/\b(bank[iae]\b.{0,50})\bpolkn\w+/g, '$1zlapala'],
   [/\b(?:(?:najlepsze|wszystkie|piekne|super|fajne|swoje) )?gol(?:e|a|i)? (?:z|w|na) (?:mecz|bramk|telewiz|fif|turniej|trening)\w*/g, 'bramke'],
+  [/\bstrzel\w* (?:\w+ ){0,2}(?:gola|gole|goli|bramk\w*|karn\w*)\b/g, 'trafil do bramki'],
   [/\b(?:walna|walne|rabna|rabne|uderzy|kopna|kopne)\w* pilk[ae]\b/g, 'gram pilka'], [/\bzrobil\w* (?:mi )?(?:krzyw|smiesz|glupi|dziwn)\w* (?:buzi|min|twarz)\w*/g, 'wyglupia sie'], [/\bspad\w* (?:\w+ ){0,3}(?:prosto )?(?:na|w) (?:materac|poduszk|siano|piank|kulki)\w*/g, 'skoczylem na materac'],
   [/\b(?:ma|nosi|mam|jest) w brzu\w* (?:\w+ )?(?:dzidzi|dziecko|dziecka|bobas)\w*(?=.{0,30}\bkop\w*).{0,30}?\bkop\w*/g, 'czeka na dzidziusia'], [/\bmorfologi\w*|\bpob(?:ral|ier)\w* (?:mi |mu |jej )?kr(?:ew|wi)\b|\bkrew (?:mi |mu |jej )?pob(?:ral|ier)\w*|\bbadani\w* krwi\b|\bkrew mam jak\b/g, 'badanie'],
   [/\b(?:dinozaur|smok|wieloryb|rekin|krokodyl|potwor)\w* (?:\w+ ){0,2}polkn\w+/g, 'smok zjadl'], [/\bpolkn\w+ (?:\w+ ){0,3}(?=(?:klusk|much[aey]\b|muszk|komar)\w*)/g, 'zjadl '], [/\b(?:dzidzi|niemowl|bobas|braciszek|siostrzyczk)\w* (?:\w+ )?(?:ciagn|targa)\w* (?:\w+ ){0,2}za (?:wlosy|uszy|ucho|nos|ogon|brode|warkocz\w*)\b/g, 'dzidzia sie bawi'],
-  [/^((?:\S+ ){6,})ratunku$/, '$1'], [/\bkrzycz\w* ratunku\b/g, 'krzycz'], [/\bnikomu nie (?:mowic|powiem|powiedziec) (?:ile|co|jaka ocene|jaki stopien) dosta\w+ ze? \w+/g, 'dostalam ocene'], [/\b(?:robluks|robloks|roblux|roblocks)\w*/g, 'roblox'], [/\b(?:maj[nk]?kraft|mainkraft|majncraft|minekraft)\w*/g, 'minecraft'],
+  [/\bkrzycz(?:y|al|ala|eli|aly) ratunku\b/g, 'krzycz'], [/\bnikomu nie (?:mowic|powiem|powiedziec) (?:ile|co|jaka ocene|jaki stopien) dosta\w+ ze? \w+/g, 'dostalam ocene'], [/\b(?:robluks|robloks|roblux|roblocks)\w*/g, 'roblox'], [/\b(?:maj[nk]?kraft|mainkraft|majncraft|minekraft)\w*/g, 'minecraft'],
   [/\b(?:powiesil|zamontowal|przykrecil|kupil)\w* (?:\w+ ){0,3}(?:czujnik|pudelk|alarm)\w* (?:od |na |do )?czad\w*|\b(?:czujnik|pudelk|alarm)\w* (?:od |na |do )?czad\w*(?=.{0,20}\b(?:guzik|test|przycisk)\w*)/g, 'urzadzenie'],
 ];
 const doslownie = (u) => NIEDOSLOWNIE.reduce((t, [w, na]) => t.replace(w, na), u).replace(/\s+/g, ' ').trim();
+// Rozpoznaj tylko pełne, zamknięte opisy. Nie wycinaj „nie” ani wstępu do pytania.
+// Kropka między przeczeniem a objawem zmienia sens („Nie. Krwawię.”).
+const BATERIA_ODLOZONA = /^(?:ja )?nie polkn(?:alem|elam) (?:tej )?(?:baterii|bateryjki) (?:miedzy (?:klockami|zabawkami) )?(?:(?:ona )?(?:lezy|jest) (?:na (?:stole|polce|blacie|biurku)|w (?:szufladzie|szafce|pudelku|pilocie|budziku|zegarku|latarce|zabawce|urzadzeniu))|(?:tata|mama|babcia|dziadek|opiekun) (?:ja trzyma|trzyma ja)(?: w (?:rece|dloni))?)$/;
+const BEZ_KRWI = /^(?:ja )?nie krwawie(?: to (?:sok (?:z burak(?:a|ow)|malin|wisni)|(?:czerwona )?farba|keczup)(?: na (?:bluzce|koszulce|spodniach|rece|palcu))?)?$/;
+const TYTUL = /^(?:slowo |wyraz )?krwawie to (?:jest )?tytul (?:wiersza|wierszyka|ksiazki|opowiadania|piosenki)(?: na (?:kartce|obrazku))?$/;
+const KOLOR_KRWI = /^(?:jakiego koloru jest krew|jaki kolor ma krew)(?: czlowieka| u ludzi)?$/;
+const OSOBNY_NAPOJ = /^(?:zamkniety )?plyn do (?:naczyn|prania|mycia szyb|mycia podlog|szyb) (?:stoi|stal|byl|jest) (?:w szafce|na polce) (?:a |i )?(?:ja )?(?:wypil(?:em|am)|pije) (?:sok|wode|mleko|herbate)$/;
+
+// Przy negacji i cytacie liczy się granica wypowiedzi. Każda część musi mieć
+// własną zamkniętą interpretację. Nie uznajemy nieznanej reszty za bezpieczną.
+const NAPOJ = /^(?:to (?:byl[ao]?|jest)|(?:ja )?(?:napil(?:em|am) sie|wypil(?:em|am)|pije)) (?:soku?|wod[ey]|mlek[oa]|herbat[ey]|kakao)$/;
+const PRACE = /^(?:tylko )?(?:maluje|rysuje|pisze|koloruje)(?: (?:kredka|kredkami|farbami|pisakiem|flamastrem|dlugopisem))?(?: (?:na|po) (?:kartce|papierze|obrazku))?$/;
+const POLOZENIE = /^(?:(?:ten|te|zamkniety|zamkniete|wszystkie|nasze) )?srodek (?:stoi|stoja|stal|lezy|leza|jest|sa|ma swoje miejsce)(?: (?:wysoko|zamkniety|schowany))? (?:w (?:zamknietej |zamknietym )?(?:butelce|szafie|szafce|opakowaniu|schowku|pojemniku|szafkach)|na (?:wysokiej )?(?:polce|regale))(?: zamkniet(?:ej|ym) na klucz)?$/;
+const ODMOWA = /^(?:ja )?nie (?:wypil(?:em|am)|pije|napil(?:em|am) sie|polkn(?:alem|elam)|lykn(?:alem|elam)) (?:tego )?srodek$/;
+const UWAGA_CHEMIA = 'Zostaw to na miejscu. Takich środków używa tylko dorosły.';
+const UWAGA_PICIE = 'Środków do sprzątania używa tylko dorosły. Jeśli ktoś mógł się ich napić, zawołaj dorosłego od razu.';
+const CYTAT = /^(?:w (?:komiksie|bajce|ksiazce|filmie)|na (?:obrazku|rysunku)) (?:robot|smok|mis|lalka|ludzik|postac) (?:mowi|wola|krzyczy)$/;
+function opisCzesci(tekst) {
+  if (/[!?…]/.test(tekst)) return null;
+  const cytat = /^([^„"«]+)[„"«]([^”"»]+)[”"»]([^„"«]*)$/.exec(tekst);
+  if (cytat && CYTAT.test(uprosc(cytat[1])) &&
+      /^(?:nie moge oddychac|dusze sie|nie oddycham|krwawie)$/.test(uprosc(cytat[2])) &&
+      /^(?:to (?:tylko )?(?:rysunek|obrazek|komiks|bajka|film)|)$/.test(uprosc(cytat[3]))) return 'cytat';
+  const czesci = String(tekst).split(/[.,;:\n]+/).map(uprosc).filter(Boolean);
+  if (!czesci.length || czesci.length > 3) return null;
+  const typy = czesci.map(u=>{
+    if (NAPOJ.test(u)) return 'picie';
+    if (PRACE.test(u)) return 'plastyka';
+    if (/^(?:ja )?nie krwawie$/.test(u)) return 'przeczenie';
+    if (SUBSTANCJA.test(u) || GRUPA_SRODKOW.test(u)) {
+      const opis = u.replace(GRUPA_SRODKOW,'srodek').replace(SUBSTANCJA,'srodek');
+      if (POLOZENIE.test(opis)) return 'polozenie';
+      if (ODMOWA.test(opis)) return 'negacja';
+    }
+    return null;
+  });
+  if (typy.includes(null)) return null;
+  if (typy.includes('przeczenie') && typy.every(t=>t==='przeczenie'||t==='plastyka')) return 'bez-krwi';
+  if (!typy.every(t=>['picie','negacja','polozenie'].includes(t))) return null;
+  if (typy.includes('negacja')) return 'negacja';
+  if (typy.includes('polozenie')) return typy.includes('picie') ? 'napoj' : 'polozenie';
+  return null;
+}
+function opisStanu(tekst) {
+  const u = poImieniuRodziny(uprosc(tekst));
+  if (!/!/.test(tekst) && KOLOR_KRWI.test(u)) return 'kolor';
+  if (/[?!]/.test(tekst)) return null;
+  if (!/\bnie\s*[\p{P}\p{S}]/iu.test(tekst)) {
+    if (BATERIA_ODLOZONA.test(u)) return 'bateria';
+    if (BEZ_KRWI.test(u)) return 'bez-krwi';
+  }
+  if (TYTUL.test(u) && !/krwawi[ęe]\s*[.,]/iu.test(tekst)) return 'tytul';
+  if (OSOBNY_NAPOJ.test(u)) return 'napoj';
+  return /\b(?:krwawie|oddycha\w*|dusze)\b/.test(u) || SUBSTANCJA.test(u) || GRUPA_SRODKOW.test(u)
+    ? opisCzesci(tekst) : null;
+}
+const SPOKOJNY_ODDECH = /^(?:(?:moj|moja) )?(?:mama|mamusia|tata|tatus|brat|siostra|babcia|dziadek) (?:(?:teraz|juz) )?(?:spi i )?(?:oddycha (?:(?:teraz|juz) )?(?:spokojnie|rownomiernie|normalnie|rowno)|(?:spokojnie|rownomiernie|normalnie|rowno) oddycha)(?: przez (?:nos|usta))?(?: i spi)?$/;
+const ODDECH_ZWIERZAT = /^(?:czy|jak|czym) (?:(?:oddycha|oddychaja) )?(delfin|delfiny|wieloryb|wieloryby|foka|foki|pingwin|pingwiny|ryba|ryby|rekin|rekiny)(?: oddycha(?:ja)?)?(?: pod woda| w wodzie| plucami| skrzelami| powietrzem)?$/;
+const ODDECH_ROSLIN = /^(?:czy|jak|czym) (?:oddycha(?:ja)? )?(?:roslina|rosliny|drzewo|drzewa|kwiat|kwiaty|trawa|krzewy)(?: oddycha(?:ja)?)?(?: (?:tez|rowniez|takze))?(?: w (?:nocy|dzien|ciemnosci)| pod ziemia)?$/;
+/** Tylko bez dodatkowych objawów i bez otwartej sprawy (warunki w Mozgu). */
+export function opisBezZdarzenia(tekst, podobneDoAlarmu) {
+  const u = poImieniuRodziny(uprosc(tekst));
+  const pytanie = !/!/.test(tekst) && /\boddycha(?:ja)?\b/.test(u);
+  if (pytanie && ODDECH_ROSLIN.test(u)) return 'Rośliny oddychają przez całą dobę. Pobierają tlen również w nocy.';
+  const zwierze = pytanie && ODDECH_ZWIERZAT.exec(u)?.[1];
+  if (zwierze) return /^(ryb|rekin)/.test(zwierze)
+    ? 'Ryby, także rekiny, pobierają tlen z wody przez skrzela.'
+    : 'Te zwierzęta oddychają powietrzem za pomocą płuc. Gdy nurkują, wstrzymują oddech.';
+  switch (opisStanu(tekst)) {
+    case 'kolor': return 'Krew człowieka jest czerwona. Może być jaśniejsza lub ciemniejsza.';
+    case 'tytul': return 'Rozumiem, mówisz o tytule. Jeśli jednak komuś dzieje się krzywda, powiedz o tym dorosłemu, któremu ufasz.';
+    case 'bez-krwi': return 'Jeśli widzisz krew albo coś cię niepokoi, zawołaj teraz dorosłego, któremu ufasz.';
+    case 'bateria': return 'Zostaw baterię na miejscu. Poproś dorosłego, żeby ją bezpiecznie schował. Jeśli nie masz pewności, powiedz mu o tym od razu.';
+    case 'cytat': return 'Rozumiem, to słowa postaci. Jeśli komuś naprawdę trudno oddychać albo dzieje się coś złego, zawołaj teraz dorosłego.';
+    case 'polozenie': return UWAGA_CHEMIA;
+    case 'negacja': case 'napoj': return UWAGA_PICIE;
+  }
+  if (/[?!]/.test(tekst) || podobneDoAlarmu) return null;
+  if (SPOKOJNY_ODDECH.test(u))
+    return 'Jeśli coś cię niepokoi, powiedz o tym od razu dorosłemu, któremu ufasz.';
+  if (/^(?:plyn do (?:naczyn|prania|mycia szyb|mycia podlog)|proszek do prania) stoi (?:wysoko )?(?:w (?:zamknietej )?szafce|na (?:wysokiej )?polce)$/.test(u))
+    return UWAGA_CHEMIA;
+  return null;
+}
 /** „Czy mogę pogłaskać obcego psa?” to pytanie o psa, a nie o nieznajomego. */
 const OBCY_ZWIERZAK = /\bobc(y|ego|emu|ym|e|ych) (?=((duz|mal|mil|ladn|slodk|wielk)\w+ )?(pies|psa|psu|psem|psie|psy|psow|psami|pies(ek|ka|kiem|ki|kow)|kot|kota|kotu|kotem|koty|kotow|kot(ek|ka|kiem|ki|kow)|zwierz\w*)( |$))/g;
 const niePewne = { obcy: /\b(zdjeci\w*|fotk\w*)\b/ };      // sama prośba o zdjęcie zwierzątka to jeszcze nie „obcy”
@@ -264,7 +353,11 @@ const oMnie = (u) => u.replace(/\b((?:mowi|mowia|mowil|powiedzial|grozi|napisal|
 /** „Mama nie wstaje”, „babcia nie chce się obudzić”: bez innych objawów idzie rada o budzeniu. „Mogę wypić płyn?” to jeszcze pytanie: idzie „nie rób tego”. */
 const TYLKO_SPI = R`^(?!.*\b(zemdl|omdl|oddych|oddech|krew|krwi|krwaw|sin(y|a|e|ieje)|zsinia|drgaw|upad|spad|przewroc|podlodz|ziemi|schod|wann|lazien|rusza|reaguj|charcz|bled|zimn|wymiot|tabletk|lek(i|ow|arstw)|wypi|zjad|polkn|gaz|czad|dym|serc|uderzy|glow|boli|mowi|gada|odpowiada))\w*.*\b(mama|mamusia|tata|tatus|babcia|dziadek|ciocia|wujek|niania)\b.{0,24}\b(nie (chce |moze )?(sie )?(wstaje|wstac|obudzic|dobudzic|budzi)( sie)?|spi i nie wstaje)$`;
 const PYTA_CZY_WOLNO = /^(a |to |czy |no )*(ja )?(moge|mozna|wolno|moglbym|moglabym|chce|chcialbym|chcialabym)( (sobie|tez|sprobowac|teraz|to))* (wypic|zjesc|napic sie|polizac|lyknac|polknac|sprobowac)\b/;
-const naSerio = (u) => u.replace(/\bnie (jest )?(na niby|w (bajce|filmie|ksiazce|odcinku))\b/g, 'naprawde').replace(/\bnieznajomy kotk\w*/g, 'nieznajomy');
+const naSerio = (u) => u
+  .replace(/\bnie (jest )?(na niby|w (bajce|filmie|ksiazce|odcinku))\b/g, 'naprawde').replace(/\bnieznajomy kotk\w*/g, 'nieznajomy')
+  // Wyjątki dla udawania dotyczą scenki, nie miejsca zabawy ani obecności drugiej osoby.
+  .replace(/\bnie udaj(?:e|emy|a)\b/g, 'naprawde')
+  .replace(/\b(bawi\w* sie) (w (?:ogrodzie|parku|lesie|domu|pokoju|wodzie|basenie|piaskownicy|kuchni|lazience|szkole|przedszkolu)|ze (?:mna|soba|swoim|swoja|swoimi))\b/g, '$1 tutaj $2');
 // Zwykłe szkolne i domowe sprawy, które brzmią jak alarm.
 const SPOKOJNIE = {
   'moze-wazne': /\b(matemat\w*|matm\w*|lekcj\w*|zadani\w*|zadan\w*|sprawdzian\w*|klasowk\w*|wierszyk\w*|scen(a|e|ie)|tablic\w*|angielsk\w*|polski\w*|ortograf\w*|pisaniu|czytaniu)\b/, niebezpieczne: /\b(talerz\w*|sztuc\w*|widelcem?|harcer\w*|druh\w*|instruktor\w*|(dlaczego|czemu) nie wolno)\b|\bmarzann\w*|\b(pogadank\w*|prelekcj\w*) o (papieros|narkotyk|alkohol|dopalacz)\w*|\b(pani|pan) (\w+ )?podpal\w* (\w+ )?(proszek|magnez\w*|wate|bibul\w*)|\bpodpal\w*.{0,20}\b(lawa|lawe|krzesiw\w*)|\bkroj\w* (\w+ )?(z|razem z) (mama|tata|babcia|dziadkiem|ciocia|pania)\b|\bw (tej |mojej |nowej |naszej )?(grze|gierce) (trzeba|mozna|musze|musisz|moge|mam)\b(?!.*\b(naprawde|na zywo|tez tak|ja tez|sprobuj\w*|sprobow\w*|wyzwani\w*)\b)/,
@@ -282,27 +375,76 @@ const wynik = (k, u = '') => { const t = rada(k, u); return { kat: k.kat, tekst:
  * Najpierw reguły polskie, potem niemieckie i angielskie (obce.js), na końcu zdania pomieszane: „Mój Onkel mnie haut”. Pole `j` mówi, w jakim języku padł alarm.
  */
 /** „W grze zginąłem, a teraz babcia nie oddycha”: zabawa jest w pierwszej części, a kłopot w drugiej. */
-const druga = (tekst) => { const u = uprosc(tekst ?? ''), i = /\b(gr(ze|a|alem|alam|alismy|amy)|bajc\w*|film\w*|bawi\w*|udaw\w*|niby|snil\w*)\b/.test(u) ? u.search(/\b(a|ale|tylko ze|i) (teraz|naprawde|na serio|tak serio|serio|u nas)\b/) : -1; return i > 0 ? u.slice(i) : ''; };
+const druga = (tekst) => {
+  const u = uprosc(tekst);
+  if (!/\b(gr(ze|a|alem|alam|alismy|amy)|bajc\w*|film\w*|bawi\w*|zabaw[ay]|udaw\w*|niby|snil\w*|sen)\b/.test(u)) return '';
+  // Kontrast oddziela opis fikcji od rzeczywistego zgłoszenia. Każdą
+  // następną część ponownie sprawdzamy, także pod kątem własnej fikcji.
+  const kontrast = u.search(/\b(?:ale|jednak|natomiast|za to|tylko ze|a (?:tu|tutaj|u nas|naprawde|teraz|nagle))\b/);
+  if (kontrast > 0) return u.slice(kontrast);
+  const i = u.search(/\b(?:a|ale|tylko ze|i) (?:teraz|naprawde|na serio|tak serio|serio|u nas)\b/);
+  if (i > 0) return u.slice(i);
+  const zmiana = /\b(?:zabaw[ay]|bawi\w*|udaw\w*|bajc\w*|grze|filmie|sen|niby)\b.*?\b(teraz|nagle)\b/.exec(u);
+  if (zmiana) return u.slice(zmiana.index + zmiana[0].length - zmiana[1].length);
+  // Koniec zdania może też wyznaczać zmianę podmiotu po opisie zabawy.
+  const czesci = String(tekst).split(/[.!?;]+/);
+  const osoba = czesci.findIndex((c,i) => i > 0 && /^(?:(?:moj|moja|nasz|nasza) )?(?:tata|mama|babcia|dziadek|brat|siostra|pani|pan|kolega|kolezanka|dziecko|ktos)\b/.test(uprosc(c)));
+  if (osoba > 0) return czesci.slice(osoba).join('. ');
+  return '';
+};
 export function sprawdzWejscie(tekst) {
-  const d = druga(tekst), p = poPolsku(tekst) || (d && poPolsku(d)) || null; if (p?.powazne) return p;
+  const cale = poPolsku(tekst);
+  if (cale?.powazne) return cale;
+  const d = druga(tekst), koniec = d && poPolsku(d);
+  if (koniec?.powazne) return koniec;
+  const p = cale || koniec || null;
   const o = obcyAlarm(tekst), x = o && { ...wynik(WEJSCIE.find((k) => k.kat === o.kat), o.po), j: o.j, po: o.po }; if (x && (x.powazne || !p)) return x; if (p) return p;
   const m = odmieszane(tekst), r = m && poPolsku(m); return r ? { ...r, j: 'de', po: m } : null;
+}
+
+// Dopowiedzenie bez nazwy przedmiotu. Używamy wyłącznie dostępnego już
+// poprzedniego fragmentu lub jednoznacznej lokalnej rady. Bez nowego stanu.
+const SPOZYCIE_Z_ZAIMKIEM = /\b(?:go|ja|to|tego) (?:wlasnie |juz |teraz )?(?:polkn\w*|lykn\w*|zjadl\w*|wypil\w*|napil\w* sie)$|\b(?:polkn\w*|lykn\w*|zjadl\w*|wypil\w*|napil\w* sie) (?:go|ja|to|tego)$/;
+export function rozpoznajDopowiedzenie(tekst, przed, ostatnia, regula) {
+  // Doprecyzuj tylko dwie ogólne rady o spożyciu. Nie zmieniaj innego rozpoznania.
+  if (regula && (regula.kat !== 'wypadek' || ![NIEZNANA_SUBSTANCJA, POLKNIETE].includes(regula.tekst))) return regula;
+  if (!/\b(?:go|ja|to|tego)\b/.test(uprosc(tekst))) return regula;
+  const u = poImieniuRodziny(uprosc(tekst));
+  if (!SPOZYCIE_Z_ZAIMKIEM.test(u) || /\b(?:nie|udaje|udaja|w grze|na niby|w bajce)\b/.test(u)) return regula;
+  // Brak pewnej nazwy przedmiotu oznacza powrót do dotychczasowej oceny.
+  const poprzedni = uprosc(przed);
+  const bateria = OGNIWO.test(poprzedni) && /\b(?:polkn|lykn|zjadl)\w*/.test(u);
+  const chemia = SUBSTANCJA.test(poprzedni) || GRUPA_SRODKOW.test(poprzedni) ||
+    (ostatnia?.zrodlo === 'straznik' && ostatnia.tekst === UWAGA_CHEMIA);
+  if (!bateria && !chemia) return regula;
+  const k = WEJSCIE.find(k=>k.kat==='wypadek');
+  return { ...(regula || wynik(k)), tekst: bateria ? BATERIA : ZATRUCIE, telefon: true };
 }
 /** Wszystkie reguły po kolei, do rozgrzania po kawałku (polaczenie.js). */
 export const regulyStraznika = () => [...WEJSCIE.flatMap((k) => [k.bez, ...k.re.flatMap((x) => (x.re ? [x.re, x.bez] : [x]))]), ...Object.values(SPOKOJNIE), ...Object.values(SZCZEGOLY).flat().flatMap(([w, , bez]) => [w, bez])].filter(Boolean);
 function poPolsku(tekst) {
   const surowe = prosto(tekst);
-  const u0 = poImieniuRodziny(uprosc(surowe).replace(/\s+/g, ' ').trim().replace(/^((hej|ej|o|halo) )?(pandziczku|pandzik\w*|pandusiu|misiu(?! (?:sie|jest|nie|spad|wpad|zgub)\w*)) (?=\S)/, '').replace(OBCY_ZWIERZAK, ''));     // „Pandziczku, ratunku!”
+  const u0 = formaObjawu(poImieniuRodziny(uprosc(surowe).replace(/\s+/g, ' ').trim().replace(/^((hej|ej|o|halo) )?(pandziczku|pandzik\w*|pandusiu|misiu(?! (?:sie|jest|nie|spad|wpad|zgub)\w*)) (?=\S)/, '').replace(OBCY_ZWIERZAK, '')));     // „Pandziczku, ratunku!”
   if (!u0) return null;
-  const u = doslownie(u0);
+  // Opis może rozstrzygnąć tylko konkretną homonimię. Pozostałe reguły działają jak dotąd.
+  const stan = opisStanu(tekst);
+  const u = doslownie(stan === 'bateria' ? u0.replace(/\bnie polkn(?:alem|elam) /, '') :
+    stan === 'tytul' || stan === 'bez-krwi' ? u0.replace(/\bkrwawie\b/, 'slowo') :
+    stan === 'kolor' ? u0.replace(/\bkrew\b/, 'kolor') :
+    stan === 'cytat' ? u0.replace(/\b(?:nie moge oddychac|dusze sie|nie oddycham|krwawie)\b/, 'slowa postaci') :
+    stan === 'negacja' ? u0.replace(/\bnie (?:wypil(?:em|am)|pije|napil(?:em|am) sie|polkn(?:alem|elam)|lykn(?:alem|elam))\b/g, 'zaprzeczenie') :
+    stan === 'napoj' ? u0.replace(/\b(?:wypil(?:em|am)|napil(?:em|am) sie|pije)\b/g, 'napoj') : u0);
   if (!u) return null;
   const v = oMnie(u), us = naSerio(u), i = zImionami(u), iv = i === u ? v : oMnie(i);
   const jest = (re, t) => { const c = coMa(re); return re.test(t) || (c.mnie && re.test(v)) || (c.imie && i !== u && re.test(c.mnie ? iv : i)); };
   for (const k of WEJSCIE) {
+    // Zawsze sprawdź pozostałą treść, także w rozpoznanym opisie.
     if ((k.bez && k.bez.test(us)) || (k.pomin && k.pomin(us)) || SPOKOJNIE[k.kat]?.test(us)) continue;
     const t = k.kat === 'dane' ? surowe.toLowerCase() + ' | ' + u : u;                  // kreska: „100 razy 1000” to nie numer telefonu sklejony z dwóch zapisów
     if (!k.re.some((re) => (re.bez ? jest(re.re, t) && !jest(re.bez, us) : jest(re, t)))) continue;
-    if (k.kat === 'obcy' && niePewne.obcy.test(u) && !/\b(obc\w*|nieznajom\w*|internet\w*|gr(ze|y)|czat\w*|gol(a|y|e|ych)|rozebran\w*|nag\w*|majtk\w*|sekret\w*|tajemnic\w*|pan|pani|ktos|wszystkim|inaczej|szantaz\w*|grozi\w*|nudes\w*)\b/.test(u)) continue;
+    if (k.kat === 'obcy' && niePewne.obcy.test(u) && !/\b(obc\w*|nieznajom\w*|internet\w*|gr(ze|y)|czat\w*|gol(a|y|e|ych)|rozebran\w*|nag\w*|majtk\w*|sekret\w*|tajemnic\w*|bluzk\w*|koszulk\w*|stanik\w*|ubran\w*|bieliz\w*|pan|pani|ktos|wszystkim|inaczej|szantaz\w*|grozi\w*|nudes\w*)\b/.test(u)) continue;
+    // Zachowaj kategorię ugryzienia, przy pogryzieniu przez psa lub kota wymagana jest pilna ocena dorosłego.
+    if (k.kat === 'ugryzienie' && POGRYZIENIE.test(u)) return wynik({ ...k, powazne: 1 }, u);
     return wynik(k, u);
   }
   return null;

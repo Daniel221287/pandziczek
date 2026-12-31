@@ -2,9 +2,20 @@
 // Zawsze razem z ruchem pyszczka i podświetlaniem słów.
 import { osCzasu, obwiednia, Odczyt, czasMowy } from './usta.js';
 import { naEkran, kawalkiMowy, doCzytania, poPolsku } from './wspolne/tekst.js';
+import { frazyTelefonu, rytmNagrania } from './prozodia.js';
 import { sesjaDzwieku } from './mikrofon.js';
 
 const spij = (ms) => new Promise((r) => setTimeout(r, ms));
+const TEMPO = .84, PILNE = .96;
+function oddechPo(tekst) {
+  const koniec = tekst.replace(/[”"»’\s]+$/u, '');
+  // Przy dłuższych wypowiedziach następna porcja może być nowym pytaniem.
+  if (koniec.trim().split(/\s+/).length >= 3) {
+    if (/(?:[?…]|\.\.\.)$/.test(koniec)) return 610;
+    if (/[.!]$/.test(koniec)) return 465;
+  }
+  return /(?:[?…]|\.\.\.)$/.test(koniec) ? 300 : /[.!]$/.test(koniec) ? 220 : 120;
+}
 
 // Safari pokazuje obok zwykłych głosów także głosy-żarty (Albert, Bells...). Dziecko ma słyszeć zwykły, wyraźny angielski.
 const LEPSZY = /premium|enhanced|natural|neural|ulepszon|rozszerzon/i, ZWYKLY = /^(samantha|daniel|karen|moira|google|microsoft)\b/i;
@@ -49,7 +60,7 @@ export class Glos {
   /** Czy urządzenie ma głos w języku dziecka („de”, „en”). */
   maJezyk(j) { this.#glosy(); return (j === 'de' || j === 'en') && !!this[j] && performance.now() >= (this.odpoczywa || 0); }
   /** Całe zdanie w języku dziecka, z komputera (dane) albo głosem urządzenia. Używamy tego tylko przy ważnych sprawach. */
-  async powiedzPo(jezyk, tekst, { ton = 1.16, tempo = 1, dane = null } = {}) { const nr = ++this.nr; try { if (dane && this.ctx) return await this.#nagranie(tekst, dane, nr, true); return await this.#tablet(tekst, tekst, nr, ton, tempo, jezyk); } catch { return false; } finally { if (nr === this.nr) { this.usta('cisza', 0); this.slowo(-1); } } }
+  async powiedzPo(jezyk, tekst, { ton = 1.16, tempo = 1, dane = null } = {}) { const nr = ++this.nr; try { if (dane && this.ctx) return await this.#nagranie(tekst, dane, nr, true); return await this.#tablet(tekst, tekst, nr, ton, PILNE * tempo, jezyk); } catch { return false; } finally { if (nr === this.nr) { this.usta('cisza', 0); this.slowo(-1); } } }
   /** Opis dla dorosłego i testera. */
   opis() { this.#glosy(); return { pl: this.pl?.name || '', de: this.de?.name || '', nieme: this.nieme }; }
   /** Android podaje listę głosów z opóźnieniem. Przy pierwszym zdaniu warto na nią chwilę poczekać, potem już nie. */
@@ -58,41 +69,86 @@ export class Glos {
   stop() { this.nr++; this.budzik?.(); try { this.zrodlo?.stop(); } catch { /* już cicho */ } this.zrodlo = null; try { globalThis.speechSynthesis?.cancel(); } catch { /* brak */ } this.usta('cisza', 0); }
 
   /** dane = odpowiedź /api/glos (ArrayBuffer) albo null. Zwraca true, jeśli doszło do końca. */
-  async powiedz(tekst, dane = null, { cicho = false, ton = 1.16, tempo = 1 } = {}) {
-    const nr = ++this.nr, widac = naEkran(tekst), drogi = []; let ok = null; if (!cicho && !dane) { await this.#doczekaj(); if (nr !== this.nr) return false; }
-    if (!cicho && dane && this.ctx) drogi.push(() => this.#nagranie(widac, dane, nr)); if (!cicho && this.maTablet()) drogi.push(() => this.#tablet(tekst, widac, nr, ton, tempo));
-    drogi.push(() => this.#bezGlosu(widac, nr, tempo));                    // zawsze zostaje dymek i ruch pyszczka
+  async powiedz(tekst, dane = null, { cicho = false, ton = 1.16, tempo = 1, pilne = false, dalej = false, tylkoNagranie = false } = {}) {
+    // W Polanie napisy mają własny zegar. Przy niedostępnym nagraniu
+    // zostaje sam napis zamiast przełączenia na głos systemu.
+    if (tylkoNagranie && !dane) return false;
+    const nr = ++this.nr, widac = naEkran(tekst), drogi = []; let ok = tylkoNagranie ? false : null; if (!cicho && !dane) { await this.#doczekaj(); if (nr !== this.nr) return false; }
+    const oddech = dalej && !pilne ? oddechPo(widac) : 0;
+    if (!cicho && dane && this.ctx) drogi.push(() => this.#nagranie(widac, dane, nr, false, oddech, !pilne));
+    if (!tylkoNagranie && !cicho && this.maTablet()) drogi.push(async () => {
+      if (!await this.#tablet(tekst, widac, nr, ton, (pilne ? PILNE : TEMPO) * tempo, null, !pilne)) return false;
+      return this.#oddech(nr, oddech);
+    });
+    // Sam dymek ma już 250 ms na doczytanie.
+    if (!tylkoNagranie) drogi.push(() => this.#bezGlosu(widac, nr, (pilne ? .95 : TEMPO) * tempo));
     for (const d of drogi) { try { ok = await d(); break; } catch { if (nr !== this.nr) break; } }
     if (nr === this.nr) { this.usta('cisza', 0); this.slowo(-1); }
     return ok && nr === this.nr;
   }
 
-  #animuj(os, czas, nr, przed = 0) {
+  // Oś czytania działa także bez wyjścia audio. Trzeci argument pozwala postaci wtedy zamknąć pyszczek.
+  #animuj(os, czas, nr, przed = 0, slychac = true) {
     const o = new Odczyt(os); let ost = -2;
-    const klatka = () => { if (nr !== this.nr || o.koniec) return; const t = czas(); if (t != null) { const w = o.w(t); this.usta(w.sila ? w.ksztalt : 'cisza', w.sila); if (w.slowo !== ost) { ost = w.slowo; if (ost >= 0) this.slowo(ost + przed); } } requestAnimationFrame(klatka); };
+    const klatka = () => { if (nr !== this.nr || o.koniec) return; const t = czas(); if (t != null) { const w = o.w(t); this.usta(w.sila ? w.ksztalt : 'cisza', w.sila, slychac); if (w.slowo !== ost) { ost = w.slowo; if (ost >= 0) this.slowo(ost + przed); } } requestAnimationFrame(klatka); };
     requestAnimationFrame(klatka); return () => { o.koniec = true; };
   }
   #czekaj(ms, nr) { return new Promise((r) => { const t = setTimeout(() => { this.budzik = null; r(nr === this.nr); }, ms); this.budzik = () => { clearTimeout(t); this.budzik = null; r(false); }; }); }
 
-  async #nagranie(widac, dane, nr, calosc = false) {
-    const n = new DataView(dane).getUint32(0, true), opis = JSON.parse(new TextDecoder().decode(new Uint8Array(dane, 4, n))), bufor = await this.ctx.decodeAudioData(dane.slice(4 + n));
+  #oddech(nr, ms) {
+    if (nr !== this.nr) return false;
+    if (ms <= 0) return true;
+    this.usta('cisza', 0); this.slowo(-1);
+    return this.#czekaj(ms, nr);
+  }
+
+  async #nagranie(widac, dane, nr, calosc = false, oddech = 0, frazuj = false) {
+    const n = new DataView(dane).getUint32(0, true), opis = JSON.parse(new TextDecoder().decode(new Uint8Array(dane, 4, n))), oryginal = await this.ctx.decodeAudioData(dane.slice(4 + n));
     if (nr !== this.nr) return false; sesjaDzwieku('playback');
     if (this.ctx.state !== 'running') { await Promise.race([this.ctx.resume(), spij(1500)]); if (nr !== this.nr) return false; if (this.ctx.state !== 'running') throw new Error('dźwięk zablokowany'); }      // po telefonie albo Siri iPhone wstrzymuje dźwięk
-    const ton = opis.ton || 1, ms = bufor.duration * 1000, os = osCzasu(widac, { ms, ob: obwiednia(bufor.getChannelData(0), bufor.sampleRate), wizemy: opis.usta });
+    const ton = opis.ton || 1;
+    // Gotowe wizemy mają własny zegar. Zachowaj też oryginalny przebieg
+    // komunikatów pilnych i wypowiedzi przekazanych w całości w innym języku.
+    const bufor = frazuj && !opis.usta?.length ? rytmNagrania(this.ctx, oryginal, widac, ton) : oryginal;
+    const ms = bufor.duration * 1000, ob = obwiednia(bufor.getChannelData(0), bufor.sampleRate), os = osCzasu(widac, { ms, ob, wizemy: opis.usta, rytm: frazuj && !opis.usta?.length });
     const z = (this.zrodlo = this.ctx.createBufferSource()); z.buffer = bufor; z.playbackRate.value = ton; z.connect(this.kompresor);
     const start = this.ctx.currentTime + .03; z.start(start); this.zaczeto?.(); const opozn = this.ctx.outputLatency || this.ctx.baseLatency || 0;
     const stop = this.#animuj(os, () => { const t = (this.ctx.currentTime - start - opozn) * 1000 * ton; return t < 0 ? null : t; }, nr, calosc ? -9999 : 0);
-    const ok = await new Promise((r, nie) => { z.onended = () => r(nr === this.nr); this.budzik = () => { this.budzik = null; r(false); }; setTimeout(() => { z.onended = null; try { z.stop(); } catch { /* już cicho */ } nie(new Error('dźwięk wstrzymany')); }, ms / ton + 3000); }).finally(stop); this.budzik = null; return ok;
+    let limit;
+    const ok = await new Promise((r, nie) => {
+      z.onended = () => r(nr === this.nr);
+      this.budzik = () => { this.budzik = null; r(false); };
+      limit = setTimeout(() => { z.onended = null; try { z.stop(); } catch { /* już cicho */ } nie(new Error('dźwięk wstrzymany')); }, ms / ton + 3000);
+    }).finally(() => {
+      stop(); clearTimeout(limit); z.onended = null;
+      if (this.zrodlo === z) { this.zrodlo = null; this.budzik = null; }
+    });
+    if (!ok || !oddech) return ok;
+    // Dopełnij tylko brakującą ciszę. Zmiana playbackRate przestroiłaby nagranie.
+    let i = ob.w.length;
+    while (i && ob.w[i - 1] < .05) i--;
+    const cisza = (ob.w.length - i) * ob.co / ton;
+    return this.#oddech(nr, oddech - cisza);
   }
 
-  async #tablet(tekst, widac, nr, ton, tempo, calosc = null) {
-    const cz = kawalkiMowy(tekst), kaw = calosc ? [{ jezyk: calosc, tekst }] : this.en && cz.some((c) => c.jezyk === 'en') ? cz : [{ jezyk: 'pl', tekst: poPolsku(tekst) }];
+  async #tablet(tekst, widac, nr, ton, tempo, calosc = null, frazuj = false) {
+    // Oznaczenia wymowy i fragmenty w drugim języku zachowują własne granice.
+    const frazy = frazuj && !tekst.includes('[[') ? frazyTelefonu(tekst) : [];
+    const cz = kawalkiMowy(tekst);
+    let kaw;
+    if (frazy.length) kaw = frazy.map(f => ({ ...f, jezyk: 'pl' }));
+    else if (calosc) kaw = [{ jezyk: calosc, tekst }];
+    else if (this.en && cz.some(c => c.jezyk === 'en')) kaw = cz;
+    else kaw = [{ jezyk: 'pl', tekst: poPolsku(tekst) }];
     let pierwszy = true, slow = 0;
     for (const c of kaw) {
-      const obcy = c.jezyk !== 'pl', mowa = obcy ? c.tekst : doCzytania(c.tekst), nowe = () => { const u = new SpeechSynthesisUtterance(mowa); u.voice = this[c.jezyk] || this.pl; u.lang = u.voice.lang; u.pitch = Math.min(2, 1 + (ton - 1) * 2.4); u.rate = .96 * tempo; return u; };
-      const widoczny = kaw.length === 1 ? widac : c.tekst, plan = czasMowy(mowa, .96 * tempo * this.szybkosc), os = osCzasu(widoczny, { ms: plan }), przed = slow; let t0 = null, stop = null; slow += os.slowa.length;
+      const obcy = c.jezyk !== 'pl', mowa = obcy ? c.tekst : doCzytania(c.tekst), nowe = () => { const u = new SpeechSynthesisUtterance(mowa); u.voice = this[c.jezyk] || this.pl; u.lang = u.voice.lang; u.pitch = Math.min(2, (1 + (ton - 1) * 2.4) * (c.znak === '?' ? 1.035 : 1)); u.rate = tempo; return u; };
+      const widoczny = kaw.length === 1 ? widac : c.tekst, plan = czasMowy(mowa, tempo * this.szybkosc), os = osCzasu(widoczny, { ms: plan }), przed = slow; let t0 = null, stop = null; slow += os.slowa.length;
+      // Po przygotowaniu osi oddaj kolejkę czekającemu dotknięciu. Odblokowanie iOS zostaje w samym geście.
+      if (pierwszy) { await spij(0); if (nr !== this.nr) return false; }
       const ok = await this.#zdanie(nowe, plan, nr, () => { t0 = performance.now(); if (pierwszy) this.zaczeto?.(); pierwszy = false; stop = this.#animuj(os, () => performance.now() - t0, nr, calosc ? -9999 : przed); });
       stop?.(); if (nr !== this.nr) return false; if (ok == null) { this.nieme++; if (++this.zRzedu > 1) this.odpoczywa = performance.now() + 60000; throw new Error('głos tabletu'); } this.zRzedu = 0; if (t0 != null && plan > 1500) this.szybkosc = Math.min(1.8, Math.max(.6, this.szybkosc * .5 + (.5 * this.szybkosc * plan) / Math.max(300, performance.now() - t0)));
+      if (c.pauza && !await this.#oddech(nr, c.pauza)) return false;
     }
     return true;
   }
@@ -113,20 +169,38 @@ export class Glos {
     });
   }
 
-  async #bezGlosu(widac, nr, tempo) { const ms = czasMowy(widac, .95 * tempo), t0 = performance.now(); this.zaczeto?.(); const stop = this.#animuj(osCzasu(widac, { ms }), () => performance.now() - t0, nr), ok = await this.#czekaj(ms + 250, nr); stop(); return ok; }
+  async #bezGlosu(widac, nr, tempo) { const ms = czasMowy(widac, tempo), t0 = performance.now(); this.zaczeto?.(); const stop = this.#animuj(osCzasu(widac, { ms }), () => performance.now() - t0, nr, 0, false), ok = await this.#czekaj(ms + 250, nr); stop(); return ok; }
 
-  /** Ciche „plim” na początku i końcu słuchania, żeby dziecko wiedziało, kiedy mówić. */
-  plim(wGore = true) { this.#nuty(wGore ? [660, 880] : [740, 560], .09, .09, .16); }
-  /** Dobra odpowiedź: trzy krótkie nutki w górę, ciszej od głosu Pandziczka. */
-  hura() { this.#nuty([784, 988, 1319], .075, .07, .3, 'triangle'); }
-  /** Gra: punkt (coraz wyższy ton), strata serduszka i odliczanie. */
-  punkt(n = 0) { this.#nuty([587 + 44 * (n % 8), 880 + 66 * (n % 8)], .05, .07, .16, 'triangle'); }
-  ojej() { this.#nuty([330, 247], .09, .08, .2); }
-  tik(start) { this.#nuty([start ? 880 : 494], 0, .07, start ? .24 : .1); }
-  /** Dotknięcie klawisza albo Pandziczka. */
-  puk() { this.#nuty([520], 0, .05, .07); }
-  #nuty(l, co, glosno, ile, typ = 'sine') {
-    if (!this.ctx || this.ctx.state !== 'running') return; const t = this.ctx.currentTime;
-    for (const [i, f] of l.entries()) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(), s = t + i * co; o.type = typ; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(glosno, s + .015); g.gain.exponentialRampToValueAtTime(.0005, s + ile); o.connect(g).connect(this.ctx.destination); o.start(s); o.stop(s + ile + .02); }
+  /** Sygnał mieści się w pierwszych 340 ms pomijanych przez mikrofon. */
+  plim(wGore = true) { this.#nuty(wGore ? [587, 784] : [784, 587], .095, .075, .16, 1); }
+  /** Na mecie gra zgłasza punkt i wygraną w tej samej klatce. Daj wybrzmieć punktowi. */
+  hura() { this.#nuty([392, 494, 660], .062, .055, .185, .9, (this.ostatniPunkt ?? -1) + .08); }
+  punkt(n = 0) {
+    if (this.ctx?.state !== 'running') return;
+    const teraz = this.ctx.currentTime;
+    if (teraz - (this.ostatniPunkt ?? -1) < .035) return; // kilka trafień naraz brzmi jak jedno
+    this.ostatniPunkt = teraz;
+    this.#nuty([415 + 38 * (n % 8)], 0, .062, .135, 1.22);
+  }
+  ojej() { this.#nuty([330, 247], .09, .065, .18); }
+  tik(start) { this.#nuty([start ? 660 : 440], 0, .06, start ? .18 : .1, start ? .8 : 1.12); }
+  puk() { this.#nuty([225], 0, .055, .055, 2.4); }
+
+  /** Krótkie stuknięcie, które łagodnie zmienia wysokość i wygasa do zera. */
+  #nuty(tony, co, glosno, ile, od = 1.06, najwczesniej = 0) {
+    if (this.ctx?.state !== 'running') return;
+    const t = Math.max(this.ctx.currentTime, najwczesniej);
+    for (const [i, f] of tony.entries()) {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain(), s = t + i * co;
+      o.frequency.setValueAtTime(f * od, s);
+      o.frequency.exponentialRampToValueAtTime(f, s + .055);
+      g.gain.setValueAtTime(0, s);
+      g.gain.linearRampToValueAtTime(glosno, s + .012);
+      g.gain.exponentialRampToValueAtTime(.0005, s + ile);
+      g.gain.linearRampToValueAtTime(0, s + ile + .01);
+      o.connect(g).connect(this.ctx.destination);
+      o.start(s);
+      o.stop(s + ile + .01);
+    }
   }
 }

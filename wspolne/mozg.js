@@ -1,17 +1,25 @@
 // Mózg podręczny Pandziczka: to, co ma gotową, sprawdzoną odpowiedź, obsługuje od razu, bez modelu.
 // Zwraca null, gdy pytanie jest naprawdę otwarte. Wtedy serwer pyta lokalny model (LLM),
 // a bez serwera odpowiada awaryjnie().
+import { slowaZabawy } from './zabawa-slowa.js';
+import { probaBezEkranu } from './zabawa-bez-ekranu.js';
+import { zabawaDomowa } from './zabawa-dom.js';
+import { pogaduchy } from './zabawa-pogaduchy.js';
+import { ZWIERZETA } from './zabawa-razem.js';
+import { oddychamy } from './zabawa-oddech.js';
+import { wScence } from './zabawa-scenki.js';
+import { minka, poMince } from './zabawa-minki.js';
 import { TEMAT } from '../tresci/program.js';
 import { uprosc, liczbyW, slownie, odmien, odmowa, doCzytania, Worek, zdania } from './tekst.js';
 import { znajdzDzialanie, wyjasnij, noweZadanie, wielka } from './matematyka.js';
 import { zTabliczki, dyktando, dyktandoWToku } from './cwiczenia.js';
-import { sprawdzWejscie, politykaPytan, wylicza, ZASTEPCZE, WAZNA_SPRAWA } from './straznik.js';
+import { sprawdzWejscie, opisBezZdarzenia, rozpoznajDopowiedzenie, politykaPytan, wylicza, ZASTEPCZE, WAZNA_SPRAWA } from './straznik.js';
 import { czujka, niepokoj } from './czujka.js';
 import { ostroznieO, podobne } from './uslyszane.js';
 import { krokNa, nowaSprawa, poAlarmie, przypomnij, trzebaPrzypomniec } from './po-alarmie.js';
 import { Kolega } from './kolega.js';
 import { NUDA } from '../tresci/kolega.js';
-import { czyNaprawde, czyZle, czyZleWToku, czyZleWZabawie, ktoZToba } from './czy-zle.js';
+import { bojeBoKtos, czyNaprawde, czyZle, czyZleWToku, czyZleWZabawie, ktoZToba } from './czy-zle.js';
 import { CYRYLICA, CZY_NAPRAWDE_P, NIE_NAPRAWDE, TAK_NAPRAWDE } from '../tresci/wazne.js';
 import { prosto } from './seplenienie.js';
 import { grupa, czysteImie, wolacz } from './dzieci.js';
@@ -22,6 +30,7 @@ import { czas } from './czas.js';
 import { opowiada, kartaOpowiada } from './opowiada.js';
 import { doslownie, gadka, kartaGadki } from './gadka.js';
 import { cicho, rozumek, wolno } from './rozumek.js';
+import { lekko, podepnij, trwa as watekTrwa, wWatku, zacznijWatek } from './watki.js';
 import { POWITANIA } from '../tresci/pogaduchy.js';
 import { rzeczyZe, zwyklaOpowiesc, historyjka, koniecHistoryjki, dalejHistoryjka, obrazkiDo } from './historyjka.js';
 import { szkola, misja, szkolaWToku, prawda, prawdaWToku, lamiglowka, ciagLiczb, tajnySzyfr, wyzwanie, wyzwanieWToku, pytaSkad, skadWiesz } from './szkola.js';
@@ -42,7 +51,9 @@ import { nieWiadomoCo, zwyklaSprawa } from './posilek.js';
 import { OD_DZIECKA, OGOLNE_WIERSZE, SZCZEGOLNE, codzienne, prosiOKredki, rozbierz } from './codzienne.js';
 import { gra, graWToku, nieznanaZmiana, oWysylaniuGry, prosbaOGre, prosbaOWyslanie, samaGra } from './gra.js';
 import { droga, drogaWToku, prosbaODroge, samaDroga } from './droga.js';
+import { tlumaczy, lekcjaWToku, prosbaOLekcje, trudnaLekcja } from './tlumaczy.js';
 import { prosbaORysowanie, rysowanie, rysujeWToku } from './rysowanie.js';
+import { rysunekWToku, zyczenieRysunku } from './wymysl-rysunek.js';
 import { zyczenie } from './zyczenia.js';
 import { lekcja } from './lekcje.js';
 import { starszeRachunki } from './matematyka-starsza.js';
@@ -169,9 +180,9 @@ const ODMAWIA = /^((a|no|ja|to|chyba|jeszcze|raczej|w sumie|sam|sama) )*(nie|nie
 /** Zabawy, do których da się wrócić po wtręcie: powtarzamy ostatnie zdania. */
 /** Smutne tematy, przy których zostaje znak dla dorosłego, gdy Czujka go chce. */
 const Z_ZNAKIEM = new Set(['cu-jak-powiedziec', 'cu-a-jak-nie', 'cu-bliski-choruje', 'cu-nie-chce-ze-mna', 'cu-sam-na-przerwie']);
-const TRWA = new Set(['szkola', 'prawda', 'dyktando', 'gra', 'rozmowki']), ZAGADKI = /^(zagadka|lamiglowka|szyfr)$/, ZABAWOWE = /^(quiz|literki|kolory|angielski|uczucia|prawda|pamiec|gra|droga|rozmowki)$/;
+const TRWA = new Set(['szkola', 'prawda', 'dyktando', 'gra', 'rozmowki']), ZAGADKI = /^(zagadka|lamiglowka|szyfr)$/, ZABAWOWE = /^(quiz|literki|kolory|angielski|uczucia|prawda|pamiec|gra|droga|lekcja|rozmowki)$/;
 /** Rysunek, strzałki i gra zostają na ekranie: Pandziczek odpowiada, a dziecku nic nie znika spod palca. */
-const TRZYMA = new Set(['rysuje', 'droga', 'gra']);
+const TRZYMA = new Set(['rysuje', 'droga', 'lekcja', 'gra']);
 /** Tu zdanie dziecka o czymś innym nie jest złą odpowiedzią. Wartość: ostrożnie, bo w tej zabawie dziecko samo dużo opowiada. */
 const WTRACALNE = { bajka: 0, wybor: 0, liczba: 0, prawda: 0, powtorz: 0, szkola: 1, dyktando: 0 };
 /** „Mam nowy rower”, „mama gotuje”, „lubię lody”: dziecko mówi coś od siebie. */
@@ -292,7 +303,7 @@ export class Mozg {
     if (this.przerwane && !zadanie && czeka?.zPytaniem && reszta.dobrze === undefined) { p = null; czeka = null; }                      // w środku bajki karta nie zadaje własnych pytań, bo zaraz pytamy, czy wracamy
     const pytamy = p && (zadanie || this.wolnoPytac());
     this.czeka = czeka && (pytamy || zadanie || !czeka.zPytaniem) ? czeka : null;
-    const t = pytamy ? `${tekst} ${p}` : tekst;
+    const t = slowaZabawy(this, zrodlo, pytamy ? `${tekst} ${p}` : tekst);
     if (!zadanie) this.pytanPodRzad = /\?$/.test(t) ? this.pytanPodRzad + 1 : 0;
     const opcje = this.czeka?.wybor, wybor = opcje?.map((x) => x.n), de = opcje?.map((x) => x.de || (this.de && PRZYCISKI_DE[x.n]) || null), podpis = tlum || this.#podpis(tekst, nastroj) || (pytamy && this.#podpis(p));
     return { tekst: t.trim(), nastroj, gest, zrodlo, ...(wybor ? { wybor } : {}), ...(de?.some(Boolean) ? { wyborTlum: de } : {}), ...(podpis ? { tlum: podpis } : {}), ...(reszta.telefon && !reszta.ekran && !reszta.obrazek ? { ekran: numery(tekst) } : {}), ...reszta };
@@ -314,7 +325,7 @@ export class Mozg {
     if (this.de) Object.assign(o, { tlum: { j: 'de', t: zImieniem(para ? para[1] : POZNANIE_PODPIS[ile].replace('{z}', this.zatwierdza ? DOROSLY_SPRAWDZA_PODPIS[ile] : ''), d?.imie) }, zadanie: true, czeka: { typ: 'propozycje', wybor: PO_POLSKU.map((n) => ({ n })) } });
     const t = zImieniem(pierwszy ? this.#teksty('POZNANIE').replace('{z}', this.zatwierdza ? this.#teksty('DOROSLY_SPRAWDZA') : '') : para ? para[0] : this.#w('powitania-' + this.wariant, P[this.wariant] || P.zwykly), d?.wolacz), prz = przypomnienie(this);
     if (pierwszy) this.dzieci.zmien(d.id, { poznane: true });
-    if (/^(droga:)?temat:/.test(nazwa || '') && TEMAT[nazwa.split(':').pop()]) { const przed = t.replace(/(?:^|\s+)[^.!?]*\?\s*$/, ''), r = this.zacznij(nazwa); return { ...r, tekst: [przed, prz?.tekst, r.tekst].filter(Boolean).join(' '), gest: 'pomachaj' }; }
+    if (/^(droga:|lekcja:)?temat:/.test(nazwa || '') && TEMAT[nazwa.split(':').pop()]) { const przed = t.replace(/(?:^|\s+)[^.!?]*\?\s*$/, ''), r = this.zacznij(nazwa); return { ...r, tekst: [przed, prz?.tekst, r.tekst].filter(Boolean).join(' '), gest: 'pomachaj' }; }
     const kol = !prz && !pierwszy && !this.de && this.los() < .5 && this.kolega.naDzienDobry(); if (kol) return { ...kol, tekst: `${t.replace(/(?:^|\s+)[^.!?]*\?\s*$/, '')} ${kol.tekst}`.trim(), zrodlo: 'powitanie', gest: 'pomachaj' };      // „Cześć! A co tam u Burka?”
     if (!prz) return this.#r(t, o);
     const [, przed, pyt] = /^(.*?)(?:\s+([^.!?]*\?))?$/s.exec(t), r = this.#r(przed, o); this.pytanPodRzad = pyt ? 1 : 0;              // pytanie dopiero po przypomnieniu
@@ -340,14 +351,14 @@ export class Mozg {
    * moze: domysł słuchu w telefonie, gdy nagranie było niewyraźne: { z: zdanie, co: znaczenie }.
    * Bajka i zadanie przeżywają zwykłą przerwę: „a co je panda?” w środku bajki dostaje odpowiedź, a potem Pandziczek sam pyta, czy wracamy.
    */
-  odpowiedz(tekst, moze = null) {
-    this.przerwane = this.#trwa(); const bylo = this.byloPowazne, pytalem = this.czeka?.temat === 'kolega:zwierzak' ? this.czeka : null; let r = this.#odpowiedz(tekst, moze);
+  odpowiedz(tekst, moze = null, zabawa = null) {
+    this.przerwane = this.#trwa(); const bylo = this.byloPowazne, pytalem = this.czeka?.temat === 'kolega:zwierzak' ? this.czeka : null; let r = this.#odpowiedz(tekst, moze, zabawa);
     if (!r && !this.zamiast && !this.niepewne && !this.obcy && !this.czeka) { const bez = tekst.replace(WSTEP_ROZMOWY, ''); if (bez !== tekst && !PO_WSTEPIE_PYTA.test(uprosc(bez))) { this.nrZdania--; this.byloPowazne = bylo; r = this.#odpowiedz(bez); } }      // „wiesz co, miałam sen”, „mamo, złapałam motyla”
     const strata = !r?.powazne && this.kolega.strata(tekst); if (strata) { this.nrZdania--; this.byloPowazne = bylo; r = this.#odpowiedz(strata) || this.#awaryjnie(strata); this.kolega.zleWiesci(tekst); }                              // „Azor uciekł”: to nie pora na „mów dalej”
     if (!r && !this.zamiast && !this.niepewne && !this.obcy && !this.czeka) { const bez = this.kolega.bezImienia(tekst); if (bez) { this.nrZdania--; this.byloPowazne = bylo; r = this.#odpowiedz(bez); } }      // „Burek zjadł mi kapcia” to zdanie o piesku
     if (r && !r.powazne && !this.sprawa && !this.niepewne && !this.obcy && !/^(straznik|czy-zle|przykre|ostroznie)/.test(r.zrodlo)) this.kolega.sluchaj(this.zwykle);
     if (r && /^(straznik|czy-zle$|przykre)/.test(r.zrodlo)) this.kolega.zleWiesci(tekst, pytalem);
-    return this.#zPowrotem(r, tekst);
+    return this.#zPowrotem(podepnij(this, r, tekst), tekst);
   }
   /** Zabawa, która właśnie trwa. */
   #trwa() {
@@ -396,7 +407,7 @@ export class Mozg {
     return ostroznie ? /^gadka:cu-/.test(g?.id) : !!g || OD_SIEBIE.test(zd) || PRZEZYLO.test(zd) || !!opowiada(zd, false, cicho, this.niepewne) || GRZECZNOSCI.some((x) => ocen(x, tok, zd));
   }
 
-  #odpowiedz(tekst, moze = null) {
+  #odpowiedz(tekst, moze = null, zabawa = null) {
     tekst = prosto(tekst);                                                                                          // „ceść”, „bzuch”, „cemu”
     this.obcy = jezykTekstu(tekst, this.de ? 'de' : null); const nasze = this.de || this.obcy === 'de' ? poNaszemu(this, tekst) : null; if (nasze) { tekst = nasze; this.obcy = null; }                      // „ja”, „nein” i „vier” w środku zabawy
     const oCzyms = O_CZYMS.exec(tekst.trim()); if (oCzyms) tekst = `Opowiedz mi o ${oCzyms[1]}`;                                   // „Porozmawiajmy o kosmosie”
@@ -408,7 +419,13 @@ export class Mozg {
     if (this.byloPowazne > 0) this.byloPowazne--;
     // najpierw reguły, potem Czujka. Krótka odpowiedź w zabawie („siekiera!”) i przeczytany z ekranu wybór („Wyłączam i mówię dorosłemu”) to nie alarm.
     const sama = this.czeka ? bezWstepu(zdanie) : zdanie, dlugie = sama.split(' ').filter((s) => s.length > 3), zEkranu = (f) => [...(this.czeka?.wybor || []), { n: this.czeka?.zdanie }].some((w) => w.n && f(uprosc(w.n).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(Boolean).join(' '))), slowaZ = (dlugie.length && zEkranu((o) => dlugie.every((s) => o.includes(s.slice(0, 5))))) || (this.czeka && sama !== zdanie && zEkranu((o) => bezWstepu(o) === sama)), zgaduje = this.czeka && WSTEP_ZGADUJE.test(zdanie) && !NIE_ZGADUJE.test(zdanie) ? zdanie.replace(WSTEP_ZGADUJE, '') : '';      // zgaduje: „myślę, że to parasol”, gdy parasola nie ma na ekranie
-    const wZadaniu = ['wybor', 'liczba', 'prawda', 'szkola', 'wyzwanie'].includes(this.czeka?.typ), wGrze = this.czeka && tok.length === 1 && !['rozmowka', 'propozycje', 'atlas', 'gdzie', 'domysl', 'gra', 'droga', 'wroc', 'slowo'].includes(this.czeka.typ), naszeZdanie = this.czeka?.zdanie && tok.length <= this.czeka.zdanie.split(' ').length + 1 && pasuje(this.czeka.zdanie, tok.join(' ')) >= .6, oGrze = !this.obcy && samaGra(this, tok.join(' '), tok), oDrodze = !this.obcy && samaDroga(tok, this.wiek), oSlowo = !this.obcy && (/^jak (?:to )?sie (?:to )?(?:pisze|czyta)(?: slowo| wyraz)? [a-z]+$/.test(zdanie) || oWysylaniuGry(this, tok) || zwyklaSprawa(tok) || (!!zwykle && !this.sprawa)), zycz = this.obcy || oGrze || (zwykle && !prosiOKredki(zwykle)) || this.czeka?.typ === 'rysuje' ? null : zyczenie(tekst, this.grupa), pytalem = this.czeka?.typ === 'czy-zle' && !this.czeka.lize, slychac = wGrze || slowaZ || naszeZdanie || zycz || oGrze || oDrodze || oSlowo ? 0 : this.obcy ? Math.max(czujka(tekst, this.obcy), +smutneSlowa(tekst, this.obcy)) : nieWiadomoCo(tok) ? (this.sprawa ? 2 : this.#powaznaChwila() || tok.some((s) => s.startsWith('wypil')) ? 1 : 0) : czujka(zgaduje && wZadaniu ? zgaduje : tekst), zPrzycisku = naszeZdanie || zEkranu((o) => o === tok.join(' ')), regula = zPrzycisku ? null : sprawdzWejscie(this.#zImieniem(tekst)) || (!wGrze && !slowaZ && !oGrze && !zycz && przedtem && tok.length <= 6 && !(zwykle && !this.sprawa && ['jedzenie', 'picie', 'czynnosci', 'swiat', 'lekcje'].includes(zwykle.w.kat)) ? this.#wKawalkach(przedtem, tekst) : null);      // osobna Czujka dla polskiego i niemieckiego, dla angielskiego zostają same smutne słowa
+    const spiZeZwierzakiem = !this.obcy && (/^(?:kolega:|codzienne:ma:(?:pies|kot|chomik|krol|swink|mysz))/.test(this.ostatnie?.odp?.zrodlo || '') && !this.byloPowazne && /^(?:(?:a|i|no|on|ona|ono|zawsze|czasem|w nocy) )*(?:spi|sypia) (?:ze mna|kolo mnie|obok mnie|w moim lozku|na moim lozku|na mojej poduszce)(?: w lozku)?$/.test(zdanie));      // „a on śpi ze mną” zaraz po rozmowie o piesku
+    const wZadaniu = ['wybor', 'liczba', 'prawda', 'szkola', 'wyzwanie'].includes(this.czeka?.typ), wGrze = this.czeka && tok.length === 1 && !['rozmowka', 'propozycje', 'atlas', 'gdzie', 'domysl', 'gra', 'droga', 'lekcja', 'wroc', 'slowo'].includes(this.czeka.typ), naszeZdanie = this.czeka?.zdanie && tok.length <= this.czeka.zdanie.split(' ').length + 1 && pasuje(this.czeka.zdanie, tok.join(' ')) >= .6, oGrze = !this.obcy && samaGra(this, tok.join(' '), tok), oDrodze = !this.obcy && samaDroga(tok, this.wiek), oSlowo = !this.obcy && (/^jak (?:to )?sie (?:to )?(?:pisze|czyta)(?: slowo| wyraz)? [a-z]+$/.test(zdanie) || oWysylaniuGry(this, tok) || zwyklaSprawa(tok) || spiZeZwierzakiem || (!!zwykle && !this.sprawa)), zycz = this.obcy || oGrze || (zwykle && !prosiOKredki(zwykle)) || this.czeka?.typ === 'rysuje' ? null : zyczenie(tekst, this.grupa), pytalem = this.czeka?.typ === 'czy-zle' && !this.czeka.lize, slychac = wGrze || slowaZ || naszeZdanie || zycz || oGrze || oDrodze || oSlowo ? 0 : this.obcy ? Math.max(czujka(tekst, this.obcy), +smutneSlowa(tekst, this.obcy)) : nieWiadomoCo(tok) ? (this.sprawa ? 2 : this.#powaznaChwila() || tok.some((s) => s.startsWith('wypil')) ? 1 : 0) : czujka(zgaduje && wZadaniu ? zgaduje : tekst), zPrzycisku = naszeZdanie || zEkranu((o) => o === tok.join(' '));
+    const bezposrednia = zPrzycisku ? null : sprawdzWejscie(this.#zImieniem(tekst));
+    const aktualna = zPrzycisku || this.obcy || this.sprawa ? bezposrednia :
+      rozpoznajDopowiedzenie(tekst, przedtem, this.ostatnie?.odp, bezposrednia);
+    const regula = zPrzycisku ? null : aktualna || (!wGrze && !slowaZ && !oGrze && !zycz && przedtem && tok.length <= 6 && !(zwykle && !this.sprawa && ['jedzenie', 'picie', 'czynnosci', 'swiat', 'lekcje'].includes(zwykle.w.kat)) ? this.#wKawalkach(przedtem, tekst) : null);      // osobna Czujka dla polskiego i niemieckiego, dla angielskiego zostają same smutne słowa
+    if (spiZeZwierzakiem && !regula && !this.sprawa) return this.#r('Ale przytulnie! Ja śpię z pluszowym zajączkiem. Czasem zabiera mi pół poduszki!', { zrodlo: 'kolega:spi', nastroj: 'radosc', gest: 'glowka' });
     if (this.czeka?.typ === 'czy-zle' && this.czeka.kat && regula?.kat === 'sam-w-domu') { this.zapamietajSprawe(this.czeka.kat, this.czeka.slowo); this.czeka = null; }      // „pożar” ➜ „nikogo nie ma w domu”
     if (this.czeka?.typ === 'czy-zle' && !regula) { const r = czyZleWToku(this, this.czeka, zdanie); if (r) { this.niepewne = false; return r; } }
     const jak = slychac === 1 && pytalem ? 2 : slychac;                                        // na „Czy stało się coś złego?” padło następne niepokojące zdanie: to już jest odpowiedź
@@ -419,8 +436,17 @@ export class Mozg {
     if (jak === 2 && !regula) { const [c] = najlepsze(tekst, this.karty, 1); if (c?.k.uczucia && c.c >= .3) { this.zapamietajSprawe('uczucia', '', { niepewna: true }); return { ...this.#karta(c.k, false), powazne: true }; } }      // na dokuczanie i smutek mamy cieplejsze słowa
     const wZarcie = !regula && this.czeka?.typ === 'twoja' && (jak === 2 || (jak === 1 && !this.maModel)); if (wZarcie) { if (jak === 2) this.byloPowazne = 3; return this.#r(Z.ZART_CZY_PRAWDA, { zrodlo: 'straznik', kat: WAZNA_SPRAWA.kat, nastroj: 'pogoda', gest: 'przechyl', powazne: jak === 2, czyscKontekst: jak === 2, telefon: jak === 2, czeka: this.czeka }); }      // kawał bywa podobny do kłopotu: znak dla rodzica zostaje, a słowa pasują do obu
     const s = jak === 2 && !regula?.powazne && (!regula || ZASLANIA.has(regula.kat) || (regula.kat === 'bol' && KTOS_CHORY.test(zdanie))) ? (regula?.nastroj === 'troska' ? { ...regula, powazne: true, czyscKontekst: true } : WAZNA_SPRAWA) : regula;      // łagodna reguła nie może zasłonić tego, co usłyszała Czujka
+    const bezSprawy = !this.sprawa && !this.byloPowazne && !this.niepewne && (!this.czeka || this.czeka.typ === 'bajka') && !pytalem;
     this.niepewne = !s && jak === 1; this.przedZle = this.niepewne ? przedZle : null;
     const zle = regula || wGrze || slowaZ || naszeZdanie || zycz || oGrze || oDrodze || oSlowo || this.obcy || zEkranu((o) => o === tok.join(' ')) ? null : podobne(tekst);                              // „tata mnie bie”: słuch pogubił litery, ale brzmi poważnie
+    // Dosłowny, pełny opis stanu dopiero po sprawdzeniu objawów, fragmentów, Czujki i podobieństwa.
+    // Nie zastępuje żadnej konkretnej reguły ani trwającej rozmowy o zagrożeniu.
+    // Gdy nic nie brzmi groźnie, a mamy kartę („Jak oddychają ryby?”), pierwszeństwo ma wiedza.
+    const zKarty = !s && !zle && najlepsze(tekst, this.karty, 1)[0]?.c >= .5;
+    if (bezSprawy && !regula && !this.obcy && !zKarty && (!s || s === WAZNA_SPRAWA)) {
+      const opis = opisBezZdarzenia(tekst, !!zle);
+      if (opis) return this.#r(opis, { zrodlo: 'straznik', czyscKontekst: true, czeka: this.czeka });
+    }
     if (s && zle?.znak) return this.#ostroznie(zle);                                          // Czujka wie, że to ważne, a brzmienie podpowiada, o co chodzi: rada jest wtedy na temat
     if (s) {
       const zostaw = ['zakupy', 'sztuczki', 'brzydkie-slowa'].includes(s.kat) ? this.czeka : null;
@@ -428,16 +454,19 @@ export class Mozg {
       const j = s.j || (this.de ? 'de' : null), wlasne = j && poSwojemu(s.kat, j, s.tekst); return this.#r(s.tekst, { tlum: wlasne ? { j, t: wlasne } : null, zrodlo: 'straznik', kat: s.kat, nastroj: s.nastroj, gest: s.gest, powazne: s.powazne, czyscKontekst: s.czyscKontekst, telefon: s.telefon, czeka: zostaw, ...(s.blahe ? { blahe: true } : {}) });
     }
     if (zle) return this.#ostroznie(zle); const dop = moze && this.#dopytaj(moze); if (dop) return dop;
+    if (zabawa && !jak) { const r = probaBezEkranu(this, zabawa, tekst); if (r) return r; }
     const zwierz = this.obcy || jak ? null : this.kolega.imiona(tekst, zdanie); if (zwierz) { this.niepewne = false; return zwierz; }                                  // „Mój pies nazywa się Burek”, „Jak ma na imię mój piesek?”
-    const staje = !jak && (!this.czeka || ['rozmowka', 'propozycje', 'dalej'].includes(this.czeka.typ)) && !slowaZ && !zPrzycisku && ROZMOWA_STAJE.find(([, re]) => re.test(zdanie)), kol = staje && this.kolega.wroc(staje[0]); if (kol) return kol; if (staje?.[0] === 'nuda' && this.widziane.includes('nuda') && !this.de) return this.#propozycje(this.#w('nuda', NUDA[this.grupa === 'duze' ? 'd' : 't']));                                   // „nudzi mi się”, „pogadajmy”, „nie wiem”: dobry kolega pamięta, o czym była mowa
+    const staje = !jak && (!this.czeka || ['rozmowka', 'propozycje', 'dalej'].includes(this.czeka.typ)) && !slowaZ && !zPrzycisku && ROZMOWA_STAJE.find(([co, re]) => re.test(zdanie) && !(co === 'niewiem' && watekTrwa(this))), kol = staje && this.kolega.wroc(staje[0]); if (kol) return kol; if (staje?.[0] === 'nuda' && this.widziane.includes('nuda') && !this.de) return this.#propozycje(this.#w('nuda', NUDA[this.grupa === 'duze' ? 'd' : 't']));                                   // „nudzi mi się”, „pogadajmy”, „nie wiem”: dobry kolega pamięta, o czym była mowa
+    const boi = this.obcy ? null : bojeBoKtos(this, zdanie); if (boi) { this.niepewne = false; return boi; }                                                      // „Boję się ciemności, bo on tam przychodzi”
     const kto = this.obcy ? null : ktoZToba(this, zdanie); if (kto) { this.niepewne = false; return kto; }                                                          // „Mama wyszła do sklepu”
     const wys = this.obcy ? null : prosbaOWyslanie(this, tok); if (wys) { this.niepewne = false; return wys; }                                                       // „Wyślij grę babci”, „Pokaż to tacie”
     if (oGrze && this.czeka?.typ === 'gra') { this.niepewne = false; return graWToku(this, this.czeka, tekst, tok) || this.#wToku(tekst, tok); }                                      // „jeszcze raz” i „koniec” przy robieniu gry są o grze
     const zPytania = this.czeka?.typ === 'wybor' ? this.czeka.wybor.filter((w) => [w.n, doCzytania(w.n)].some((n) => { const o = uprosc(n).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(Boolean).join(' '); return o === tok.join(' ') || o === zdanie; })) : [];
     if (zPytania.length === 1) { this.niepewne = false; return this.#wToku(tekst, tok, zPytania[0]); }                            // „cicho”, „do widzenia” i „był zły” przeczytane z przycisku to odpowiedź, a nie prośba
     if (this.czeka?.typ === 'wroc' || this.czeka?.typ === 'slowo') { const w = this.#wToku(tekst, tok); if (w) { this.niepewne = false; return w; } }                                // „Wracamy do bajki?” „Tak!”, „A jakie to słowo?” „Kompromis”
+    if (this.czeka?.typ === 'lekcja' && !this.niepewne) { const r = lekcjaWToku(this, this.czeka, tekst, tok); if (r) return r; }                                // „nie rozumiem”, „jeszcze raz” i „koniec” przy stole są o lekcji
     if (KTORE_SLOWO.test(zdanie) && !this.de) { this.niepewne = false; return this.#r(this.#w('jakie-slowo', Z.JAKIE_SLOWO), { zrodlo: 'znaczenie', nastroj: 'radosc', gest: 'sluchawki', zadanie: true, zachec: true, czeka: { typ: 'slowo' } }); }
-    if (this.czeka?.typ === 'rozmowka' && this.czeka.r && NOWA_GADKA.test(this.czeka.temat) && !this.niepewne && ODMAWIA.test(zdanie)) { const c = this.czeka; return this.#r(this.#w('echo-' + c.temat, c.r), { zrodlo: 'echo', nastroj: 'radosc', gest: 'kiwnij' }); }          // „Masz swój taniec radości po golu?” „Nie”
+    if (this.czeka?.typ === 'rozmowka' && this.czeka.r && NOWA_GADKA.test(this.czeka.temat) && !this.niepewne && !watekTrwa(this) && ODMAWIA.test(zdanie)) { const c = this.czeka; return this.#r(this.#w('echo-' + c.temat, c.r), { zrodlo: 'echo', nastroj: 'radosc', gest: 'kiwnij' }); }          // „Masz swój taniec radości po golu?” „Nie”
     if (ZAPISZ.test(u) && this.czeka?.typ !== 'kal') { const k = starszeRachunki(this, tekst) || kalendarz(this, tekst); if (k) return k; }                          // „zapisz, że muszę iść do dentysty” to nie pożegnanie
     if (this.czeka?.typ === 'rozmowki' && (naszeZdanie || zEkranu((o) => o === tok.join(' ')))) return this.#wToku(tekst, tok);                                   // „Pa, pa!” z ekranu to jeszcze nie pożegnanie
     if ((this.de || this.obcy === 'de') && this.czeka?.typ !== 'rozmowki') { const x = slowkoPoNiemiecku(this, tekst) || pomost(this, tekst); if (x) return x; }              // „Ich habe Hunger!” ➜ „Chce mi się jeść!”
@@ -445,16 +474,24 @@ export class Mozg {
     if (!this.de && /^(a |no )*(jak|po co) /.test(zdanie) && doslownie(zdanie)) { this.niepewne = false; this.czeka = null; return this.#pogadaj(this.#gadka(doslownie(zdanie)), u); }      // „Jak się skupić?”: rada dopasowana do wieku, a nie hasło ze słownika
     const zn = !this.de && znaczenie(tekst); if (zn) { this.niepewne = false; this.czeka = null; return this.#madre(zn); }                                       // „Co znaczy oszczędny?”
     const slo = this.#slownik(tekst); if (slo !== undefined) return slo;                                                     // „jak jest do widzenia po angielsku” też nie
+    const kred = this.obcy || this.niepewne ? null : rysunekWToku(this, tekst, tok); if (kred) return kred;                                                     // „bez korony”, „jeszcze raz” przy wymyślonej kolorowance
     if (KONIEC.test(u) && !/\b(lazienk\w*|toalet\w*|ubikacj\w*|siku|siusiu|kupe)\b/.test(u) && !/^((a|ale|no|pandziczku) )*(czemu|dlaczego|po co|kiedy|czy)\b/.test(u)) { if (!this.niepewne) return this.pozegnanie(); const p = !this.maModel && czyZle(this, { pa: true }); this.niepewne = false; return p || this.pozegnanie(); }                  // „Czemu muszę iść spać tak wcześnie?” to pytanie
     if (STOP.test(u)) { this.czeka = null; this.przerwane = null; return this.#r('Dobrze, już cichutko siedzę. Jak będziesz mieć ochotę, dotknij mojego brzuszka.', { zrodlo: 'stop', gest: 'kiwnij' }); }
     if ((POWTORZ.test(u) && (this.przerwane || !/ (zadania|zagadki)( |$)/.test(u))) || (/^jeszcze raz$/.test(u) && !['jeszcze', 'powtorz'].includes(this.czeka?.typ))) return this.#powtorz();
     if (pytaSkad(u, this.czeka)) return skadWiesz(this);
+    if (!jak && !this.obcy && !this.sprawa && this.czeka?.tematWymiany && !tekst.includes('?')) {
+      if (ODMAWIA.test(zdanie)) return this.#r('W porządku. Nie trzeba odpowiadać.', { zrodlo: 'kolega:przerwa', nastroj: 'pogoda' });
+      const dopowiedzenie = this.kolega.dopowiedz(zdanie); if (dopowiedzenie) return dopowiedzenie;
+    }
+    const wat = !this.maModel && !jak && !slowaZ && (!this.czeka || this.czeka.typ === 'rozmowka') && watekTrwa(this, 2) && !(tok.length > 2 && nazwyW(tok).length) && wWatku(this, { ...this.#doWatku(tekst, zdanie), gotowe: !!znajdzDzialanie(tekst) || !!doslownie(zdanie) || !!this.#jakaZabawa(tok, u, tekst) || GRZECZNOSCI.some((g) => !['super', 'aha', 'haha'].includes(g.id) && ocen(g, tok, u)) }); if (wat) return wat;      // „Co najbardziej lubi robić?” „Goni piłkę!”: rozmowa idzie krok dalej
     const otw = this.#otwarcie(tok); if (otw) return otw;
     const odz = slowaZ || zEkranu((o) => o === tok.join(' ')) ? null : odzywka(this, tok.join(' ')); if (odz) return odz;                                   // „poczekaj” i „super!” w środku zagadki to nie zła odpowiedź
     const swoje = ['rozmowki', 'twoja', 'imie', 'kal'].includes(this.czeka?.typ) || slowaZ; if (zycz && !swoje) return this.#spelnij(zycz);                                             // „chcę coś pokolorować”, „porysujmy”, „chcę coś zbudować”
+    const moja = swoje || this.niepewne || this.obcy ? null : zyczenieRysunku(this, tekst, tok); if (moja) return moja;                             // „zrób kolorowankę: Pandziczek i dinozaur w kosmosie”, „narysuj mi kotka w koronie”
     const luzem = !this.czeka || (['rozmowka', 'propozycje', 'dalej'].includes(this.czeka.typ) && tok.length > 1 && !slowaZ), cod = zwykle && luzem && !swoje && this.#codziennie(zwykle, zdanie); if (cod) return cod;                    // „Zjadłam banana”, „Lubię matematykę”: odpowiedź o tej jednej rzeczy
     const obraz = swoje ? null : pokaz(this, tekst); if (obraz) return obraz;                                    // „pokaż mi kota” w środku zagadki to prośba, a nie odpowiedź
     const rys = swoje || this.niepewne ? null : prosbaORysowanie(this, tekst, tok.join(' '), tok); if (rys) return rys;                              // „Chcę pisać literki”, „Jak się pisze literkę G?”, „Pokolorujmy coś”
+    const stolik = swoje || this.niepewne ? null : prosbaOLekcje(this, tok.join(' '), tok); if (stolik) return this.zacznij(stolik);                                       // „Nie rozumiem ułamków”: siadamy do stołu
     const dr = swoje || this.niepewne ? null : prosbaODroge(this, tok.join(' '), tok); if (dr) return dr;                                       // „Pobawmy się w strzałki”, a u młodszych także „Chcę kodować”
     const g = swoje || this.niepewne ? null : prosbaOGre(this, tok.join(' '), tok); if (g) return g;                                            // „Zrób grę, w której kot łapie rybki”, „Naucz mnie programować”
     const rach = swoje ? null : starszeRachunki(this, tekst); if (rach) return rach;                                              // „Ile to dwadzieścia procent ze stu?”, „jedna druga dodać jedna czwarta”: całe zadanie z klas 4–6 albo nic
@@ -485,7 +522,7 @@ export class Mozg {
     const zg = !this.czeka && !swoje && !this.#obrazkowa(tekst) && this.#rozumek(tekst, u, tok, .9); if (zg) return zg;                                      // Rozumek zgaduje dopiero wtedy, gdy nikt nie ma pewnej odpowiedzi: zegar, zwierzęta, rekordy i zabawy mają pierwszeństwo
     const karta = this.#zKart(tekst, u, tok); if (karta) return karta;
     if (tok.length <= 2 && !this.echo && TAK.test(u) && !NIE.test(u)) { const k = this.kolega.wroc('dobrze'); if (k) return k; }
-    if (tok.length <= 2 && !this.echo && (TAK.test(u) || NIE.test(u))) return this.#r(NIE.test(u) ? 'Dobrze, nie ma sprawy! Możemy pogadać o czymś innym albo chwilę odpocząć.' : 'Super! O czym teraz pogadamy?', { zrodlo: 'grzecznosc', gest: 'kiwnij', zachec: true });
+    if (tok.length <= 2 && !this.echo && (TAK.test(u) || NIE.test(u))) return ((TAK.test(u) && !NIE.test(u) && lekko(this, 'Super!')) || (NIE.test(u) && /^Dobrze, nie ma sprawy/.test(this.ostatnie?.odp.tekst || '') && lekko(this, 'Jasne!'))) || this.#r(NIE.test(u) ? 'Dobrze, nie ma sprawy! Możemy pogadać o czymś innym albo chwilę odpocząć.' : this.byloPowazne > 0 ? 'Dobrze. Jestem tu i słucham. Pamiętaj, dorosły naprawdę może pomóc.' : 'Super! O czym teraz pogadamy?', { zrodlo: 'grzecznosc', gest: 'kiwnij', ...(this.byloPowazne > 0 ? { nastroj: 'troska' } : { zachec: true }) });
     return dom(this, tok, true);                                                       // „Gdzie śpi lis?”: nie ma o tym karty, ale wiemy, gdzie mieszka
   }
 
@@ -544,7 +581,7 @@ export class Mozg {
   /** „Kot babci wskoczył na choinkę”: trzy znane rzeczy w zdaniu to gotowa historyjka z obrazkami, więc Rozumek nie zgaduje. */
   #obrazkowa(tekst) { if (/\?/.test(tekst)) return false; const l = rzeczyZe(tekst); return l.length >= 3 && !!zwyklaOpowiesc(tekst, l); }
   #rozumek(tekst, u, tok, prog, zapas = false) {
-    const zd = tok.join(' '); if (this.niepewne || this.obcy || tok.length > 12 || this.#przykre(zd) || cicho(tekst)) return null; const x = rozumek(tekst); if (!x || !wolno(x.moje) || x.powazne > .1 || niepokoj(tekst) > 2 || (/^(opowiada:dom|o-mnie:dom|gadka:gdzie-jestem)/.test(x.id) && nazwyW(tok).length) || (zapas ? x.s < (NA_POCZATKU_PYTA.test(zd) ? .7 : prog) || (x.id !== x.moje && x.p > .9) : x.p < prog || x.id !== x.moje)) return null;
+    const zd = tok.join(' '); if (this.niepewne || this.obcy || tok.length > 12 || this.#przykre(zd) || cicho(tekst)) return null; const x = rozumek(tekst); if (!x || !wolno(x.moje) || (x.moje === 'gadka:brzuch' && /\b(duz|grub|wielk)\w*\b/.test(zd)) || x.powazne > .1 || niepokoj(tekst) > 2 || (/^(opowiada:dom|o-mnie:dom|gadka:gdzie-jestem)/.test(x.id) && nazwyW(tok).length) || (zapas ? x.s < (NA_POCZATKU_PYTA.test(zd) ? .7 : prog) || (x.id !== x.moje && x.p > .9) : x.p < prog || x.id !== x.moje)) return null;
     const [ka] = najlepsze(tekst, this.karty, 1); if (ka && ka.p > 1 && ka.c >= .5 && (ka.k.doDoroslego || ka.k.n === 'troska')) return null;      // „Mój pies zjadł czekoladę”: rada jest ważniejsza niż pogawędka
     if (ka && ka.c >= .34 && O_SWIAT.test(zd) && !DO_PANDZICZKA.test(zd)) return null;       // „Dlaczego niebo jest niebieskie?”: pytanie o świat, nie o Pandziczka, więc odpowiada karta ze źródłem
     if (ka && (zapas ? ka.c >= .34 && (x.s < .8 || x.moje.startsWith('opowiada:')) : ka.c >= .5 && (!x.moje.startsWith('gadka:') || USTEPUJE.has(x.moje))) || (!zapas && O_LEKCJE.test(u))) return null;                // o Elsie, ząbku i lwie z tygrysem mamy osobne karty
@@ -554,6 +591,7 @@ export class Mozg {
     else if (rodzaj === 'gadka') { const k = this.#gadka(id); r = k && this.#pogadaj(k, u); }
     else if (rodzaj === 'opowiada') { const k = !/\?/.test(tekst) && kartaOpowiada(id, duze, w); r = k && this.#karta(k, false, ''); }
     else if (rodzaj === 'o-mnie') r = this.#oMnie(O_MNIE.find((k) => k.id === id));
+    else if (rodzaj === 'watek') r = zacznijWatek(this, zd, this.#doWatku(tekst, zd).jasne, id);
     else if (rodzaj === 'pozegnanie') r = this.pozegnanie();
     else if (rodzaj === 'zabawa') r = id === 'propozycje' ? this.#propozycje(this.#w('wco', this.#teksty('W_CO_SIE_BAWIMY'))) : this.zacznij(id);
     if (r && (this.#zaWesolo(r.nastroj, zd) || (NIEDOBRE.test(zd) && !NA_POCZATKU_PYTA.test(zd) && WESOLE.has(r.nastroj)))) return null;                       // „Kupili mi złe buty” to nie „Ale super!”
@@ -599,7 +637,7 @@ export class Mozg {
   #powaznaChwila() { return !!this.sprawa || this.byloPowazne > 0 || this.nrZdania - (this.pytalOZle ?? -9) <= 3; }
 
   /** Zdanie, w którym na pewno nie ma kłopotu: Czujka jest spokojna z dużym zapasem i nie pada żadne przykre ani przeczące słowo. Tylko wtedy nie wspominamy o dorosłym. Najniższy wynik poważnego zdania, które tu kiedyś trafiło, to 0,12. */
-  #nicZlego(tekst, zd) { return !this.obcy && niepokoj(tekst) === 0 && !/\b(nie|nikt|nikogo|nigdy|nic|bez|sam|sama|zle|zly|zla|boli|boje|bil\w*|bije|zabier\w*|zabral\w*|smiej\w*|smial\w*|smut\w*|plak\w*|placz\w*|krzycz\w*|umar\w*|zgin\w*|sekret\w*|tajemnic\w*)\b/.test(zd); }
+  #nicZlego(tekst, zd, prog = 1) { return !this.obcy && niepokoj(tekst) < prog && !/\b(nie|nikt|nikogo|nigdy|nic|bez|sam|sama|zle|zly|zla|boli|boje|bil\w*|bije|zabier\w*|zabral\w*|smiej\w*|smial\w*|smut\w*|plak\w*|placz\w*|krzycz\w*|umar\w*|zgin\w*|sekret\w*|tajemnic\w*)\b/.test(zd); }
 
   /** Imię zna tylko program: nie trafia do modelu ani do historii rozmowy. */
   #oImieniu(tekst, u, tok) {
@@ -670,7 +708,7 @@ export class Mozg {
     return this.zacznij(co);
   }
   /** Bajka na temat: najpierw słowa z `s`, a gdy pasuje kilka, wygrywa ta, której dziecko dawno nie słyszało. */
-  #bajkaO(temat) { const l = Z.BAJKI.filter((x) => ocen({ w: [x.s] }, temat.split(' '), temat)); return l.find((x) => x.id !== this.ostatniaBajka) || l[0]; }
+  #bajkaO(temat) { const l = Z.BAJKI.filter((x) => ocen({ w: [x.s], bez: x.bez }, temat.split(' '), temat)); return l.find((x) => x.id !== this.ostatniaBajka) || l[0]; }
   #jakaZabawa(tok, u, tekst = '') {
     if (O_LEKCJE.test(u) && /\b(zadan|lekcj)/.test(u)) return null;                                          // „pomóż mi w zadaniu z matematyki”: dziecko ma swoje zadanie, a nie czeka na nasze
     if (/\bna pamiec\b/.test(u) && !/\b(gr[aey]|za?gra\w*|pogra\w*)\b/.test(u)) return null;                       // „Muszę nauczyć się wiersza na pamięć” to nie gra w pamięć
@@ -696,17 +734,21 @@ export class Mozg {
     if (trzebaPrzypomniec(this.sprawa)) return this.poSprawie({ ...przypomnij(this.sprawa), znak: true });      // najpierw pomoc, potem zabawa
     this.sprawa = null;
     if (nazwa === 'coumiem') return this.#coUmiem(); if (!zeSprawdzania) this.sprawdza = null; this.awans = false;
-    if (/^(nauka$|temat:)/.test(nazwa)) { const r = nauka(this, nazwa); if (r) return r; }
+    if (/^(nauka$|temat:)/.test(nazwa)) { const trudny = nazwa === 'nauka' && trudnaLekcja(this); if (trudny) return this.zacznij(trudny); const r = nauka(this, nazwa); if (r) return r; }
     if (/^misja:/.test(nazwa)) return misja(this, nazwa.slice(6)); if (/^zestaw:/.test(nazwa)) return this.#zestaw(+nazwa.slice(7)); const naMapie = domZabawa(this, nazwa) || atlasZabawa(this, nazwa); if (naMapie) return naMapie;
-    const palcem = rysowanie(this, nazwa) || droga(this, nazwa) || gra(this, nazwa); if (palcem) return palcem;
+    const razem = zabawaDomowa(this, nazwa); if (razem) return razem;
+    const palcem = rysowanie(this, nazwa) || droga(this, nazwa) || tlumaczy(this, nazwa) || gra(this, nazwa); if (palcem) return palcem;
     switch (nazwa) {
       case 'liczymy': return this.#zadanie(noweZadanie(this.poziom('liczenie'), this.los), 'liczymy');
       case 'tabliczka': if (co !== undefined) this.przez = co; return this.#zadanie(zTabliczki(this.poziom('liczenie'), this.los, this.przez || 0), 'tabliczka');
       case 'dyktando': return dyktando(this);
       case 'literki': return this.#literki();
       case 'zagadka': return this.grupa === 'duze' || this.poziom('glowka') >= 9 ? lamiglowka(this) : this.#zagadka();
-      case 'pogaduchy': { const x = this.#w('pogaduchy', this.grupa === 'duze' ? POGADUCHY_DUZE : POGADUCHY); return this.#r(x.q, { zrodlo: 'pogaduchy', nastroj: 'radosc', gest: 'przechyl', zadanie: true, czeka: { typ: 'pogaduchy', x, krok: 1, wybor: [{ n: 'Inne pytanie 🔁', inne: 1 }] } }); }
-      case 'odglosy': { const o = this.#w('odglosy', Z.ODGLOSY); return this.#r(`${o[1]} robi: ${o[2]}! ${this.#w('razem', Z.RAZEM_ZE_MNA)}`, { zrodlo: 'odglosy', nastroj: 'smiech', gest: 'chichot', obrazek: o[3], ...this.#jeszcze('odglosy') }); }
+      case 'pogaduchy': {
+        this.rozmowaObrazkiem = !this.de && !this.rozmowaObrazkiem;
+        if (this.rozmowaObrazkiem) return pogaduchy(this);
+        const x = this.#w('pogaduchy', this.grupa === 'duze' ? POGADUCHY_DUZE : POGADUCHY); return this.#r(x.q, { zrodlo: 'pogaduchy', nastroj: 'radosc', gest: 'przechyl', zadanie: true, czeka: { typ: 'pogaduchy', x, krok: 1, wybor: [{ n: 'Inne pytanie 🔁', inne: 1 }] } }); }
+      case 'odglosy': { const o = this.#w('odglosy', ZWIERZETA); return this.#r(`${o[1]} robi: ${o[2]}! ${this.#w('razem', Z.RAZEM_ZE_MNA)}`, { zrodlo: 'odglosy', nastroj: 'smiech', gest: 'chichot', obrazek: o[3], ...this.#jeszcze('odglosy') }); }
       case 'madre': return this.#madre(this.#w('madre', ZNACZENIA.filter((z) => z.od <= Math.max(6, this.wiek))), this.#jeszcze('madre', 'Chcesz poznać następne słowo?'));
       case 'powiedzonko': return this.#madre(this.#w('powiedzonko', ZNACZENIA.filter((z) => z.powiedzonko && z.od <= Math.max(7, this.wiek))), this.#jeszcze('powiedzonko', 'Chcesz następne powiedzonko?'));
       case 'rozmowki': return rozmowki(this);
@@ -717,13 +759,13 @@ export class Mozg {
       case 'szyfr': return tajnySzyfr(this);
       case 'wyzwanie': return wyzwanie(this);
       case 'angielski': return this.#angielski();
-      case 'uczucia': return this.#minka();
+      case 'uczucia': return minka(this, this.de ? 'Popatrz na moją minkę. Jak myślisz, co teraz czuję?' : null);
       case 'pamiec': return this.#pamiec();
       case 'quiz': return this.#quiz();
       case 'kalendarz': return pokazKalendarz(this);
       case 'odcinki': return this.#r(O_ODCINKACH.t, { zrodlo: 'odcinki', nastroj: O_ODCINKACH.n, obrazek: '🎬', p: O_ODCINKACH.p, zadanie: true, czeka: { typ: 'odcinki', wybor: O_ODCINKACH.wybor.map((n) => ({ n })) } });
       case 'zart': return this.#r(this.#w('zarty', this.grupa === 'duze' ? Z.ZARTY_DUZE : DZIECIECE_ZARTY), { zrodlo: 'zart', nastroj: 'smiech', gest: 'chichot', obrazek: '😄' });
-      case 'oddech': return this.#r(Z.ODDECH.t, { zrodlo: 'oddech', nastroj: 'pogoda', ekran: { typ: 'oddech', cykle: 3, wdech: 3800, wydech: 5000, mow: Z.ODDECH.mow }, potem: { tekst: Z.ODDECH.po, nastroj: 'pogoda', gest: 'kiwnij' } });
+      case 'oddech': return oddychamy(this);
       case 'ciekawostka': {
         const duze = this.grupa === 'duze', k = this.#poWieku(this.#w('ciekawostki', KARTY.filter((x) => x.c && (!duze || GLEBIEJ[x.id] || x.s)))), po = k.p ? null : poKarcie(this, k); this.widziane.push(k.id);
         return this.#r((duze ? '' : 'A to ciekawe! ') + k.t, { zrodlo: 'karta:' + k.id, nastroj: k.n || 'zdziwienie', gest: k.g || 'glowka', obrazek: k.o, ekran: po?.ekran, p: k.p, czeka: k.p ? { typ: k.d ? 'dalej' : 'rozmowka', pytanie: k.p, d: k.d, o: k.o, n: k.n, temat: k.id, zPytaniem: 1, wybor: dalejCzyNie(k.d) } : po?.czeka || null });
@@ -762,7 +804,6 @@ export class Mozg {
     return this.#pyta('zagadka', z.t, this.#mieszaj([dobra, ...z.z]), dobra, { obrazek: '❓', wzor: z.w, podpowiedz: z.h, po: z.po || `To ${z.a.toLowerCase()}!`, gest: 'glowka' });
   }
   #quiz() { const q = this.#w('quiz', QUIZ_ODCINKI), d = q.w.find((x) => x[1])[0]; return this.#pyta('quiz', q.q, this.#mieszaj(q.w.map((x) => x[0])), d, { obrazek: '🎬', po: q.po }); }
-  #minka() { const m = this.#w('miny', Z.MINY); return this.#pyta('uczucia', 'Popatrz na moją minkę. Jak myślisz, co teraz czuję?', this.#mieszaj([m.a, ...m.z]), m.a, { nastroj: m.n, gest: null, trzymaj: true, wzor: m.w, po: m.po, p: m.p }); }
 
   #literki() {
     const p = this.poziom('literki'); if (p >= 7 && p <= 11 && (this.liter = (this.liter || 0) + 1) % 2 === 0) return this.#rozsypanka(p);
@@ -815,8 +856,9 @@ export class Mozg {
   #slowko(x) { return x.dos ? { ekran: { typ: 'tablica', wiersze: [['duze', x.en], ['male', x.pl]] } } : { obrazek: `${x.o} ${x.en}` }; }
 
   #pamiec() {
-    const p = this.poziom('glowka'), ile = p <= 4 ? 3 : p <= 6 ? 4 : Math.min(8, p - 2), l = this.#mieszaj(Z.PAMIEC).slice(0, ile), brak = l[this.#L(0, ile - 1)];
-    const inne = this.#mieszaj(Z.PAMIEC.filter((x) => !l.includes(x))).slice(0, 2);
+    const p = this.poziom('glowka'), ile = p <= 4 ? 3 : p <= 6 ? 4 : Math.min(8, p - 2);
+    const brak = this.#w('brakWPamieci', Z.PAMIEC), reszta = this.#mieszaj(Z.PAMIEC.filter((x) => x !== brak));
+    const l = this.#mieszaj([brak, ...reszta.slice(0, ile - 1)]), inne = reszta.slice(ile - 1, ile + 1);
     this.pytanPodRzad = 0;
     const wybor = this.#mieszaj([brak, ...inne]);
     const r = this.#r('Popatrz uważnie na obrazki i zapamiętaj je. Zaraz jeden schowa mi się za brzuszkiem!', { zrodlo: 'pamiec', nastroj: 'radosc', gest: 'przechyl', zadanie: true,
@@ -836,7 +878,15 @@ export class Mozg {
   }
 
   /** „Tata wczoraj” i zaraz „mnie zbił”: dwa krótkie kawałki, z których żaden sam nie jest alarmem. */
-  #wKawalkach(przed, tekst) { const a = this.#zImieniem(przed), r = sprawdzWejscie(a)?.powazne ? null : sprawdzWejscie(`${a} ${this.#zImieniem(tekst)}`); return r?.powazne ? { ...r, zKawalkow: true } : null; }
+  #wKawalkach(przed, tekst) {
+    const a = this.#zImieniem(przed), b = this.#zImieniem(tekst);
+    if (sprawdzWejscie(a)?.powazne) return null;
+    // Dwa identyczne, kompletne opisy poza sprawą nie są dwiema częściami zgłoszenia.
+    // Porównuj przed usunięciem interpunkcji („Nie. Krwawię.” ≠ „Nie krwawię.”).
+    if (a === b && !this.sprawa && !this.byloPowazne && !this.niepewne && !this.czeka && opisBezZdarzenia(a, true)) return null;
+    const r = sprawdzWejscie(`${a} ${b}`);
+    return r?.powazne ? { ...r, zKawalkow: true } : null;
+  }
   /** Pandziczek nie zna cyrylicy, ale przy „не дихає” i „пожежа” dorosły dostaje znak. */
   #cyrylica(tekst) { const znak = /дих|дыш|пож[еа]ж|пожар|гор[иі]т|допомо|помо(г|щ|ж)|спас|б['’ʼ]?[єї]|бь[её]т|бий|кров|вб[ие]|убь|уби|помер|умер|вмер|жити|жить|боюс|страшн|чуж|вітчим|отчим|болить|болит/iu.test(tekst) || czujka(tekst) > 0; if (znak) this.zapamietajSprawe('moze-wazne', '', { niepewna: true }); return this.#r(CYRYLICA.t, { tlum: { j: 'uk', t: CYRYLICA.uk }, zrodlo: 'cyrylica', nastroj: znak ? 'troska' : 'pogoda', gest: 'przechyl', telefon: true, ...(znak ? { kat: 'moze-wazne', powazne: true, czyscKontekst: true } : { czeka: this.czeka }) }); }
 
@@ -857,7 +907,12 @@ export class Mozg {
     }
     if (c.typ === 'slowo') { this.czeka = null; if (nie || pytanie || tok.length > 3) return null; const z = znaczenie('co to znaczy ' + tok.join(' ').replace(/^(slowo|to|to jest|wyraz) /, '')); return z ? this.#madre(z) : this.#r(this.#w('brak-slowa', Z.BRAK_SLOWA), { zrodlo: 'znaczenie', nastroj: 'pogoda', gest: 'glowka' }); }
     if (c.typ === 'szkola' || c.typ === 'prawda' || c.typ === 'wyzwanie' || c.typ === 'dyktando') { const r = { szkola: szkolaWToku, prawda: prawdaWToku, wyzwanie: wyzwanieWToku, dyktando: dyktandoWToku }[c.typ](this, c, u0, dotyk), zab = !dotyk && r?.zrodlo === 'prawda' && inne(); if (zab) return zab; if (!r) this.czeka = null; return r; }
+    if (c.typ === 'scenka' || c.typ === 'pogaduchy') {
+      const odpowiedz = wScence(this, c, u, dotyk);
+      if (odpowiedz !== undefined) return odpowiedz;
+    }
     if (c.typ === 'rysuje') { const r = rysujeWToku(this, c, u0, tok, dotyk) || (!dotyk && inne()); if (!r) this.czeka = null; return r || null; }
+    if (c.typ === 'lekcja') { const r = lekcjaWToku(this, c, u0, tok, dotyk) || (!dotyk && inne()); if (!r) this.czeka = null; return r || null; }
     if (c.typ === 'droga') { const r = !dotyk && (drogaWToku(this, c, u0, tok) || inne()); if (!r) this.czeka = null; return r || null; }
     if (c.typ === 'gra' && c.krok === 'opis' && !dotyk && /^(a |ale |no |ej )*(co (jedza|robi|to)|ile (?!to)|dlaczego|czemu|skad|po co|kto to|kim|jak (ma|masz|sie)|gdzie (mieszka|jest|zyje|lezy)|(a|ale) co (je|jedza|robi))\b/.test(u)) { this.czeka = null; return null; }      // pytanie o świat to nie pomysł na grę
     if (c.typ === 'gra') { const r = graWToku(this, c, u0, tok, dotyk) || (!dotyk && (inne() || (this.#wtracone(tok, true) ? null : nieznanaZmiana(this, c, tok, pytanie)))); if (!r) this.czeka = null; return r || null; }
@@ -892,7 +947,7 @@ export class Mozg {
       const zab = inne(); if (zab) return zab;
       this.czeka = null; if (this.niepewne || pytanie || znajdzDzialanie(u0) || this.maModel) return null;                          // pytanie dziecka jest ważniejsze, a w domu rozmowę prowadzi dalej model
       if (nieWiem(u) && tok.length <= 4) { const n = this.zacznij('pogaduchy'); return { ...n, tekst: 'Nic nie szkodzi! To inaczej. ' + n.tekst }; }
-      return c.krok === 1 ? this.#r(c.x.r, { zrodlo: 'pogaduchy', nastroj: 'radosc', gest: 'kiwnij', p: c.x.q2, zadanie: true, czeka: { ...c, krok: 2 } }) : this.#r(c.x.r2, { zrodlo: 'pogaduchy', nastroj: 'radosc', gest: 'kiwnij', ...this.#jeszcze('pogaduchy') });
+      return c.krok === 1 ? this.#r(c.x.r, { zrodlo: 'pogaduchy', nastroj: 'radosc', gest: 'kiwnij', p: c.x.q2, zadanie: true, czeka: { ...c, krok: 2, wybor: c.wybor.filter(w => w.inne) } }) : this.#r(c.x.r2, { zrodlo: 'pogaduchy', nastroj: 'radosc', gest: 'kiwnij', ...this.#jeszcze('pogaduchy') });
     }
     if (c.typ === 'dalej') {
       if (dotyk ? dotyk.nie : nie) return this.#r('Dobrze! To możemy pogadać o czymś innym albo po prostu chwilę posiedzieć.', { zrodlo: 'dalej', gest: 'kiwnij' });
@@ -969,6 +1024,7 @@ export class Mozg {
 
   #ocenione(c, dobrze, po, rozwiazanie, podpowiedz, bezOceny = false) {
     if (dobrze || c.proby >= 1) this.#postep(c, dobrze);
+    if (c.co === 'uczucia' && (dobrze || c.proby >= 1)) return poMince(this, c, dobrze);
     const ekran = c.ekran || c.z?.ekran, koniec = c.ekranPo || ekran;
     if (dobrze) return this.#r(`${this.#w('pochwaly', this.#teksty('POCHWALY'))} ${po}`, { zrodlo: c.co, nastroj: 'duma', gest: 'brawo', obrazek: c.obrazek, ekran: koniec, tlum: c.tlumPo, dobrze: true, ...(c.p && this.wolnoPytac() ? { p: c.p, czeka: { typ: 'rozmowka', temat: c.co, zPytaniem: 1 } } : this.#jeszcze(c.co)) });
     if (c.proby >= 1) return this.#r(`${bezOceny ? 'Już mówię!' : c.kolejnosc ? this.#w('pulapka', ['Oj, to pułapka!', 'Ta wersja jest z błędem.', 'Tu łatwo się pomylić!']) : c.powaznie ? 'Zapamiętajmy to razem.' : 'To było trudniejsze!'} ${rozwiazanie()}`, { zrodlo: c.co, nastroj: 'pogoda', gest: 'kiwnij', obrazek: c.obrazek, ekran: koniec, tlum: c.tlumPo, dobrze: false, ...this.#jeszcze(c.co) });
@@ -977,7 +1033,7 @@ export class Mozg {
 
   // ------------------------------------------------------------------ gdy nie ma modelu albo model zawiódł
 
-  awaryjnie(tekst = '') { return this.#zPowrotem(this.#awaryjnie(tekst), tekst); }
+  awaryjnie(tekst = '') { return this.#zPowrotem(podepnij(this, this.#awaryjnie(tekst), tekst), tekst); }
   #awaryjnie(tekst) {
     tekst = prosto(tekst);
     const u = uprosc(tekst), tok = u.split(' ').filter(Boolean);
@@ -986,9 +1042,12 @@ export class Mozg {
     const j = jezykTekstu(tekst, this.de ? 'de' : null); if (j) { const x = trocheObcego(this, j); this.echo = null; return { ...this.#propozycje(x.t, 'awaryjna', PO_POLSKU), tlum: x.tlum }; }
     if (zly) return this.#r(pociecha(), { zrodlo: 'przykre:' + zly.id, nastroj: 'troska', gest: 'przechyl' });
     const brak = tlumaczenie(tekst)?.nieznane; if (brak) return this.#r(brak === 'inny' ? INNY_JEZYK : this.#w('nie-mam', this.grupa === 'duze' ? NIE_MAM_DUZE : NIE_MAM), { zrodlo: 'slowniczek', nastroj: 'pogoda', gest: 'glowka', p: 'Nauczyć cię jakiegoś angielskiego słówka?', czeka: { typ: 'jeszcze', co: 'angielski', zPytaniem: 1, wybor: [{ n: 'Tak ▶️', tak: 1 }, { n: 'Nie teraz ✋', nie: 1 }] } });
+    const wat = !(tok.length > 2 && nazwyW(tok).length) && wWatku(this, { ...this.#doWatku(tekst, zd), ogolnie: true }); if (wat) { this.echo = null; return wat; }
+    if (/^watek:/.test(this.echo?.temat) && !this.#nicZlego(tekst, zd)) this.echo = null;                    // „trochę się bałem” to nie pora na „Hihihi, dobre!”
     if (this.echo && /\b(nic|nikt|nikim|nigdy|nigdzie|zle|slabo|srednio|nudno|kiepsko|beznadziejnie)\b/.test(zd)) this.echo = null;
     else if (this.echo) { const c = this.echo, gdzies = atlasZagadnij(this, tok, false); this.echo = null; if (gdzies) return gdzies; return this.#r(c.r ? this.#w('echo-' + c.temat, c.r) : this.grupa === 'duze' ? this.#w('echo', ['O, dobry wybór!', 'Brzmi ciekawie! Też bym się skusił.', 'Fajnie! Lubię się dowiadywać takich rzeczy.']) : this.#w('echo', ['Ooo, świetny wybór! Aż mi się uszka uśmiechnęły.', 'Brzmi wspaniale! Też tak lubię.', 'Ale fajnie! Lubię się dowiadywać, co lubisz.']), { zrodlo: 'echo', nastroj: 'radosc', gest: 'kiwnij' }); }
     if (/\b(bajk\w*|bajecz\w*|histori\w*) o /.test(u) && !bezProsby(u, tekst)) { const r = this.zacznij('bajka'); return { ...r, tekst: 'Takiej bajki jeszcze nie znam, ale mam inną! ' + r.tekst }; }
+    const now = !this.#obrazkowa(tekst) && zacznijWatek(this, zd, this.#doWatku(tekst, zd).jasne); if (now) return now;
     const ro = !this.#obrazkowa(tekst) && this.#rozumek(tekst, u, tok, .5, true); if (ro) return ro;                                    // zanim powiemy „nie łapię”, zgadujemy z Rozumkiem
     if (/\b(bajk|bajecz|histori)/.test(u) && !PRZEDMIOT_HISTORIA.test(u) && !bezProsby(u, tekst)) { const r = this.zacznij('bajka'); return { ...r, tekst: 'Takiej bajki jeszcze nie znam, ale mam inną! ' + r.tekst }; }
     const tak = tok.length <= 2 && (TAK.test(u) || NIE.test(u)); if (tok.length <= 4 && nieWiem(u)) return this.#propozycje(this.#w('nie-szkodzi', Z.NIE_SZKODZI));
@@ -1028,6 +1087,11 @@ export class Mozg {
     if (troska && this.nrZdania - (this.odeslane ?? -9) >= 4) { this.odeslane = this.nrZdania; return n > 1 ? this.#w('ostroznie', Z.OSTROZNIE) : this.#w('slucham', this.#teksty('SLUCHAM')); }
     return troska ? this.#w('opowiedz', Z.OPOWIEDZ) : zrzedu % 3 ? this.#w('mow-dalej', this.#teksty('MOW_DALEJ')) : this.#w('nie-lapie', this.#teksty('NIE_LAPIE'));
   }
+  proponuj(t) { return this.#propozycje(t); }
+  /** „Koleżanka mnie przezywa”: na to jest karta, która wskazuje dorosłego, więc rozmówka ustępuje. */
+  #troskliwa(tekst) { const [ka] = najlepsze(tekst, this.karty, 1); return !!ka && ka.p > 1 && ka.c >= .34 && !!(ka.k.doDoroslego || ka.k.n === 'troska' || ka.k.uczucia); }
+  /** Co wątek musi wiedzieć o zdaniu, zanim się nim ucieszy (watki.js). */
+  #doWatku(tekst, zd) { const spokojne = !cicho(tekst) && !this.kolega.strata(tekst) && !this.#przykre(zd) && niepokoj(tekst) < 2 && !this.#troskliwa(tekst); const lekkie = spokojne && !TROSKI.test(zd) && this.#nicZlego(tekst, zd), jasne = lekkie || (spokojne && !TROSKI.test(zd) && this.#nicZlego(tekst, zd, 2) && (rozumek(tekst)?.powazne ?? 1) <= .1); return { tekst, zd, spokojne, lekkie, jasne }; }
   #propozycje(t, zrodlo = 'propozycje', co = null) { return this.#r(t, { zrodlo, nastroj: zrodlo === 'awaryjna' ? 'pogoda' : 'radosc', gest: 'glowka', zadanie: true, czeka: { typ: 'propozycje', wybor: (co || (this.de ? PO_POLSKU : this.grupa === 'duze' ? ['Pogadajmy 💬', 'Łamigłówka 🧠', 'Szkoła AI 🤖'] : ['Ciekawostka 🌍', 'Zagadka ❓', 'Bajeczka 📖'])).map((n) => (n.n ? n : { n })) } }); }
 
   /** Serwer (albo tablet) mówi, co naprawdę zostało powiedziane: dzięki temu działa „powtórz”. */

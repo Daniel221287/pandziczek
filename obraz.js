@@ -22,7 +22,7 @@ export class Obraz {
   /** Rysowanie palcem: jeden stały element na rodzaj, żeby nic nie znikało dziecku spod palca między zdaniami Pandziczka. */
   #rysowanie(typ) {
     return (this.palcem[typ] ||= { slad: () => { const c = zrob('canvas', { className: 'slad' }); c.setAttribute('role', 'img'); return Object.assign(new Slad(c, { gotowe: (zjazdy) => this.zabawa('gotowe:slad:' + zjazdy), kreska: () => this.dzwiek() }), { e: c }); },
-      kolorowanka: () => { const byly = new Set(), k = new Kolorowanka({ pole: () => this.dzwiek(), farba: (f) => { const co = this.e.id + f; if (!this.e.mowi || byly.has(co)) return; byly.add(co); this.zabawa('barwa:' + f); } }); return k; },
+      kolorowanka: () => { const byly = new Set(), k = new Kolorowanka({ pole: () => this.dzwiek(), wybor: (rodzaj, id) => { this.dzwiek(); this.zabawa(`wymysl:${rodzaj}:${id}`); }, farba: (f) => { const co = this.e.id + f; if (!this.e.mowi || byly.has(co)) return; byly.add(co); this.zabawa('barwa:' + f); } }); return k; },
       balony: () => new Balony((f) => this.zabawa('balon:' + f)), farby: () => new Farby(), program: () => new Program((id) => { this.dzwiek(); this.zabawa('gra:klocek:' + id); }) }[typ]());
   }
   /** Wkłada obraz do ramki. znaczek: emoji z książeczki (🦘), gdy globus pokazuje, gdzie ktoś mieszka. */

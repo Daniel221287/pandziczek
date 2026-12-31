@@ -16,3 +16,33 @@ export class Plynnosc {
     return this.skala !== byla;
   }
 }
+
+// Szybka reakcja na przerwy podczas mówienia. Pierwsza klatka po wznowieniu
+// nie ma poprzedniczki, więc nie mierzymy czasu spędzonego w tle.
+// Limit jest osobny od pomiaru 90 klatek. Nie zmienia położenia ani ruchu ust.
+export class LimitMowy {
+  skala = 1;
+  poprzednia = false;
+  dobre = 0;
+  zmiany = 0;
+
+  klatka(dt, mowi, widoczna) {
+    const ciagla = widoczna && this.poprzednia && mowi;
+    this.poprzednia = widoczna && mowi;
+    if (!ciagla) return;
+    if (dt > .1) {
+      this.dobre = 0;
+      if (this.skala > NAJMNIEJ) {
+        this.skala = this.skala === 1 ? KROK : NAJMNIEJ;
+        this.zmiany++;
+      }
+    } else if (this.skala < 1) {
+      // Powrót dopiero po kilku sekundach płynnej mowy. Bez migania między zdaniami.
+      this.dobre = dt <= WOLNO ? this.dobre + 1 : 0;
+      if (this.dobre >= 180) {
+        this.dobre = 0;
+        this.skala = this.skala === NAJMNIEJ ? KROK : 1;
+      }
+    }
+  }
+}

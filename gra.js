@@ -91,9 +91,37 @@ export class Gra {
   }
   #zeZnaku(z) { const c = zrob('canvas', { width: 128, height: 128 }), k = c.getContext('2d'); k.font = '100px sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(z, 64, 70); return c; }
   #wymierz(pierwszy = false) {
+    const przed = { w: this.W, s: this.s, dol: this.ziemia, gora: this.gora };
     const o = this.okno, W = (this.W = o ? o[0] : innerWidth), H = (this.H = o ? o[1] : innerHeight), d = (this.d = o ? o[2] : Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (W * H)))), r = this.p.rodzaj; for (const c of [this.tlo, this.plotno]) { c.width = Math.round(W * d); c.height = Math.round(H * d); }
     this.s = ogr(Math.min(W, H) * (r === 'skacze' ? .215 : .195), 54, 132); this.ziemia = H - (r === 'skacze' ? Math.max(70, H * .2) : r === 'leci' ? H * .07 : r === 'jedzie' ? H * .06 : Math.max(46, H * .12)); this.gora = PASEK + this.s * .5; if (r === 'jedzie') this.gora = Math.max(this.gora, H * .36);
-    const s = this.s, b = this.b; if (pierwszy) { b.x = r === 'lapie' || r === 'stuka' ? W / 2 : Math.max(s * .85, W * .17); b.y = r === 'leci' || r === 'jedzie' ? (this.gora + this.ziemia) / 2 : this.ziemia; } else { b.x = r === 'lapie' ? ogr(b.x, s / 2, W - s / 2) : r === 'stuka' ? W / 2 : Math.max(s * .85, W * .17); b.y = ogr(b.y, 0, this.ziemia); this.#sceneria(); }
+    const s = this.s, b = this.b, lot = r === 'leci' || r === 'jedzie';
+    if (pierwszy) {
+      b.x = r === 'lapie' || r === 'stuka' ? W / 2 : Math.max(s * .85, W * .17);
+      b.y = lot ? (this.gora + this.ziemia) / 2 : this.ziemia;
+      return;
+    }
+    // Po obrocie zachowaj tor i postęp ruchu. Skok mierzymy od ziemi, lot od góry planszy.
+    const skala = s / przed.s, poziom = W / przed.w;
+    const tor = (y) => this.gora + (y - przed.gora) * (this.ziemia - this.gora) / Math.max(1, przed.dol - przed.gora);
+    const odDolu = (y) => this.ziemia - (przed.dol - y) * skala;
+    b.x = r === 'lapie' ? ogr(b.x * poziom, s / 2, W - s / 2) : r === 'stuka' ? W / 2 : Math.max(s * .85, W * .17);
+    b.y = lot ? tor(b.y) : b.naZiemi ? this.ziemia : odDolu(b.y);
+    if (r === 'skacze' && !b.naZiemi) { b.vy *= skala; b.g *= skala; }
+    if (this.cel) { this.cel.x *= poziom; if (lot) this.cel.y = tor(this.cel.y); }
+    for (const q of this.rzeczy) {
+      q.s *= skala;
+      if (r === 'lapie' || r === 'stuka') {
+        const bok = s * (r === 'lapie' ? .55 : .7);
+        q.x = ogr(q.x * poziom, bok, W - bok);
+        if (r === 'lapie') q.y = PASEK + (q.y - PASEK) * (this.ziemia - PASEK) / Math.max(1, przed.dol - PASEK);
+        else q.y = ogr(tor(q.y), PASEK + s * .7, this.ziemia - s * 1.5);
+      } else {
+        q.x *= (W + s) / (przed.w + przed.s);
+        q.y = lot ? tor(q.y) : odDolu(q.y);
+      }
+    }
+    this.#sceneria();
+    if (this.pauza) this.#maluj();
   }
   /** Tło rysuje się raz, na osobnym płótnie, więc w czasie gry telefon ma mało do roboty. */
   #sceneria() {

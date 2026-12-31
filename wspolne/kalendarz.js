@@ -35,10 +35,12 @@ function porzadkowy(tok, i) {
   if (dz) { const j = porzadkowy(tok, i + 1); return j && !j.cyfra && j.n > 0 && j.n < 10 && j.ile === 1 ? { n: dz + j.n, ile: 2 } : { n: dz, ile: 1 }; }
   const n = RDZEN_PORZ.indexOf(k[1]); return n > 0 ? { n, ile: 1 } : null;
 }
-const poprawny = (m, d) => m >= 0 && m < 12 && d >= 1 && d <= DLUG[m];
+const obslugiwanyRok = (r) => Number.isInteger(r) && r > 2000 && r < 2200;
+const poprawny = (m, d, r = null) => m >= 0 && m < 12 && d >= 1 && d <= DLUG[m]
+  && (r === null || new Date(r, m, d).getMonth() === m);
 function najblizsza(m, d, teraz) { const r = teraz.getFullYear(); for (let i = 0; i < 9; i++) { const x = new Date(r + i, m, d); if (x.getMonth() === m && x >= bezCzasu(teraz)) return x; } return null; }
 
-/** Pierwsza data w zdaniu: { kiedy, od, do } albo { miesiac, od, do }, gdy zabrakło dnia. */
+/** Pierwsza data w zdaniu: { kiedy, od, do } albo { miesiac, od, do }, gdy trzeba dopytać o dzień. Niepoprawna pełna data ma kiedy: null. */
 export function znajdzDate(tok, teraz) {
   const przed = (i) => { let j = i; while (j > 0 && /^(w|we|na|dnia|dniu|od|do|ten|ta|te|tego|przyszl[yaeąę]|nastepn[yaeąę]|najblizsz[yaeąę]|kazd[yaeąę]|co|juz|dopiero)$/.test(tok[j - 1].u)) j--; return j; };
   const maPrzed = (i, re) => tok.slice(Math.max(0, i - 3), i).some((x) => re.test(x.u)); let miesiac = null;
@@ -50,9 +52,23 @@ export function znajdzDate(tok, teraz) {
       if (Number.isInteger(ile) && ile < 400) { if (/^dni$|^dzien$/.test(co)) return wynik(zDaty(plus(teraz, ile)), j + 1 - i); if (/^miesi[ae]c/.test(co)) return wynik(zDaty(new Date(teraz.getFullYear(), teraz.getMonth() + ile, Math.min(teraz.getDate(), new Date(teraz.getFullYear(), teraz.getMonth() + ile + 1, 0).getDate()))), j + 1 - i);
         if (/^tydzien$|^tygodni/.test(co)) { const dt = /^we?$/.test(tok[j + 1]?.u || '') ? DZIEN[tok[j + 2]?.u] : undefined; return dt === undefined ? wynik(zDaty(plus(teraz, 7 * ile)), j + 1 - i) : wynik(zDaty(plus(teraz, ((dt - teraz.getDay() + 7) % 7 || 7) + 7 * ile)), j + 3 - i); } }
     }
-    if ((m = /^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2}|\d{4}))?$/.exec(u)) && poprawny(+m[2] - 1, +m[1]) && !/^(o|godzin\w*)$/.test(tok[i - 1]?.u || '')) { const d = m[3] ? new Date(+m[3] + (m[3].length === 2 ? 2000 : 0), +m[2] - 1, +m[1]) : najblizsza(+m[2] - 1, +m[1], teraz); return { ...wynik(zDaty(d)) }; }
+    // Nie zgaduj miesiąca po „trzydziestego lutego”. Date sam przesuwa 29.02 na marzec w zwykłym roku.
+    const data = (mies, dzien, rok, ile) => {
+      if (rok !== null && !obslugiwanyRok(rok)) return null;
+      if (poprawny(mies, dzien, rok)) return wynik(zDaty(rok === null ? najblizsza(mies, dzien, teraz) : new Date(rok, mies, dzien)), ile);
+      if (rok === null && mies >= 0 && mies < 12) return { miesiac: mies, od: przed(i), do: i + ile };
+      return wynik(null, ile);
+    };
+    if ((m = /^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2}|\d{4}))?$/.exec(u)) && !/^(o|godzin\w*)$/.test(tok[i - 1]?.u || '')) {
+      return data(+m[2] - 1, +m[1], m[3] ? +m[3] + (m[3].length === 2 ? 2000 : 0) : null, 1);
+    }
     const p = porzadkowy(tok, i), po = p && MIESIAC[tok[i + p.ile]?.u];
-    if (p && po && poprawny(po.m, p.n)) { let ile = p.ile + 1; const r = /^20\d\d$/.test(tok[i + ile]?.u || '') ? +tok[i + ile].u : 0; if (r) ile += /^(roku|rok|r)$/.test(tok[i + ile + 1]?.u || '') ? 2 : 1; return { ...wynik(zDaty(r ? new Date(r, po.m, p.n) : najblizsza(po.m, p.n, teraz)), ile) }; }
+    if (p && po) {
+      let ile = p.ile + 1;
+      const r = /^\d{4}$/.test(tok[i + ile]?.u || '') ? +tok[i + ile].u : null;
+      if (r !== null) ile += /^(roku|rok|r)$/.test(tok[i + ile + 1]?.u || '') ? 2 : 1;
+      return data(po.m, p.n, r, ile);
+    }
     for (const [slowa, mm, dd, swieto] of STALE) if (slowa.every((s, k) => tok[i + k]?.u === s)) return { ...wynik(zDaty(najblizsza(mm, dd, teraz)), slowa.length), swieto };
     if (u in DZIEN && !/^(o|po|przed)$/.test(tok[i - 1]?.u || '')) {
       if (tok[i - 1]?.u === 'co' || maPrzed(i, /^kazd/) || MNOGIE.test(u)) return wynik({ rodzaj: 'tydzien', dt: DZIEN[u] });
@@ -133,8 +149,15 @@ export function rozumiem(tekst, teraz = new Date()) {
 }
 /** Sama data z odpowiedzi na pytanie „a kiedy?”; po podaniu miesiąca wystarczy też sam dzień. */
 export function dataZ(tekst, teraz = new Date(), miesiac = null) {
-  const tok = tokeny(tekst); if (miesiac !== null) { const i = tok.findIndex((_, k) => porzadkowy(tok, k)), p = i >= 0 && porzadkowy(tok, i); if (p && poprawny(miesiac, p.n) && !MIESIAC[tok[i + p.ile]?.u]) return { kiedy: zDaty(najblizsza(miesiac, p.n, teraz)) }; }
-  const d = znajdzDate(tok, teraz); if (!d) return null; const g = d.kiedy && znajdzGodzine(tok); return { ...d, ...(g ? { g: g.g } : {}) };
+  const tok = tokeny(tekst);
+  if (miesiac !== null) {
+    const i = tok.findIndex((_, k) => porzadkowy(tok, k)), p = i >= 0 && porzadkowy(tok, i);
+    if (p && !MIESIAC[tok[i + p.ile]?.u]) return poprawny(miesiac, p.n) ? { kiedy: zDaty(najblizsza(miesiac, p.n, teraz)) } : null;
+  }
+  const d = znajdzDate(tok, teraz);
+  if (!d || d.kiedy === null) return null;
+  const g = d.kiedy && znajdzGodzine(tok);
+  return { ...d, ...(g ? { g: g.g } : {}) };
 }
 export const nazwaZ = (tekst) => { const co = nazwa(tokeny(tekst)).slice(0, 60).trim(), us = uprosc(co); return ZLE_DANE.test(us) ? { blad: 'dane' } : NIE_DLA_PANDY.test(us) ? { blad: 'dorosly' } : { co }; };
 
@@ -180,7 +203,7 @@ export function sprawdzWpis(w) {
   const c = (x) => Number.isInteger(x), id = typeof w.id === 'string' && /^[a-z0-9]{8,12}$/.test(w.id) ? w.id : Array.from(globalThis.crypto.getRandomValues(new Uint8Array(5)), (x) => x.toString(16).padStart(2, '0')).join(''), g = /^([01]\d|2[0-3]):[0-5]\d$/.test(w.g) ? { g: w.g } : {};
   if (w.rodzaj === 'tydzien') return c(w.dt) && w.dt >= 0 && w.dt <= 6 ? { id, co, rodzaj: 'tydzien', dt: w.dt, ...g } : null;
   if (!c(w.m) || !c(w.d) || !poprawny(w.m, w.d)) return null; if (w.rodzaj === 'rok') return { id, co, rodzaj: 'rok', m: w.m, d: w.d };
-  return w.rodzaj === 'dzien' && c(w.r) && w.r > 2000 && w.r < 2200 ? { id, co, rodzaj: 'dzien', r: w.r, m: w.m, d: w.d, ...g } : null;
+  return w.rodzaj === 'dzien' && obslugiwanyRok(w.r) && poprawny(w.m, w.d, w.r) ? { id, co, rodzaj: 'dzien', r: w.r, m: w.m, d: w.d, ...g } : null;
 }
 /** Plik dla kalendarza w telefonie rodzica. Tylko on przypomina, gdy Pandziczek jest zamknięty. */
 export function ics(daty, teraz = new Date()) {

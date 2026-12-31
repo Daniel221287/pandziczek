@@ -1,0 +1,7 @@
+/* Na wąskim ekranie „Pomarańczowy” dostaje trochę miejsca od krótszych nazw.
+   Dopasowywanie w aplikacji nadal ustawia jednakowy rozmiar liter. */
+@media (max-width: 420px) {
+  body:not(.poziom) #wybor.bezbarw.trzy[data-klucz*="Pomarańczowy"] button {
+    flex-basis: auto;
+  }
+}

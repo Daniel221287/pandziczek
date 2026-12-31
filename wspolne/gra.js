@@ -1,7 +1,7 @@
 // „Zrób grę”: dziecko opowiada zwykłymi słowami, a Pandziczek składa z tego program z klocków, w który od razu można zagrać. Tak wygląda programowanie razem z AI:
 // opisujesz, sprawdzasz, poprawiasz. Tu nie pisze żaden model: program powstaje z zamkniętej listy (tresci/gry.js), a czego dziecko nie powiedziało, to Pandziczek mówi wprost, że zgaduje.
 // Słów dziecka nic nie zapisuje. Zostaje sam przepis na grę, dopóki aplikacja jest otwarta.
-import { liczbyW, odmowa, slownie, uprosc } from './tekst.js';
+import { liczbyW, odmowa, odmien, slownie, uprosc } from './tekst.js';
 import { BLEDY, BOHATER, GOSPODARZ, MIEJSCE, MYSLI, POMYSLY, RZECZ, Z_BLEDEM } from '../tresci/gry.js';
 import { JAK_GRAC, klocki, lista, oGrze } from './przepis.js';
 import { zamiastGry } from './droga.js';
@@ -66,6 +66,7 @@ export function dopelnij(r, cel = 5) {
 
 // ------------------------------------------------------------------ zmiany zwykłymi słowami
 
+const naStart = (n) => `Na start masz ${slownie(n, 'n')} ${odmien(n, ['serduszko', 'serduszka', 'serduszek'])}.`;
 const punkty = (n) => `${slownie(n)} ${n === 1 ? 'punkt' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'punkty' : 'punktów'}`;
 const doWygranej = (n) => `Żeby wygrać, trzeba teraz zdobyć ${punkty(n)}.`;
 /** „Szybciej”, „dodaj pioruny”, „zamiast kota niech będzie pies”, „do dziesięciu punktów”. Zwraca nowy przepis, zmienione klocki i zdania, albo null. los: do „inny bohater” i „inne miejsce”. */
@@ -76,11 +77,24 @@ export function zmienGre(p0, tok, u, los = Math.random) {
   const wynik = () => (mowi.length ? { p, klocek: [...klocek], mowi: mowi.slice(0, 2) } : null);
   const zamiast = tok.findIndex((x, i) => x === 'zamiast' || (/^(zamien|zmien)$/.test(x) && tok[i + 2] === 'na')), stare = zamiast >= 0 ? tok[zamiast + 1] : null, t0 = tok.filter((_, i) => zamiast < 0 || (i !== zamiast && i !== zamiast + 1)), bohaterem = !t0.some((x) => LAPIE.test(x) || OMIJA.test(x)) && t0.some((x) => szukaj(BOHATER, x) && szukaj(BOHATER, x) !== p0.kto), t = bohaterem ? t0.filter((x) => szukaj(BOHATER, x) !== p0.kto) : t0, przeszkod = /\bprzeszk\w*/.test(u);
   if (jest(SZYBCIEJ) || /\bza wolno\b|\bzbyt wolno\b/.test(u)) tempo(1); else if (jest(WOLNIEJ) || /\b(za|zbyt) szybk\w*/.test(u)) tempo(-1);
-  if (jest(TRUDNIEJ) || /\b(za|zbyt) latw\w*/.test(u)) { tempo(1); if (p.zle.length) gesciej(1); } else if (jest(LATWIEJ) || /\b(za|zbyt) trudn\w*/.test(u)) { if (p.tempo > 1) tempo(-1); if (p.zle.length && p.ile > 1) gesciej(-1); if (p.zle.length && p.serca < 5) { p.serca++; z('start', `Serduszek na start jest teraz ${slownie(p.serca)}.`); } if (!mowi.length) z('leci', 'Łatwiej już się nie da!'); }
+  if (jest(TRUDNIEJ) || /\b(za|zbyt) latw\w*/.test(u)) { tempo(1); if (p.zle.length) gesciej(1); } else if (jest(LATWIEJ) || /\b(za|zbyt) trudn\w*/.test(u)) { if (p.tempo > 1) tempo(-1); if (p.zle.length && p.ile > 1) gesciej(-1); if (p.zle.length && p.serca < 5) { p.serca++; z('start', naStart(p.serca)); } if (!mowi.length) z('leci', 'Łatwiej już się nie da!'); }
   const bezPrzeszkod = /\bbez (?:\w+ )?przeszk\w*|\b(usun|wywal|wyrzuc|zabierz)\b(?: \w+)? przeszk\w*/.test(u); if (bezPrzeszkod) { if (!p.dobre.length) p.dobre = [BOHATER[p.kto].lubi]; p.zle = []; z('leci', 'Nie ma już żadnych przeszkód.'); } else if (przeszkod && /\b(wiecej|dodaj|dodac|daj|jeszcze)\b/.test(u)) gesciej(1); else if (przeszkod && /\bmniej\b/.test(u)) gesciej(-1);
   if (/\b(inn\w+|now\w+|zmien\w*) (bohater\w*)/.test(u)) { p.kto = inny(BOHATER, p.kto); z('ruch', `Teraz bohaterem jest ${BOHATER[p.kto].n}.`); } if (/\b(inn\w+|now\w+|zmien\w*) (miejsce|tlo)$/.test(u)) { p.tlo = inny(MIEJSCE, p.tlo); z('start', `Nowe miejsce: ${MIEJSCE[p.tlo].n}.`); }
-  for (const l of liczbyW(t)) { const po = t[l.do] || '', n = Math.round(l.wart); if (/^(minut|sekund|razy|raz)/.test(po) || (t.length > 1 && /^jed(na|en|no)$/.test(t[l.od]) && !SERCA.test(po) && !PUNKTY.test(po))) continue; if (/\bpredkosc\w*/.test(u)) { p.tempo = ogr(n, 1, 5); z('leci', n > 5 ? 'Najwięcej umiem pięć, więc prędkość wynosi pięć.' : `Prędkość wynosi teraz ${slownie(p.tempo)}.`); } else if (SERCA.test(po)) { p.serca = ogr(n, 1, 5); z('start', n > 5 ? 'Najwięcej mieści się pięć serduszek, więc jest pięć.' : `Serduszek na start jest teraz ${slownie(p.serca)}.`); } else if (PUNKTY.test(po) || (!po && t.length <= 5) || /^(do|az)$/.test(t[l.od - 1]) || szukaj(RZECZ, po)) { p.cel = ogr(n, 1, 30); z('petla', n > 30 ? 'Trzydzieści punktów to najwięcej, żeby gra miała koniec.' : doWygranej(p.cel)); } }
-  if (/\b(wiecej|daj|dodaj|jeszcze)\b.*\b(serc|serce|serduszek|serduszka|zyc|zycie)\b/.test(u) && !liczbyW(t).some((l) => l.wart > 1)) { if (p.serca < 5) { p.serca++; z('start', `Serduszek na start jest teraz ${slownie(p.serca)}.`); } else z('start', 'Więcej serduszek już się nie zmieści!'); return wynik(); }
+  const liczby = liczbyW(t);
+  for (const l of liczby) {
+    const po = t[l.do] || '', n = Math.round(l.wart); if (/^(minut|sekund|razy|raz)/.test(po) || (t.length > 1 && /^jed(na|en|no)$/.test(t[l.od]) && !SERCA.test(po) && !PUNKTY.test(po))) continue;
+    if (/\bpredkosc\w*/.test(u)) { p.tempo = ogr(n, 1, 5); z('leci', n > 5 ? 'Najwięcej umiem pięć, więc prędkość wynosi pięć.' : `Prędkość wynosi teraz ${slownie(p.tempo)}.`); }
+    else if (SERCA.test(po)) {
+      // „Dodaj dwa serca” zwiększa liczbę na starcie, a „ustaw dwa serca” ją zastępuje.
+      let przed = l.od - 1;
+      while (przed >= 0 && /^(mi|nam|prosze|proszę)$/.test(t[przed])) przed--;
+      const dodaj = /^(dodaj|dodac|jeszcze|wiecej)$/.test(t[przed]);
+      const razem = dodaj ? p.serca + n : n;
+      p.serca = ogr(razem, 1, 5);
+      z('start', razem > 5 ? 'Najwięcej mieści się pięć serduszek, więc jest pięć.' : naStart(p.serca));
+    } else if (PUNKTY.test(po) || (!po && t.length <= 5) || /^(do|az)$/.test(t[l.od - 1]) || szukaj(RZECZ, po)) { p.cel = ogr(n, 1, 30); z('petla', n > 30 ? 'Trzydzieści punktów to najwięcej, żeby gra miała koniec.' : doWygranej(p.cel)); }
+  }
+  if (/\b(wiecej|daj|dodaj|jeszcze)\b.*\b(serc|serce|serduszek|serduszka|zyc|zycie)\b/.test(u) && !liczby.some((l) => l.wart > 1 || SERCA.test(t[l.do]))) { if (p.serca < 5) { p.serca++; z('start', naStart(p.serca)); } else z('start', 'Więcej serduszek już się nie zmieści!'); return wynik(); }
   if (/\b(wiecej|mniej)\b(?: \w+)? punkt\w*/.test(u)) { p.cel = ogr(/\bwiecej/.test(u) ? p.cel + 5 : p.cel - 3, 2, 30); z('petla', doWygranej(p.cel)); return wynik(); }
   if (!bezPrzeszkod && /\b(usun|wywal|wyrzuc|zabierz|bez)\b/.test(u)) { const c = t.map((x) => szukaj(RZECZ, x)).find(Boolean); if (!c || !(p.zle.includes(c) || p.dobre.includes(c))) return wynik(); p.zle = p.zle.filter((x) => x !== c); p.dobre = p.dobre.filter((x) => x !== c); if (!p.dobre.length && !p.zle.length) p.dobre = [BOHATER[p.kto].lubi === c ? 'gwiazdki' : BOHATER[p.kto].lubi]; z(p.zle.length === p0.zle.length ? 'dobre' : 'zle', `Zrobione! Nie ma już takich rzeczy jak ${RZECZ[c].kilka}.`); return wynik(); }
   const r = czytajOpis(t.filter((x) => !/^(przeszk\w*|serc\w*|serdusz\w*)$/.test(x) || (/^serdusz/.test(x) && t.some((y) => LAPIE.test(y))))), kiedys = stare && { k: szukaj(BOHATER, stare), r: szukaj(RZECZ, stare) };
@@ -140,7 +154,7 @@ const oWysylaniu = (g) => { if (!g.p?.nr || !g.grane0 || g.wyslac) return ''; g.
 function poGrze(m, wynik, pkt, sek) {
   const g = stan(m), p = g.p; if (!p) return zrobGre(m); if (p.blad) return szukajBledu(m); if (m.ostatniaMinuta) return m.mow(wynik === 'wygrana' ? 'Wygrana! Super gra na koniec dnia.' : 'Fajna gra! Na dziś już wystarczy.', { zrodlo: 'gra', nastroj: 'duma', gest: 'kiwnij' });
   const mysl = wynik === 'wygrana' && g.mysl < MYSLI.length && g.grane % 2 === 1 ? ' ' + MYSLI[g.mysl++] : '', przerwa = g.grane % 5 === 0;
-  const t = wynik === 'wygrana' ? `${m.pochwala()} Wynik: ${punkty(pkt)}${sek >= 2 && sek < 100 ? `, czas: ${slownie(sek)} ${sek % 10 >= 2 && sek % 10 <= 4 && (sek < 12 || sek > 14) ? 'sekundy' : 'sekund'}` : ''}.` : wynik === 'przegrana' ? m.zWorka('gra-po', ['Serduszka się skończyły. Jeśli gra jest za trudna, można ją zmienić: na przykład zwolnić.', 'Koniec serduszek! Program można poprawić, żeby gra była w sam raz.']) : wynik === 'czas' ? 'Czas minął! Może w tej grze przyda się mniej punktów do wygranej?' : 'Gra zatrzymana. Można coś w niej zmienić.';
+  const t = wynik === 'wygrana' ? `${m.pochwala()} Wynik: ${punkty(pkt)}${sek >= 2 && sek < 100 ? `, czas: ${slownie(sek, 'k')} ${odmien(sek, ['sekunda', 'sekundy', 'sekund'])}` : ''}.` : wynik === 'przegrana' ? m.zWorka('gra-po', ['Serduszka się skończyły. Jeśli gra jest za trudna, można ją zmienić: na przykład zwolnić.', 'Koniec serduszek! Program można poprawić, żeby gra była w sam raz.']) : wynik === 'czas' ? 'Czas minął! Może w tej grze przyda się mniej punktów do wygranej?' : 'Gra zatrzymana. Można coś w niej zmienić.';
   return mow(m, t + (przerwa ? ' Zagrane już kilka razy, więc oczom przyda się przerwa.' : mysl || (wynik === 'wygrana' ? oWysylaniu(g) : '')), { nastroj: wynik === 'wygrana' ? 'duma' : 'pogoda', gest: wynik === 'wygrana' ? 'brawo' : 'kiwnij', dobrze: wynik === 'wygrana' || undefined, ekran: program(p), czeka: { typ: 'gra', krok: 'po', wybor: przerwa ? [DOSC, ZMIEN, { ...ZAGRAJ, n: 'Jeszcze raz ▶️' }] : wynik === 'przegrana' ? [powiedz('Łatwiej 🐢'), ZMIEN, DOSC] : [ZMIEN, { ...ZAGRAJ, n: 'Jeszcze raz ▶️' }, DOSC] } });
 }
 

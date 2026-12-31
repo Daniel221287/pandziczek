@@ -34,7 +34,7 @@ export function obwiednia(probki, hz, co = 10) {
   const n = Math.max(1, Math.round((hz * co) / 1000)), w = new Float32Array(Math.ceil(probki.length / n)); let max = 1e-6;
   for (let i = 0; i < w.length; i++) { let s = 0, d = Math.min(probki.length, (i + 1) * n); for (let j = i * n; j < d; j++) s += probki[j] * probki[j]; w[i] = Math.sqrt(s / Math.max(1, d - i * n)); if (w[i] > max) max = w[i]; }
   for (let i = 0; i < w.length; i++) w[i] /= max;
-  return { co, w };
+  return { co: n * 1000 / hz, w };  // np. 5 ms przy 44,1 kHz to 220,5 próbki
 }
 
 /** Kawałki mowy i przerwy w nagraniu (ms). */
@@ -46,7 +46,7 @@ export function kawalkiDzwieku({ co, w }, prog = .07, minPrzerwa = 110) {
 }
 
 /** Rozkłada kształty i słowa na osi czasu. ob = obwiednia nagrania albo null (wtedy samo tempo z ms). */
-export function osCzasu(tekst, { ms, ob = null, wizemy = null } = {}) {
+export function osCzasu(tekst, { ms, ob = null, wizemy = null, rytm = false } = {}) {
   const { el, slowa } = zTekstu(tekst), kl = [], czasy = slowa.map(() => null);
   if (!el.length) return { klatki: [[0, 'cisza']], slowa: [], ms: ms || 0 };
   const kaw = (ob && kawalkiDzwieku(ob).length ? kawalkiDzwieku(ob) : [[0, ms]]), od0 = kaw[0][0], do0 = kaw[kaw.length - 1][1];
@@ -61,6 +61,21 @@ export function osCzasu(tekst, { ms, ob = null, wizemy = null } = {}) {
   }
   let kon = null; for (const s of L) { let k = s.k + odcinek(glosu[G + 1] - glosu[s.g + 1], calosc - (s.m < 0 ? 0 : miejsca[s.m].w)); for (let x = s.g + 1; x < G; x++) k += cisza(x) / 130; for (let x = s.m + 1; x < miejsca.length; x++) if (!miejsca[x].kara) k += .7; if (!kon || k < kon.k) kon = { k, z: s }; }
   const wezly = []; for (let s = kon.z; s && s.g >= 0; s = s.z) wezly.unshift(s);
+  // Przy liczeniu „Raz, dwa…” każde krótkie słowo może trwać dłużej,
+  // niż wynika z liczby liter. Gdy wszystkie znaki mają wyraźne odpowiedniki
+  // w dźwięku, dopasuj je po kolei zamiast pomijać pierwszy liczebnik.
+  if (rytm && ob) {
+    const znaki = miejsca.flatMap((p, m) => p.kara ? [] : [m]);
+    const cisze = kawalkiDzwieku(ob, .012, 190).slice(1);
+    if (znaki.length >= 2 && cisze.length === znaki.length && !znaki.every(m => wezly.some(w => w.m === m))) {
+      const oddechy = cisze.map(([t], i) => ({
+        m: znaki[i], g: kaw.findIndex(([a, b], j) => j > 0 && a >= t - 30 && b >= t) - 1
+      }));
+      if (oddechy.every(({ g }, i) => g >= 0 && (!i || g > oddechy[i - 1].g))) {
+        wezly.splice(0, wezly.length, ...oddechy);
+      }
+    }
+  }
   let poprz = { i: 0, t: od0 };
   for (const s of [...wezly, null]) {
     const doI = s ? miejsca[s.m].i : el.length, doT = s ? kaw[s.g][1] : do0, g = el.slice(poprz.i, doI), razem = g.reduce((x, e) => x + (e.pauza ? 0 : e.w), 0) || 1; let t = poprz.t;

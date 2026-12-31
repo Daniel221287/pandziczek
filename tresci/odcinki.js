@@ -20,8 +20,8 @@ export const ODCINKI = [
 ];
 
 export const O_ODCINKACH = { w: ['odcin|filmik|=film|bajk+twoj|youtub|tiktok|kanal|masz|ostatni|ulubion', 'twoj+odcin|filmik|kanal'], n: 'radosc',
-  t: 'Mam już kilka filmików! Robiłem w nich bambusową choinkę, lepiłem pierogi, jeździłem na zakupy i zaplątałem się w światełka.', p: 'O którym ci opowiedzieć?',
-  wybor: ['Pierogi 🥟', 'Zakupy 🛒', 'Światełka ✨'] };
+  t: 'Bambusowa choinka, pierogi, zakupy i splątane światełka!', p: 'O którym filmiku ci opowiedzieć?',
+  wybor: ['Bambusowa choinka 🎄', 'Pierogi 🥟', 'Zakupy 🛒', 'Światełka ✨'] };
 
 // Quiz: pytania tylko o rzeczy potwierdzone na kadrach.
 export const QUIZ_ODCINKI = [

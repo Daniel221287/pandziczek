@@ -1,4 +1,5 @@
 // Ekran dziecka: Pandziczek, brzuszek do rozmowy, dymek, zabawy i wejście dla dorosłego.
+import { KADRY } from './tresci/poznanie.js';
 import { Pandziczek } from './postac.js';
 import { Glos } from './glos.js';
 import { wlasnyGlos } from './glos-telefon.js';
@@ -7,6 +8,10 @@ import { Mikrofon } from './mikrofon.js';
 import { Dom, Sam, api, rozgrzej, swieta } from './polaczenie.js';
 import { IKONY, dzialyDla } from './ikony.js';
 import { ZNAK, obrazek, ozdob, wczytajObrazki } from './obrazki3d.js';
+import { bezEkranu } from './zabawa-bez-ekranu.js';
+import { dodajRazem } from './zabawa-dom.js';
+import { pokazScene } from './zabawa-scena.js';
+import { pokazKwiat } from './zabawa-oddech.js';
 import { grupa } from './wspolne/dzieci.js';
 import { dopiszGre, graZAdresu } from './wspolne/przepis.js';
 import { zTekstu } from './usta.js';
@@ -23,6 +28,7 @@ import { NOWOSCI, PODPIS_WERSJI, WERSJA } from './wersja.js';
 import { bambus } from './bambus.js';
 import { wiersz, figura } from './figury.js';
 import { hura, serduszka, wybrane } from './radosc.js';
+import * as film from './bajka-film.js';
 
 const $ = (id) => document.getElementById(id), spij = (ms) => new Promise((r) => setTimeout(r, ms));
 export const el = (znacznik, wlasnosci = {}, ...dzieci) => { const e = Object.assign(document.createElement(znacznik), wlasnosci); e.append(...dzieci); return e; };
@@ -32,7 +38,10 @@ const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navi
 export const nazwaUrzadzenia = () => { const t = IOS || /Android/.test(navigator.userAgent), m = Math.min(screen.width, screen.height); return t ? (m >= 600 ? 'Tablet' : 'Telefon') : 'Komputer'; };
 
 const S = { stan: 'laduje', nr: 0, obudzony: false, pol: null, postac: null, abort: null, minuta: false, slowa: [], uzycia: 0, bezMikrofonu: false, zabawy: {}, bezOdp: 0, bledy: [], gry: [] };
-const glos = new Glos({ usta: (k, s) => S.postac?.usta(k, s), slowo: podswietl }), mikrofon = new Mikrofon();
+const glos = new Glos({ usta: (k, s, slychac = true) => {
+  if (S.polana) S.polanaUsta?.(slychac ? s : 0);
+  else S.postac?.usta(slychac ? k : 'cisza', slychac ? s : 0);
+}, slowo: podswietl }), mikrofon = new Mikrofon();
 const spokojnie = () => ust().spokojnie || malyRuch(), malyRuch = () => matchMedia('(prefers-reduced-motion: reduce)').matches, ust = () => S.pol.stan.ust, poNiem = () => S.pol?.stan?.ust?.jezyk === 'de', maMikrofon = () => !S.bezMikrofonu && Mikrofon.mozliwy() && S.pol.maSluch();
 
 // ------------------------------------------------------------------ wygląd stanu
@@ -46,7 +55,7 @@ function ustaw(stan) {
   for (const id of ['zabawy', 'pisz']) { const s = $(id).lastElementChild, t = s.firstChild.textContent, de = poNiem() && NA_EKRANIE_DE[t]; if (!!s.querySelector('small') !== !!de) s.replaceChildren(t, ...(de ? [el('small', { lang: 'de', textContent: de })] : [])); }
   podpis(stan === 'slucha' ? 'Słucham cię!' : stan !== 'czeka' ? '' : bez ? 'Wybierz zabawę' : S.uzycia < 3 || S.zachec ? (innerWidth < 560 ? 'Dotknij i mów' : 'Dotknij brzuszka i mów') : '');
   if (stan !== 'slucha') document.body.style.removeProperty('--poziom');
-  if (cisza) { for (const id of ['dymek', 'wybor', 'pisanie']) $(id).hidden = true; schowajPolke(); }
+  stanLekcji(); if (cisza) { for (const id of ['dymek', 'wybor', 'pisanie']) $(id).hidden = true; schowajPolke(); }
   uloz();
 }
 const podpis = (t) => { const de = poNiem() && NA_EKRANIE_DE[t]; $('podpis').replaceChildren(t, ...(de ? [el('small', { lang: 'de', textContent: de })] : [])); srodekPodpisu(); };
@@ -58,8 +67,11 @@ function srodekPodpisu() {
 }
 function podswietl(i) { if (i === S.slowo) return; S.slowa[S.slowo]?.classList.remove('teraz'); S.slowo = i; S.slowa[i]?.classList.add('teraz'); }
 
+/** Zabawa na cały ekran, w której Pandziczek dalej mówi: „Droga Pandziczka” albo lekcja przy stole. Jego słowa i przyciski są wtedy na niej. */
+const plansza = () => (S.droga?.otwarta ? S.droga : S.lekcja?.otwarta ? S.lekcja : null);
 function pokazTekst(t, jezyk = 'pl') {
-  const widac = naEkran(t), { slowa } = zTekstu(widac), D = S.droga?.otwarta && S.droga, p = D ? D.tekst : $('tekst'); p.textContent = ''; p.lang = jezyk; S.slowa = []; S.slowo = -1; let i = 0;
+  film.zdanie(t, S.maDzwiek);
+  const widac = naEkran(t), { slowa } = zTekstu(widac), D = plansza(), p = D ? D.tekst : $('tekst'); p.textContent = ''; p.lang = jezyk; S.slowa = []; S.slowo = -1; let i = 0;
   for (const s of slowa) { if (s.od > i) p.append(widac.slice(i, s.od)); const b = el('b', { textContent: widac.slice(s.od, s.do) }); p.append(b); S.slowa.push(b); i = s.do; } p.append(widac.slice(i));
   p.hidden = !ust().napisy; if (!glos.ctx || !S.maDzwiek) (D ? D.mowione : $('czytnik')).textContent = widac; if (D) D.mowi(); else dymek();
 }
@@ -103,7 +115,20 @@ function pokazObraz(o) {
 }
 /** To, co w dymku nad tekstem: globus, flaga, porównanie, obrazek, kartki z kalendarza, tablica albo pieczątki. */
 function pokazEkran(o) {
-  const e = o.ekran || {}; if (e.typ === 'droga') return pokazDroge(o); if (o.zrodlo !== 'zegar') bezDrogi(); if (OBRAZ.test(e.typ)) return pokazObraz(o); bezObrazu(); if (e.typ === 'gra') zagraj(e.p);
+  film.pokaz(o, spokojnie());
+  const e = o.ekran || {}; if (e.typ === 'droga') return pokazDroge(o); if (e.typ === 'lekcja') return pokazLekcje(o); if (o.zrodlo !== 'zegar') bezDrogi(); if (OBRAZ.test(e.typ)) return pokazObraz(o); bezObrazu(); if (e.typ === 'gra') zagraj(e.p);
+  if (e.typ === 'scenka') { pokazScene($('rysunek'), e.kadr, spokojnie()); return dymek(); }
+  if (S.poznaje && (o.kadr || o.opis)) {
+    const r = $('rysunek');
+    const ilustracja = S.kadry?.get(o.kadr);
+    if (ilustracja) {
+      if (r.firstChild !== ilustracja) r.replaceChildren(ilustracja);
+      r.className = 'probka';
+    } else {
+      r.className = 'wskazowka'; r.textContent = o.opis;
+    }
+    r.hidden = false; dymek(); return;
+  }
   if (e.typ === 'kalendarz') pokazKartki(e.wpisy); else if (e.typ === 'tablica') pokazTablice(e.wiersze, e.numery); else if (e.typ === 'figura') pokazFigure(e); else if (e.typ === 'pieczatki') pokazPieczatki(e.lista);
   else { pokazRysunek(e.typ === 'pamiec' && !e.ms ? e.obrazki : o.obrazek); if (e.typ === 'obrazek') { $('rysunek').classList.add('wielki'); dymek(); } }
 }
@@ -115,26 +140,37 @@ const wczytajDroge = () => (S.zDroga ||= import('./droga.js').then(async ({ Drog
 function pokazDroge(o) {
   const nr = S.nr, wloz = () => {
     if (!S.droga || nr !== S.nr || S.stan === 'spi') return; const D = S.droga, nowa = !D.otwarta; if (nowa) S.postac?.stop(); D.pokaz(o.ekran, { spokoj: spokojnie(), wariant: S.wariant, wiek: ust().wiek, tlum: poNiem() }); if (!nowa) return;
-    for (const x of ['tekst', 'tlum']) { D[x].replaceChildren(...$(x).childNodes); D[x].hidden = $(x).hidden; } D.mowi(); $('tlum').hidden = $('uslyszane').hidden = true; dymek();      // pierwsze zdanie zaczęło się jeszcze przed otwarciem planszy
+    slowaNaPlansze(D);
   }; if (S.droga) wloz(); else wczytajDroge().then(wloz);
 }
-function bezDrogi() { if (S.droga?.otwarta) { S.droga.zamknij(); if (!document.hidden) S.postac?.start(); } }
+/** Pierwsze zdanie zaczęło się jeszcze przed otwarciem planszy, więc przechodzi na nią razem z podświetlonym słowem. */
+function slowaNaPlansze(D) { for (const x of ['tekst', 'tlum']) { D[x].replaceChildren(...$(x).childNodes); D[x].hidden = $(x).hidden; } D.mowi(); $('tlum').hidden = $('uslyszane').hidden = true; dymek(); }
+/** Lekcja: Pandziczek siada za stołem i tłumaczy. To ten sam, mówiący Pandziczek, więc jego płótno działa dalej, tylko w innym miejscu. */
+const wczytajLekcje = () => (S.zLekcja ||= import('./lekcja.js').then(async ({ Lekcja, gotowa }) => { await gotowa(); S.lekcja = new Lekcja({ zdarzenie: (nazwa) => { glos.odblokuj(); if (!S.lekcja.otwarta) uloz(); zapytaj({ co: 'zabawa', nazwa }); }, mow: () => $('brzuch').click(), ulozono: () => uloz(), dzwiek: { punkt: (n) => glos.punkt(n), puk: () => glos.puk() } }); }).catch(() => { S.zLekcja = null; }));
+function pokazLekcje(o) {
+  const nr = S.nr, wloz = () => {
+    if (!S.lekcja || nr !== S.nr || S.stan === 'spi') return; if (S.droga?.otwarta) bezDrogi(); const L = S.lekcja, nowa = !L.otwarta; if (nowa) { bezObrazu(); $('rysunek').hidden = true; S.postac?.stopRuch(); } L.pokaz(o.ekran, { spokoj: spokojnie() }); stanLekcji(); if (nowa) { slowaNaPlansze(L); uloz(); }
+  }; if (S.lekcja) wloz(); else wczytajLekcje().then(wloz);
+}
+const stanLekcji = () => { if (S.lekcja?.otwarta) S.lekcja.stan(S.stan, IKONY[BRZUCH[S.stan]?.[0]] || '', maMikrofon()); };
+function bezDrogi() { if (S.droga?.otwarta) { S.droga.zamknij(); if (!document.hidden) S.postac?.start(); } if (S.lekcja?.otwarta) { S.lekcja.zamknij(); uloz(); } }
 const dymek = () => { $('dymek').hidden = S.stan === 'spi' || ($('rysunek').hidden && ($('tekst').hidden || !$('tekst').textContent)); uloz(); };
 /** To samo po niemiecku, małymi literami pod zdaniem Pandziczka. */
-function pokazTlum(t, jezyk = 'de') { const D = S.droga?.otwarta && S.droga, p = D ? D.tlum : $('tlum'); p.textContent = t || ''; p.lang = jezyk; p.hidden = !t; if (D) D.mowi(); }
+function pokazTlum(t, jezyk = 'de') { const D = plansza(), p = D ? D.tlum : $('tlum'); p.textContent = t || ''; p.lang = jezyk; p.hidden = !t; if (D) D.mowi(); }
 function wyczysc({ zostawObraz = false } = {}) {
-  if (S.droga?.otwarta) return S.droga.wybor(null);                                                    // słowa zostają na planszy, dopóki nie przyjdą następne
+  if (!zostawObraz) film.zamknij();
+  if (plansza()) return plansza().wybor(null);                                                    // słowa zostają na planszy, dopóki nie przyjdą następne
   $('tekst').textContent = ''; pokazTlum(''); $('uslyszane').hidden = true; if (zostawObraz && S.wObrazie?.gotowy) { S.slowa = []; $('wybor').hidden = true; document.body.classList.remove('ma-wybor'); return; }      // globus czeka na następne zdanie, zamiast znikać i wracać
   bezObrazu(); $('rysunek').hidden = true; $('wybor').hidden = true; $('wybor').textContent = ''; document.body.classList.remove('ma-wybor'); $('dymek').hidden = true; S.slowa = [];
 }
 
 function pokazWybor(lista, klik = null, tlum = null) {
-  if (S.droga?.otwarta) return S.droga.wybor(lista, klik || ((i) => zapytaj({ wybor: i }, { zostawObraz: true })), tlum); const w = $('wybor'); w.textContent = ''; w.hidden = !lista?.length; document.body.classList.toggle('ma-wybor', !w.hidden); if (w.hidden) return uloz();
+  if (plansza()) return plansza().wybor(lista, klik || ((i) => zapytaj({ wybor: i }, { zostawObraz: true })), tlum); const w = $('wybor'); w.textContent = ''; w.hidden = !lista?.length; document.body.classList.toggle('ma-wybor', !w.hidden); if (w.hidden) return uloz();
   let same = 0; klik ||= (i) => zapytaj({ wybor: i }, { zostawObraz: true }); w.lang = 'pl';
   lista.forEach((n, i) => {
     const znaki = n.match(ZNAK) || [], slowo = n.replace(ZNAK, '').replace(/\s+/g, ' ').trim(); if (!slowo || /^.{1,2}$/u.test(slowo)) same++;
     const b = el('button', { type: 'button', className: ['kaf', lista.length === 2 && /^(tak|prawda)\b/i.test(slowo) ? 'tak' : /^(nie|fałsz)(?![\p{L}\p{N}])/iu.test(slowo) ? 'nie' : /^(wystarczy|dość|pomiń|koniec)/i.test(slowo) ? 'dosc' : ''].join(' ').trim() }, ...(znaki.length ? [ozdob(el('span', { className: 'znak', textContent: znaki.join('') }))] : []), ...(slowo ? [tlum?.[i] ? el('span', {}, el('span', { textContent: slowo }), el('small', { lang: 'de', textContent: tlum[i] })) : el('span', { textContent: slowo })] : []));
-    b.addEventListener('click', () => { glos.odblokuj(); if (!spokojnie()) { glos.puk(); wybrane(b); } klik(i); }); w.append(b);
+    b.addEventListener('click', () => { glos.odblokuj(); if (!spokojnie()) { glos.puk(); if (!S.poznaje) wybrane(b); } klik(i); }); w.append(b);
   });
   w.className = [...(same === lista.length ? ['znaki'] : [lista.length > 2 ? 'trzy' : '', tlum?.some((t) => t?.length > 16) ? 'zdania' : '']), lista.some((n) => BARWA.test(n)) ? 'bezbarw' : ''].join(' ').trim(); w.dataset.klucz = lista.join('|') + (tlum || ''); uloz();
 }
@@ -156,6 +192,8 @@ function uloz() {
   // najpierw klasa układu, bo od niej zależą rozmiary przycisków. „ciasno”: telefon leży na boku, a w dymku jest tablica, pieczątki albo obraz
   const ciasno = poziom && h < 460 && (!!S.wObrazie || (!$('rysunek').hidden && /tablica|pieczatki|obraz/.test($('rysunek').className))), obraz = S.wObrazie?.gotowy && !$('rysunek').hidden; document.body.classList.toggle('poziom', poziom); document.body.classList.toggle('ciasno', ciasno); document.body.classList.toggle('pisze', !$('pisanie').hidden); document.body.classList.toggle('rysuje', !!S.wObrazie && RYSUJE.test(S.wObrazie.e.typ));
   const pasek = Math.max($('zegar').offsetTop + 44, $('dorosly').offsetTop + $('dorosly').offsetHeight) + 8, dol = h < 460 ? 8 : 14, jestW = !wyb.hidden, spi = S.stan === 'spi' || S.stan === 'laduje', pisze = !$('pisanie').hidden;
+  if (S.lekcja?.otwarta) return void S.lekcja.uklad({ P, w, h });
+  if (film.uklad({ P, w, h, poziom, pasek, pisze, px, dopasujTekst, dopasujWybor })) return;
   const maluje = obraz && S.wObrazie.e.typ === 'kolorowanka', kol = poziom ? Math.max(w * (ciasno ? (maluje ? .65 : obraz && S.wObrazie.e.typ === 'farby' ? .6 : .5) : maluje ? .44 : .4), Math.min(300, w * .5)) : 0;            // kolorowanka jest najważniejsza na ekranie, więc dostaje więcej miejsca
   if (jestW) { const ww = poziom ? kol - 20 : w < 700 ? w - 16 : Math.min(w - 2 * (Math.max(84, Math.min(122, w * .11)) + 30), 820); px('--ww', ww); dopasujWybor(ww, (h - pasek) * (ciasno ? .3 : poziom ? .56 : wyb.classList.contains('zdania') ? .4 : h < 500 ? .18 : .26)); if (S.wObrazie) S.wObrazie.wyborH = wyb.offsetHeight; }
   const stan = (gora) => P.uklad(poziom ? { gora: Math.min(24, h * .03), dol: 0, lewo: w > 700 ? 40 : 30, prawo: kol } : { gora, dol: 0, lewo: 0, prawo: 0 }); stan(pasek + Math.min(h * .25, 330));
@@ -217,18 +255,39 @@ function zegar() {
 // ------------------------------------------------------------------ mówienie
 
 /** Mówi jedną porcję tekstu; głos następnej w tym czasie już się robi. */
-async function porcja(p, nr, nast) {
+async function porcja(p, nr, nast, podpis = null, od = 0, rytm = {}) {
   if (document.hidden) { await new Promise((r) => document.addEventListener('visibilitychange', r, { once: true })); if (nr !== S.nr) return false; }      // schowana aplikacja nie mówi: zdanie czeka na powrót
   const dane = p.g ? await (p.dane ||= S.pol.glos(p.g)) : null; if (nr !== S.nr) return false; if (nast?.g) nast.dane ||= S.pol.glos(nast.g);
-  S.maDzwiek = !!dane || glos.maTablet(); if (S.stan !== 'mowi') ustaw('mowi'); if (S.wObrazie && !S.wObrazie.teksty.includes(naEkran(p.t))) { S.wObrazie.teksty.push(naEkran(p.t)); S.wObrazie.klucz = ''; } pokazTekst(p.t);      // zdania z modelu przychodzą po kolei, więc miejsce pod obrazem rośnie razem z nimi
-  return glos.powiedz(p.t, dane, { ton: ust().ton, tempo: ust().tempo });
+  S.maDzwiek = !!dane || glos.maTablet(); if (S.stan !== 'mowi') ustaw('mowi'); if (S.wObrazie && !S.wObrazie.teksty.includes(naEkran(p.t))) { S.wObrazie.teksty.push(naEkran(p.t)); S.wObrazie.klucz = ''; } if (!podpis) pokazTekst(p.t);      // zdania z modelu przychodzą po kolei, więc miejsce pod obrazem rośnie razem z nimi
+  if (od) S.slowa = podpis.slice(od); // Podświetlanie zaczyna od pierwszego słowa bieżącego fragmentu.
+  return glos.powiedz(p.t, dane, { ton: ust().ton, tempo: ust().tempo, ...rytm });
 }
 async function odegraj(odp, nr) {
-  let ost = odp; while (ost?.potem) ost = ost.potem; S.reszta = ost;                             // przerwane pytanie i tak pokaże swoje klawisze (przerwij)
+  S.kartyPamieci = odp.ekran?.typ === 'pamiec' && odp.ekran.ms ? odp.ekran.obrazki : null;
+  let pilne = false;
+  for (let o = odp; o; o = o.potem) {
+    if (o.powazne || o.telefon || o.zrodlo === 'straznik') pilne = true;
+    S.reszta = o; // przerwane pytanie i tak pokaże swoje klawisze (przerwij)
+  }
   for (let o = odp; o && nr === S.nr; o = o.potem) {
     S.postac.nastroj(o.nastroj || 'pogoda'); if (o.gest) S.postac.gest(o.gest); pokazEkran(o); if (o.dobrze && o === odp && !o.powazne && !spokojnie()) { const g = S.postac.glowaEkran?.(); glos.hura(); if (g) hura(g); }
     const l = o.czesci ? [] : o.porcje, pod = o.tlum ? podpisDoPorcji(o.tlum.t, l.map((p) => p.t)) : [];
-    for (let i = 0; i < l.length; i++) { pokazTlum(pod[i], o.tlum?.j); if (!(await porcja(l[i], nr, l[i + 1] || o.potem?.porcje?.[0]))) return; }
+    // W pokazie pytanie zostaje pod obrazkiem, nawet gdy głos dzieli je na dwa nagrania.
+    let podpis = null;
+    if (S.poznaje && l.length) {
+      // Tekst pojawia się razem z wyborem, nawet jeśli dźwięk jest jeszcze w drodze.
+      S.maDzwiek = !!l[0].g || glos.maTablet();
+      pokazTekst(l.map((p) => p.t).join(' '));
+      podpis = S.slowa;
+    }
+    for (let i = 0, od = 0; i < l.length; i++) {
+      pokazTlum(pod[i], o.tlum?.j);
+      const nast = l[i + 1] || o.potem?.porcje?.[0];
+      const dalej = !!nast && (!S.poznaje || !!l[i + 1]); // przed puentą pokaz ma już własną pauzę
+      if (!(await porcja(l[i], nr, nast, podpis, od, { pilne, dalej }))) return;
+      if (podpis) od += zTekstu(naEkran(l[i].t)).slowa.length;
+    }
+    if (S.poznaje && o.potem && nr === S.nr) await spij(1100); // chwila na puentę przed informacją dla rodzica
     if (o.powazne && o.tlum && (o.tlum.porcje || glos.maJezyk(o.tlum.j))) {                                              // przy ważnej sprawie dziecko słyszy to też w swoim języku
       for (const p of o.tlum.porcje || porcje(o.tlum.t).map((t) => ({ t }))) { const dane = p.g ? await S.pol.glos(p.g) : null; if (nr !== S.nr) return; pokazTlum(null); pokazTekst(p.t, o.tlum.j); if (!(await glos.powiedzPo(o.tlum.j, p.t, { ton: ust().ton, tempo: ust().tempo, dane }))) break; }      // co słychać, to widać
       if (nr !== S.nr) return; pokazTlum(o.tlum.t, o.tlum.j); pokazTekst(l.at(-1).t);
@@ -240,16 +299,16 @@ async function odegraj(odp, nr) {
   }
 }
 async function oddech(e, nr) {
-  const faza = async (p, od, doo, ms) => { pokazTekst(p.t); const g = p.g ? await (p.dane ||= S.pol.glos(p.g)) : null; glos.powiedz(p.t, g, { ton: ust().ton, tempo: .9 }); const t0 = performance.now(); for (;;) { const t = (performance.now() - t0) / ms; if (t >= 1 || nr !== S.nr) return; S.postac.oddychaj(od + (doo - od) * (.5 - .5 * Math.cos(Math.PI * t))); await new Promise(requestAnimationFrame); } };
+  const faza = async (p, od, doo, ms) => { pokazKwiat($('rysunek'), doo > od, ms, spokojnie()); pokazTekst(p.t); const g = p.g ? await (p.dane ||= S.pol.glos(p.g)) : null; glos.powiedz(p.t, g, { ton: ust().ton, tempo: .9 }); const t0 = performance.now(); for (;;) { const t = (performance.now() - t0) / ms; if (t >= 1 || nr !== S.nr) return; S.postac.oddychaj(od + (doo - od) * (.5 - .5 * Math.cos(Math.PI * t))); await new Promise(requestAnimationFrame); } };
   for (let i = 0; i < e.cykle && nr === S.nr; i++) { await faza(e.mow[0], i ? -.4 : 0, 1, e.wdech); if (nr === S.nr) await faza(e.mow[1], 1, -.4, e.wydech); }
   S.postac.oddychaj(null);
 }
 
 /** Gdy myślenie trwa dłużej, Pandziczek podpiera pyszczek łapką. Pierwsze słowo odpowiedzi od razu to przerywa. */
-function namysl(nr) { setTimeout(() => { if (nr === S.nr && S.stan === 'mysli' && !S.droga?.otwarta) S.postac.ruch('mysli'); }, 900); }
+function namysl(nr) { setTimeout(() => { if (nr === S.nr && S.stan === 'mysli' && !plansza()) S.postac.ruch('mysli'); }, 900); }
 /** Po odpowiedzi, kiedy pyszczek już odpoczywa: radość po dobrej odpowiedzi (co trzeci raz) i łapka w stronę obrazka (co czwarty raz). Każde dotknięcie to przerywa. */
 function ruchPo(odp) {
-  if (!odp || odp.powazne || odp.ruch || odp.koniec || S.droga?.otwarta) return; const co = odp.gest === 'brawo' ? 'radosc' : (S.wObrazie && !RYSUJE.test(S.wObrazie.e.typ)) || odp.ekran?.typ === 'obrazek' ? 'pokazuje' : null; if (!co || !S.postac.maRuch(co)) return;
+  if (!odp || odp.powazne || odp.ruch || odp.koniec || plansza()) return; const co = odp.gest === 'brawo' ? 'radosc' : (S.wObrazie && !RYSUJE.test(S.wObrazie.e.typ)) || odp.ekran?.typ === 'obrazek' ? 'pokazuje' : null; if (!co || !S.postac.maRuch(co)) return;
   const n = (S.ruchy ||= {}); n[co] = (n[co] || 0) + 1; if (n[co] % (co === 'radosc' ? 3 : 4) === 1) S.postac.ruch(co);
 }
 /** Po „pa, pa!” Pandziczek odchodzi w głąb pokoju, macha i dopiero zasypia. */
@@ -262,11 +321,23 @@ class Kolejka {
 
 // ------------------------------------------------------------------ rozmowa
 
-function nowaTura({ zostaw = false, zostawObraz = false } = {}) { S.nr++; S.reszta = null; S.abort?.abort(); S.abort = null; glos.stop(); S.pol?.cisza?.(); mikrofon.przerwij(); if (S.gra?.otwarta) { S.gra.zamknij(); S.postac.start(); } dorosly.zgoda(null); S.postac.oddychaj(null); if (!zostaw) wyczysc({ zostawObraz }); return S.nr; }
+const bez = bezEkranu({ S, zapytaj, pokazWybor, pokazTekst, sluchaj, maMikrofon, przerwij });
+function nowaTura({ zostaw = false, zostawObraz = false, dane, sluch } = {}) { bez.tura(dane, sluch); zamknijPolane(); S.nr++; S.reszta = null; S.abort?.abort(); S.abort = null; glos.stop(); S.pol?.cisza?.(); mikrofon.przerwij(); if (S.gra?.otwarta) { S.gra.zamknij(); S.postac.start(); } dorosly.zgoda(null); S.postac.oddychaj(null); if (!zostaw) wyczysc({ zostawObraz }); return S.nr; }
 function przerwij() {
+  const karty = S.stan === 'mowi' && S.reszta?.ekran?.typ === 'pamiec' && S.kartyPamieci;
   const praca = S.stan === 'mysli', mowil = S.stan === 'mowi', r = mowil && S.reszta; nowaTura({ zostaw: mowil }); if (praca) S.pol.przerwij(); podswietl(-1);
   if (mowil && S.obudzony && S.pol.stan.stan !== 'aktywna') return zasnij();      // przerwane pożegnanie: zabawa i tak się skończyła
-  ustaw('czeka'); if (r?.wybor && r.porcje?.length) { pokazTekst(r.porcje.at(-1).t); pokazWybor(r.wybor, null, r.wyborTlum); }
+  ustaw('czeka');
+  if (!r?.wybor || !r.porcje?.length) return;
+  const pytanie = () => { film.pokaz(r, spokojnie()); pokazTekst(r.porcje.at(-1).t); pokazWybor(r.wybor, null, r.wyborTlum); };
+  if (!karty) return pytanie();
+  // W Pamięci przerwanie słów nie może ominąć oglądania kart ani zostawić pełnej talii przy pytaniu.
+  const schowajJedna = () => { pokazEkran(r); pytanie(); };
+  if (!$('rysunek').querySelector('.karty')) {
+    pokazRysunek(karty);
+    pokazWybor(['Dalej'], schowajJedna, poNiem() ? ['Weiter'] : null);
+  } else schowajJedna();
+  return true;
 }
 
 /** Dorosły otwiera swoje okno zaraz po poważnej sprawie: słowa dziecka i odpowiedź znikają z ekranu, a Pandziczek milknie. Dorosły widzi tylko znak. */
@@ -274,9 +345,9 @@ function schowajPowazne() { if (!S.powazne) return; S.powazne = false; nowaTura(
 
 export async function zapytaj(dane, { uslyszane = '', czasy = null, zostawObraz = false } = {}) {
   rodzic.przerwane();
-  const nr = nowaTura({ zostawObraz }), kol = new Kolejka(), abort = (S.abort = new AbortController()), t0 = (S.turaOd = performance.now()); let final = null, blad = null, zagaj = 0, dzwiek = 0;
-  if (dane.co === 'zabawa' && !/^droga:(po|pomoc|koniec)/.test(dane.nazwa)) { const z = dane.nazwa.split(':')[0]; S.zabawy[z] = (S.zabawy[z] || 0) + 1; }                       // same nazwy zabaw, do opinii testera; znikają razem ze stroną
-  S.powazne = false; ustaw('mysli'); namysl(nr); if (uslyszane) { $('uslyszane').textContent = uslyszane; $('uslyszane').hidden = false; }
+  const nr = nowaTura({ zostawObraz, dane }), kol = new Kolejka(), abort = (S.abort = new AbortController()), t0 = (S.turaOd = performance.now()); let final = null, blad = null, zagaj = 0, dzwiek = 0;
+  if (dane.co === 'zabawa' && !/^(droga|lekcja):(po|pomoc|licz|koniec)/.test(dane.nazwa)) { const z = dane.nazwa.split(':')[0]; S.zabawy[z] = (S.zabawy[z] || 0) + 1; }                       // same nazwy zabaw, do opinii testera; znikają razem ze stroną
+  S.powazne = false; ustaw('mysli'); namysl(nr); if (uslyszane) { S.postac.gest('uslyszal'); $('uslyszane').textContent = uslyszane; $('uslyszane').hidden = false; }
   const mowienie = (async () => { for await (const f of kol) { if (nr !== S.nr) return; await f(); } })();
   const zagajenie = (o, ms) => { clearTimeout(zagaj); zagaj = setTimeout(() => kol.daj(async () => { if (final) return; S.postac.gest('glowka'); const pod = o.tlum ? podpisDoPorcji(o.tlum.t, o.porcje.map((p) => p.t)) : []; for (const [i, p] of o.porcje.entries()) { if (nr === S.nr) pokazTlum(pod[i], o.tlum?.j); await porcja(p, nr); } if (nr === S.nr) pokazTlum(null); if (nr === S.nr && !final) { S.postac.stan('mysli'); ustaw('mysli'); } }), ms); };
   glos.zaczeto = () => { if (!dzwiek && nr === S.nr) { dzwiek = performance.now(); if (czasy) S.pol.pomiar({ sluchMs: czasy.sluchMs, odpMs: final?.czasy?.razemMs ?? 0, glosMs: dzwiek - (S.odpO || t0), razemMs: dzwiek - czasy.od }); } };
@@ -301,7 +372,7 @@ async function poTurze(odp) {
   if (S.zachec && !maMikrofon()) pisanie(true);                                                       // bez mikrofonu dziecko pisze, więc pole czeka gotowe
   if (!S.trzymaj) setTimeout(() => { if (nr === S.nr) S.postac.nastroj('pogoda'); }, 2500);
   if (S.minuta) { S.minuta = false; return zapytaj({ co: 'minuta' }); }
-  if (rodzic.poTurze()) return;
+  if (rodzic.poTurze() || bez.poTurze(odp)) return;
   if (ust().sluchaDalej && maMikrofon() && odp && !odp.powazne && !S.droga?.otwarta) { await spij(350); if (nr === S.nr && S.stan === 'czeka') sluchaj({ cicho: true }); return; }
   ruchPo(odp);
 }
@@ -309,7 +380,7 @@ async function poTurze(odp) {
 async function dopowiedz(tekst, nastroj = 'zdziwienie', gest = 'sluchawki') { const nr = nowaTura(); const de = poNiem() && podpisDE(tekst); await odegraj({ nastroj, gest, porcje: [{ t: tekst }], ...(de ? { tlum: { j: 'de', t: de } } : {}) }, nr); if (nr === S.nr) poTurze(null); }
 
 async function sluchaj({ cicho = false } = {}) {
-  const nr = nowaTura({ zostaw: true }), maly = ust().wiek <= 5; if ($('wybor').hidden) wyczysc({ zostawObraz: true }); schowajPolke(); ustaw('slucha'); let w;
+  const nr = nowaTura({ zostaw: true, sluch: true }), maly = ust().wiek <= 5; if ($('wybor').hidden) wyczysc({ zostawObraz: true }); schowajPolke(); ustaw('slucha'); let w;
   try { w = await mikrofon.sluchaj({ cisza: maly ? 1600 : 1300, brak: cicho ? 4000 : 7000, otwarty: () => glos.plim(true), poziom: (p) => document.body.style.setProperty('--poziom', p.toFixed(3)) }); }
   catch (e) { if (nr !== S.nr) return; S.bezMikrofonu = true; wstazka(e.name === 'NotAllowedError' ? 'Mikrofon jest zablokowany. Dorosły może go włączyć w ustawieniach tej strony.' : 'Nie widzę mikrofonu w tym urządzeniu.', 12000); return dopowiedz('Ojej, moje uszka nic nie słyszą! Wybierz zabawę na półeczce.'); }
   if (nr !== S.nr) return; if (w.powod === 'przerwane') return ustaw('czeka');
@@ -323,15 +394,38 @@ async function sluchaj({ cicho = false } = {}) {
 // ------------------------------------------------------------------ pierwsze spotkanie
 
 const pierwszyRaz = () => S.pol.stan.dzieci === 0 && !S.pol.stan.znaDom && S.pol.stan.stan !== 'aktywna';
-const poznaje = (tak) => { S.poznaje = tak; document.body.classList.toggle('poznaje', tak); };
+function poznaje(tak) {
+  S.poznaje = tak; document.body.classList.toggle('poznaje', tak);
+  // W czasie machania przygotuj obie odpowiedzi. Nie wstrzymuj wejścia dla wolnego łącza.
+  S.kadry = tak ? new Map(Object.entries(KADRY).map(([k, alt]) => {
+    const img = el('img', { src: 'obrazy/powitanie/' + k + '.webp', alt });
+    img.decode().catch(() => {});
+    return [k, img];
+  })) : null;
+}
 /** Pierwsze „dzień dobry” jest dla dorosłych: Pandziczek mówi, kim jest i na co uważać, a potem pyta o dziecko. */
 async function poznanie() {
-  const kroki = await S.pol.przedstawienie().catch(() => null); if (!kroki) return dorosly.otworz();
+  const kroki = await S.pol.przedstawienie().catch(() => null); if (!kroki?.[2]?.drugi) return dorosly.otworz();
   poznaje(true); czuwaj(true); $('cisza').hidden = true; S.postac.stan('czeka');
   const koniec = () => { nowaTura({ zostaw: true }); $('wybor').hidden = true; document.body.classList.remove('ma-wybor'); ustaw('czeka'); dorosly.otworz(); };
-  const krok = async (i) => {
-    const nr = nowaTura(), ostatni = i === kroki.length - 1; pokazWybor(ostatni ? ['Dalej'] : ['Dalej', 'Pomiń'], (n) => (n || ostatni ? koniec() : krok(i + 1)));
-    await odegraj(kroki[i], nr); if (nr === S.nr) { podswietl(-1); ustaw('czeka'); }
+  const klawisze = [
+    ['Pokaż bajkę', 'Pomiń'],
+    ['Gwiazdki ⭐', 'Księżyc 🌙'],
+    ['Jak zacząć?', 'Jeszcze raz'],
+    [S.pol.stan.maPin ? 'Wpisz PIN rodzica' : S.pol.rodzaj === 'sam' ? 'Ustaw PIN rodzica' : 'Jak ustawić PIN?'],
+  ];
+  const krok = async (i, wariant = 0) => {
+    const nr = nowaTura(), scena = wariant ? kroki[i].drugi : kroki[i];
+    pokazWybor(klawisze[i], (n) => {
+      // Zmiana karty przerywa mowę i zmienia numer tury. Widoczne klawisze nadal należą do pokazu.
+      if (!S.poznaje) return;
+      if (i === 1) return krok(2, n);
+      if (i === 2 && n) return krok(1);
+      if (n || i === kroki.length - 1) return koniec();
+      return krok(i + 1);
+    });
+    await odegraj(scena, nr);
+    if (nr === S.nr) { podswietl(-1); ustaw('czeka'); }
   };
   if (await wejdz()) krok(0);
 }
@@ -340,8 +434,14 @@ async function poznanie() {
 
 let ekranCzuwa = null;
 async function czuwaj(tak) { if (document.featurePolicy?.allowsFeature('screen-wake-lock') === false) return; try { if (tak && !ekranCzuwa) { ekranCzuwa = await navigator.wakeLock?.request('screen'); ekranCzuwa?.addEventListener('release', () => { ekranCzuwa = null; }); } else if (!tak) { await ekranCzuwa?.release(); ekranCzuwa = null; } } catch { ekranCzuwa = null; } }
-export function zasnij() { nowaTura(); bezDrogi(); rodzic.koniec(); poznaje(false); S.obudzony = false; S.minuta = false; S.trzymaj = false; S.postac.nastroj('pogoda'); czuwaj(false); opisSnu(); ustaw('spi'); zegar(); wejdzNowa(); }
-function opisSnu() { $('spi-wersja').textContent = PODPIS_WERSJI + (S.wczytujeNowa ? ', wczytuję nowszą' : ''); const gotowy = S.pol.stan.stan === 'aktywna', pierwszy = pierwszyRaz(); document.body.classList.toggle('pierwszy', pierwszy); $('obudz').textContent = pierwszy ? 'Poznaj Pandziczka' : 'Obudź Pandziczka'; $('spi-opis').textContent = WYDANIE === 'link' ? 'To podgląd dla dorosłych. ' + (pierwszy ? 'Pandziczek się przedstawi i zapyta o dziecko.' : 'Pandziczek to bajkowa postać AI.') : pierwszy ? (WYDANIE === 'lekka' && IOS && !zIkonki() ? 'Dla dorosłego: najpierw dodaj ikonkę. Udostępnij ➜ Do ekranu początkowego.' : 'Zaczyna dorosły. Pandziczek się przedstawi i zapyta o dziecko.') : gotowy || S.pol.bezPinu ? 'Pandziczek to bajkowa postać AI. Już czeka na zabawę!' : 'Pandziczek to bajkowa postać AI. Żeby go obudzić, zawołaj kogoś dorosłego.'; const z = rodzic.naSen(); if (z) $('spi-opis').textContent = z; }
+export function zasnij() {
+  nowaTura(); bezDrogi(); rodzic.koniec(); poznaje(false);
+  // Przerwa w zabawie zachowuje szkic. Po zakończeniu sesji nowy profil zaczyna od pustego pola.
+  $('pole').value = '';
+  $('pisz').setAttribute('aria-expanded', 'false');
+  S.obudzony = false; S.minuta = false; S.trzymaj = false; S.postac.nastroj('pogoda'); czuwaj(false); opisSnu(); ustaw('spi'); zegar(); wejdzNowa();
+}
+function opisSnu() { $('spi-wersja').textContent = PODPIS_WERSJI + (S.wczytujeNowa ? ', wczytuję nowszą' : ''); const gotowy = S.pol.stan.stan === 'aktywna', pierwszy = pierwszyRaz(); document.body.classList.toggle('pierwszy', pierwszy); $('obudz').textContent = pierwszy ? 'Poznaj Pandziczka' : 'Obudź Pandziczka'; $('spi-opis').textContent = WYDANIE === 'link' ? 'To podgląd dla dorosłych. ' + (pierwszy ? 'Pandziczek się przedstawi i zapyta o dziecko.' : 'Pandziczek to bajkowa postać AI.') : pierwszy ? (WYDANIE === 'lekka' && IOS && !zIkonki() ? 'Dla dorosłego: najpierw dodaj ikonkę. Udostępnij ➜ Do ekranu początkowego.' : 'Pokaz dla rodzica bez mikrofonu i bez profilu.') : gotowy || S.pol.bezPinu ? 'Pandziczek to bajkowa postać AI. Już czeka na zabawę!' : 'Pandziczek to bajkowa postać AI. Żeby go obudzić, zawołaj kogoś dorosłego.'; const z = rodzic.naSen(); if (z) $('spi-opis').textContent = z; }
 /** Pandziczek podchodzi z głębi pokoju i macha, a dopiero potem mówi „cześć”. Zwraca false, gdy w tym czasie ktoś zaczął coś innego. */
 async function wejdz() { ustaw('czeka'); const nr = nowaTura(); S.wchodzi = true; await S.postac.ruch('przychodzi', { czekaj: 1500 }); S.wchodzi = false; return nr === S.nr; }
 export async function obudz() {
@@ -361,7 +461,7 @@ function podlacz(pol) {
   });
   const znak = () => { if (pol !== S.pol) return; $('dorosly').classList.toggle('znak', !!pol.wazne); $('dorosly').setAttribute('aria-label', pol.wazne ? 'Dla rodzica, czeka ważna wiadomość' : 'Dla rodzica'); }; pol.addEventListener('znak', znak); znak();      // znak zostaje przy kłódce, dopóki dorosły go nie przeczyta
   pol.addEventListener('ucho', () => { if (pol === S.pol && S.stan === 'czeka') ustaw('czeka'); });                                // mikrofon na brzuszku pojawia się i znika razem ze słuchem
-  pol.addEventListener('minuta', () => { if (pol === S.pol && S.obudzony) { if (S.stan === 'czeka' && !S.gra?.otwarta && !S.droga?.biegnie) zapytaj({ co: 'minuta' }); else S.minuta = true; } });
+  pol.addEventListener('minuta', () => { if (pol === S.pol && S.obudzony) { if (S.stan === 'czeka' && !S.gra?.otwarta && !S.droga?.biegnie && !S.polana) zapytaj({ co: 'minuta' }); else S.minuta = true; } });
   pol.addEventListener('polaczenie', ({ detail: jest }) => { clearTimeout(S.przerwa); if (jest && S.dom && S.pol !== S.dom) { S.pol = S.dom; wstazka('Domowy komputer wrócił. Można znowu rozmawiać.', 5000); if (S.stan !== 'spi') { if (S.dom.stan.stan !== 'aktywna') zasnij(); else if (S.stan === 'czeka') ustaw('czeka'); } } else if (!jest) S.przerwa = setTimeout(() => { if (S.pol === S.dom && !S.dom.jest && S.stan !== 'mysli') bezDomu(); }, 3500); });      // krótkie zacięcie Wi-Fi to jeszcze nie rozłączenie
   pol.polacz(); if (pol.lacze) rodzic.podlacz(pol.lacze);
 }
@@ -383,7 +483,8 @@ function wyjrzyj(kto) {
 const schowajPolke = () => { $('polka').hidden = true; wyjrzyj(null); document.body.classList.remove('z-polka'); };
 /** Półka z zabawami. Pandziczek zostaje na widoku: w pionie wygląda znad półki, w poziomie stoi obok niej. */
 function polka(pokaz) {
-  if (pokaz) { budujPolke(); pisanie(false); $('polka').hidden = false; document.body.classList.add('z-polka'); } else schowajPolke(); $('zabawy').setAttribute('aria-expanded', pokaz); $('zabawy').hidden = pokaz || S.stan === 'spi'; uloz();
+  if (pokaz) bez.zamknij();
+  if (pokaz) { $('na-polane').hidden = !S.obudzony || S.powazne || S.poznaje; budujPolke(); pisanie(false); $('polka').hidden = false; document.body.classList.add('z-polka'); } else schowajPolke(); $('zabawy').setAttribute('aria-expanded', pokaz); $('zabawy').hidden = pokaz || S.stan === 'spi'; uloz();
   if (pokaz) wyjrzyj($('polka'));
 }
 function pisanie(pokaz) { $('pole').placeholder = poNiem() ? 'Pisz tutaj · Schreib hier' : 'Pisz tutaj'; $('pisanie').hidden = !pokaz; $('pisz').setAttribute('aria-expanded', pokaz); uloz(); }
@@ -391,13 +492,48 @@ function pisanie(pokaz) { $('pole').placeholder = poNiem() ? 'Pisz tutaj · Schr
 function budujPolke() {
   const g = grupa(ust().wiek), j = ust().jezyk || 'pl', p = $('polka').querySelector('.rzeczy'), nazwa = (n, de) => [n, ...(j === 'de' && de ? [el('small', { lang: 'de', textContent: de })] : [])]; if (p.dataset.grupa === g + j) return; p.dataset.grupa = g + j;
   p.replaceChildren(...dzialyDla(g, j).map((d) => el('section', { className: 'dzial ' + d.id }, el('h2', {}, ...nazwa(d.nazwa, DZIALY_DE[d.id])), el('div', { className: d.zabawy.length < 4 ? 'rzad-zabaw duze' : 'rzad-zabaw' }, ...d.zabawy.map(([id, n, znak]) => { const b = el('button', { type: 'button' }, obrazek(znak, 'przedmiot', 'zabawa-' + id), el('span', {}, ...nazwa(n, POLKA_DE[id]))); b.dataset.zabawa = id; b.addEventListener('click', () => { glos.odblokuj(); polka(false); zapytaj({ co: 'zabawa', nazwa: id }); }); return b; })))));
+  dodajRazem(p, j, nazwa => { glos.odblokuj(); polka(false); zapytaj({ co: 'zabawa', nazwa }); });
+}
+
+// Polana ma tę samą sesję i ten sam limit czasu co pozostałe zabawy.
+function zamknijPolane() {
+  if (!S.polana) return;
+  S.polana.usun(); S.polana = null;
+  if (!document.hidden) S.postac.start();
+}
+async function naPolane() {
+  if (!S.obudzony || S.powazne || S.poznaje || S.stan !== 'czeka' || S.pol.stan.stan !== 'aktywna') return;
+  const nr = nowaTura();
+  polka(false);
+  const wyjdz = () => {
+    zamknijPolane();
+    if (nr !== S.nr || !S.obudzony || S.pol.stan.stan !== 'aktywna') return;
+    if (S.minuta) { S.minuta = false; zapytaj({ co: 'minuta' }); }
+    else { polka(true); $('polana-start').focus({ preventScroll: true }); }
+  };
+  try {
+    const [{ polana }, { kwestie, glosPolany }, { sprawdzOdpowiedz }] = await Promise.all([
+      import('./polana/polana.js'), import('./polana/wyprawa.js'), import('./wspolne/straznik.js')
+    ]);
+    if (nr !== S.nr || S.pol.stan.stan !== 'aktywna' || S.stan !== 'czeka') return;
+    const { wiek } = ust();
+    for (const tekst of Object.values(kwestie)) {
+      const o = sprawdzOdpowiedz(tekst, { wiek });
+      if (!o.ok || o.tekst !== tekst) throw Error('Treść Polany');
+    }
+    const telefon = glosPolany({ pol: S.pol, glos, porcje, ustawUsta: usta => { S.polanaUsta = usta; } });
+    S.polana = polana({ wyjdz, wiek, telefon, spokoj: spokojnie() });
+    S.postac.stop();
+  } catch {
+    if (nr === S.nr) { wyjdz(); wstazka('Polana jeszcze się wczytuje. Spróbuj ponownie.', 4000); }
+  }
 }
 
 function brzuszek() {
   glos.odblokuj(); if (navigator.vibrate) navigator.vibrate(12); if (S.wchodzi) return S.postac.stopRuch();                 // dotknięcie skraca wejście
   if ((S.stan === 'mysli' || S.stan === 'mowi') && performance.now() - S.turaOd < 600) return;      // drugi stuk w odpowiedź: klawisze już znikły, a brzuszek zjechał na ich miejsce
   if (S.stan === 'slucha') return mikrofon.gotowe(); if (S.stan === 'mysli') return przerwij();
-  if (S.stan === 'mowi') { przerwij(); return S.obudzony && maMikrofon() ? sluchaj({ cicho: true }) : undefined; }
+  if (S.stan === 'mowi') { if (przerwij()) return; return S.obudzony && maMikrofon() ? sluchaj({ cicho: true }) : undefined; }
   return maMikrofon() ? sluchaj() : polka(true);
 }
 
@@ -405,9 +541,34 @@ const rodzic = odRodzica({ S, el, glos, odegraj, nowaTura, pokazWybor, ustaw, za
 const dorosly = podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasnij, schowajPowazne, zamkniete: () => { if (S.poznaje && S.pol.stan.stan !== 'aktywna') zasnij(); else wejdzNowa(); }, wstazka, glos, zegar, WYDANIE, IOS, zIkonki, Sam, wyjrzyj, start: polaczSie, poprosZabawe: (nazwa) => { nowaTura(); zapytaj({ co: 'zabawa', nazwa }); } });
 
 function obsluga() {
+  // Po wyborze kafelek znika. Następny stuk w tym samym miejscu trafia już w inny przycisk.
+  // Inne miejsce, klawiatura i pozostałe przyciski nadal reagują od razu.
+  let ostatniKafel = null;
+  const tenSamStuk = (e) => ostatniKafel && e.timeStamp - ostatniKafel.czas < 400 &&
+    Math.hypot(e.clientX - ostatniKafel.x, e.clientY - ostatniKafel.y) <= 32;
+  // W kolorowance pole wypełnia się już przy dotknięciu, zanim przeglądarka zgłosi kliknięcie.
+  $('scena').addEventListener('pointerdown', (e) => {
+    if (S.obudzony && e.pointerType === 'touch' && tenSamStuk(e) && e.target.closest('#rysunek .malowanie [data-i]')) e.stopPropagation();
+  }, true);
+  $('scena').addEventListener('click', (e) => {
+    if (!S.obudzony || !e.detail || !(e.pointerType === 'touch' || e.sourceCapabilities?.firesTouchEvents)) return;
+    if (tenSamStuk(e) && e.target.closest('#zabawy, #pisz, #rysunek button, #rysunek .malowanie, #wybor button')) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    ostatniKafel = e.target.closest('#wybor button, #polka [data-zabawa]') ?
+      { x: e.clientX, y: e.clientY, czas: e.timeStamp } : null;
+  }, true);
   wczytajObrazki(); for (const e of document.querySelectorAll('.obr, .przedmiot')) ozdob(e); $('szyld').firstElementChild.append(...[...'Pandziczek'].map((l) => el('span', { textContent: l })));
   for (const e of document.querySelectorAll('[data-ik]')) if (e.classList.contains('ik')) e.innerHTML = IKONY[e.dataset.ik];
   $('brzuch').addEventListener('click', brzuszek); $('obudz').addEventListener('click', () => (rodzic.pytanie() ? rodzic.popros() : obudz()));
+  film.podlacz({ uloz, przerwij, opowiedz: tekst => {
+    if (!S.obudzony || S.powazne || S.poznaje || $('polka').hidden) return;
+    glos.odblokuj(); polka(false); return zapytaj({ tekst });
+  } });
+  $('polana-start').addEventListener('click', naPolane);
+  $('lekcja-start').addEventListener('click', () => { glos.odblokuj(); schowajPolke(); zapytaj({ co: 'zabawa', nazwa: 'lekcja' }); });
   $('zabawy').addEventListener('click', () => { if (S.stan === 'mowi' || S.stan === 'slucha') przerwij(); if (S.stan === 'spi') return; polka(true); }); $('polka').querySelector('.schowaj').addEventListener('click', () => polka(false));
   $('pisz').addEventListener('click', () => { pisanie(true); $('pole').focus(); }); $('pisz-schowaj').addEventListener('click', () => pisanie(false));
   $('pole').addEventListener('blur', () => setTimeout(() => scrollTo(0, 0), 60));                      // iPhone po schowaniu klawiatury potrafi zostawić ekran przesunięty
@@ -417,8 +578,9 @@ function obsluga() {
     const wGlowie = Math.hypot(e.clientX - g.x, e.clientY - g.y) < g.r; if (wGlowie) S.postac.gest(Math.abs(e.clientX - g.x) > g.r * .74 ? 'sluchawki' : ['chichot', 'wech', 'przechyl', 'glowka'][Math.floor(Math.random() * 4)]); else if (Math.hypot((e.clientX - b.x) / b.rx, (e.clientY - b.y) / b.ry) < 1) S.postac.gest('chichot'); else return; glos.odblokuj(); if (!spokojnie()) { glos.puk(); serduszka(e.clientX, e.clientY); }
   });
   addEventListener('resize', () => { uloz(); if (!$('polka').hidden) polka(true); else if ($('okno-dorosly').matches('.szeroka[open]')) wyjrzyj($('okno-dorosly')); }); addEventListener('contextmenu', (e) => { if (!e.target.closest?.('dialog, input')) e.preventDefault(); });
+  addEventListener('pagehide', bez.schowaj);
   document.addEventListener('visibilitychange', () => {                                     // schowana aplikacja nigdy nie słucha i nie mówi
-    if (document.hidden) { if (['slucha', 'mysli', 'mowi'].includes(S.stan)) przerwij(); S.postac.stop(); S.obraz?.stop(); czuwaj(false); clearTimeout(S.ukryte); S.ukryte = setTimeout(() => S.pol.ucho?.uspij(), 30000); } else { clearTimeout(S.ukryte); if (S.bezMikrofonu) { S.bezMikrofonu = false; if (S.stan === 'czeka') ustaw('czeka'); } if (!S.gra?.otwarta && !S.droga?.otwarta) S.postac.start(); pilnujObrazu(); if (S.obudzony) { czuwaj(true); if (S.pol.ucho && S.pol.maSluch()) S.pol.ucho.obudz().catch(() => {}); } }
+    if (document.hidden) { bez.zamknij(); if (['slucha', 'mysli', 'mowi'].includes(S.stan)) przerwij(); S.postac.stop(); S.obraz?.stop(); czuwaj(false); clearTimeout(S.ukryte); S.ukryte = setTimeout(() => S.pol.ucho?.uspij(), 30000); } else { clearTimeout(S.ukryte); if (S.bezMikrofonu) { S.bezMikrofonu = false; if (S.stan === 'czeka') ustaw('czeka'); } if (!S.gra?.otwarta && !S.droga?.otwarta && !S.polana) S.postac.start(); pilnujObrazu(); if (S.obudzony) { czuwaj(true); if (S.pol.ucho && S.pol.maSluch()) S.pol.ucho.obudz().catch(() => {}); } }
   });
   setInterval(zegar, 1000);
   addEventListener('hashchange', () => { if (!graZAdresu(location.hash)) return; wejdzNowa(); wstazka('Gra z linku otworzy się, gdy Pandziczek zaśnie.', 5000); });      // link do gry w tej samej karcie nie przerywa dziecku zabawy

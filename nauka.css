@@ -56,3 +56,4 @@
 .wyslij-gre .ta-gra .rzad { gap: 10px; margin: 2px 0 0; } .wyslij-gre .rzad > .glowny { flex: 1 1 150px; min-height: 58px; font-size: 21px; font-weight: 800; box-shadow: 0 5px 0 #7d2748; } .wyslij-gre .rzad > .glowny:active { transform: translateY(3px); box-shadow: 0 2px 0 #7d2748; } .wyslij-gre .rzad > .inne { flex: 1 1 150px; min-height: 58px; justify-content: center; text-align: center; background: rgba(255, 253, 249, .8); } .wyslij-gre .wiesc { font-weight: 700; }
 @media (min-width: 700px) and (max-aspect-ratio: 26/27) { .wyslij-gre .ta-gra { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
 .wyslij-gre .rozmowa li { max-width: 100%; } .wyslij-gre .rozmowa p { font-size: 18px; -webkit-user-select: text; user-select: text; } .wyslij-gre .rozmowa a { color: inherit; font-size: 16px; font-weight: 600; }
+.program .pasek.stolik { background: #f0cf9c; }

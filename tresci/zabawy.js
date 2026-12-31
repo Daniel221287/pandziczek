@@ -5,7 +5,7 @@
 import { BAJKI_NOWE } from './bajki-nowe.js';
 
 export const BAJKI = [
-  { id: 'sluchaweczka', tytul: 'O zgubionej poduszeczce', o: '🎧', od: 3, s: 'sluchaw|zgubion', sceny: {
+  { id: 'sluchaweczka', tytul: 'O zgubionej poduszeczce', o: '🎧', od: 3, s: 'sluchaw|poduszecz|poduszk|poduszc', sceny: {
     start: { t: 'Był sobie cichy wieczór. Sięgnąłem po moje różowe słuchawki, a tu ojej! Jednej mięciutkiej poduszeczki brakuje! Gdzie szukamy najpierw?', n: 'zdziwienie', g: 'sluchawki', o: '🎧❓', w: [['Pod łóżkiem 🛏️', 'lozko', 'lozk'], ['W koszu z zabawkami 🧸', 'kosz', 'kosz|zabaw']] },
     lozko: { t: 'Zajrzałem pod łóżko. Była tam skarpetka w kropki i śpiący pluszowy zajączek. Zajączek szepnął: coś różowego poturlało się do okna! Co robimy?', n: 'zdziwienie', o: '🛏️🐰', w: [['Biegniemy do okna 🪟', 'okno', 'okn|bieg'], ['Przykrywamy zajączka 🧣', 'kocyk', 'przykr|zajac|koc']] },
     kocyk: { t: 'Przykryłem zajączka cieplutkim kocykiem. Uśmiechnął się przez sen i dał mi małą latarkę. Z latarką od razu widać więcej!', n: 'radosc', g: 'kiwnij', o: '🐰🔦', d: 'okno' },
@@ -23,7 +23,7 @@ export const BAJKI = [
     piosenka: { t: 'Wiaterek zanucił najcichszą piosenkę świata: szuuu, szuuu, szuuu. Listki na drzewach nuciły razem z nim.', n: 'pogoda', o: '🎵🍃', d: 'koniec' },
     koniec: { t: 'Chmurka ziewnęła, zwinęła się w kłębuszek i zasnęła. A rano obudziła się różowa od słoneczka. Koniec bajeczki. Pora na odpoczynek!', n: 'pogoda', g: 'przechyl', o: '☁️💤', koniec: 1 } } },
 
-  { id: 'gwiazdka', tytul: 'Wyprawa po gwiazdkę', o: '🌟', od: 4, s: 'gwiazd|swiat|swiet|choin|zimie|zima|sniegu|mikolaj|wiewior', sceny: {
+  { id: 'gwiazdka', tytul: 'Wyprawa po gwiazdkę', o: '🌟', od: 4, s: 'gwiazd|swiat|swiet|choin|sniegu|mikolaj|wiewior', sceny: {
     start: { t: 'Ubierałem bambusową choinkę, ale na czubku nie było gwiazdki! Zabrałem plecak i ruszyłem na wyprawę. Którędy idziemy?', n: 'zdziwienie', g: 'glowka', o: '🎋🎄', w: [['Przez śnieżny las 🌲', 'las', '=las|lasem|=lasu|sniezn'], ['Przez lodowy mostek 🧊', 'mostek', 'most|lodow']] },
     las: { t: 'W lesie było cichutko. Nagle usłyszałem: hop, hop! To wiewiórka zgubiła orzeszek i nie mogła go znaleźć. Pomagamy jej?', n: 'troska', o: '🌲🐿️', w: [['Tak, szukamy orzeszka 🌰', 'orzeszek', '=tak|szuk|pomag|orzesz'], ['Pytamy ją o drogę 🗺️', 'droga', 'drog|pyta']] },
     orzeszek: { t: 'Orzeszek schował się pod śnieżną czapą. Wiewiórka podskoczyła z radości i zdradziła mi drogę: idź tam, gdzie błyszczy najmocniej!', n: 'radosc', g: 'podskok', o: '🌰✨', d: 'polana' },

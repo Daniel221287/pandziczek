@@ -1,9 +1,31 @@
-// Pierwsze „dzień dobry” jest dla dorosłych: kim jest Pandziczek, co umie i na co uważać. Krótko i z obrazkami.
+// Zamknięty pokaz dla rodzica. Żadnego swobodnego wejścia, sesji ani profilu przed PIN-em.
 export const DLA_DOROSLYCH = [
-  { t: 'Dzień dobry! Jestem Pandziczek, bajkowa panda AI. Zanim pobawię się z dzieckiem, chcę się przedstawić.', n: 'radosc', g: 'pomachaj' },
-  { t: 'Rozmawiam, opowiadam bajki, pokazuję świat na globusie i pomagam w liczeniu, czytaniu i angielskim. Starszym dzieciom pokazuję, jak mądrze korzystać z AI.', sam: 'Opowiadam bajki, pokazuję świat na globusie i pomagam w liczeniu, czytaniu i angielskim. Znam tylko gotowe odpowiedzi, więc nie na każde pytanie odpowiem.', o: ['📖', '🌍', '🧮', '🔤'], n: 'pogoda', g: 'kiwnij' },
-  { t: 'Rozmów nie zapisuję, reklam nie mam i nie łączę dziecka z obcymi. Gdy zauważę coś niepokojącego, pokażę wam znak. Nie wyłapię wszystkiego, więc pytajcie dziecko, jak było.', o: ['🔒', '🛡️', '🔔'], n: 'pogoda', g: 'sluchawki' },
-  { t: 'Jestem wersją testową i mogę się pomylić, dlatego bądźcie w pobliżu. A teraz powiedzcie mi, z kim będę się bawić!', n: 'radosc', g: 'glowka' },
+  { t: 'Dzień dobry! Jestem Pandziczek, bajkowa panda AI.', n: 'radosc', g: 'pomachaj' },
+  { t: 'Tak opowiadam bajki. Chmurka nie może zasnąć. Co jej pomoże?', n: 'pogoda', g: 'pokaz' },
+  { t: 'Rozmów nie zapisuję. Nie ma tu reklam ani obcych osób.', n: 'pogoda', g: 'sluchawki' },
+  { t: 'Jestem wersją testową. Mogę się pomylić. Bądźcie w pobliżu.', n: 'pogoda', g: 'kiwnij' },
 ];
-/** Te same kroki jako gotowe wypowiedzi. Bez domowego komputera Pandziczek mówi uczciwie, że umie mniej. */
-export const przedstawienie = (sam = false) => DLA_DOROSLYCH.map((k) => ({ tekst: (sam && k.sam) || k.t, nastroj: k.n, gest: k.g, ...(k.o ? { obrazek: k.o } : {}) }));
+
+export const KADRY = {
+  start: 'Chmurka nad domem z zapalonym światłem',
+  gwiazdki: 'Chmurka liczy trzy świecące gwiazdki',
+  ksiezyc: 'Chmurka przytula księżyc',
+};
+
+/** Obie wersje korzystają z tej samej drogi dźwięku co reszta krótkich wypowiedzi. */
+export function przedstawienie(sam = false, przygotuj = (o) => o) {
+  const [witaj, pytanie, zasady, uwaga] = DLA_DOROSLYCH.map((k) => ({ tekst: k.t, nastroj: k.n, gest: k.g }));
+  const odpowiedz = (kadr, tekst) => przygotuj({
+    tekst, kadr, nastroj: 'radosc', gest: 'glowka',
+    potem: { ...zasady, kadr },
+  });
+  return [
+    przygotuj(witaj),
+    przygotuj({ ...pytanie, kadr: 'start' }),
+    {
+      ...odpowiedz('gwiazdki', 'Chmurka liczy gwiazdki. Raz, dwa… Już śpi!'),
+      drugi: odpowiedz('ksiezyc', 'Chmurka przytula księżyc. Ojej, już chrapie!'),
+    },
+    przygotuj({ ...uwaga, opis: (sam ? 'Mam gotowe odpowiedzi. ' : '') + 'Kropka przy kłódce sygnalizuje trudny temat. Nie wszystko wyłapię.' }),
+  ];
+}

@@ -152,3 +152,5 @@ s-ang | Angielskie zdania | język obcy nowożytny | Układa proste zdania i roz
 export const TEMAT = Object.fromEntries(TEMATY.map((t) => [t.id, t]));
 /** Tematy, które ćwiczy się też w zabawie „Droga Pandziczka” (wspolne/droga.js). Wyniki z zabawy liczą się do tego samego tematu. */
 export const W_DRODZE = ['p-robocik', 'm-robot', 'm-powtorz', 's-program', 's-blad'];
+/** Tematy, które Pandziczek umie wytłumaczyć przy stole (lekcje w tlumaczy.js). */
+export const W_LEKCJI = ['p-licz', 'p-dodaj', 'p-odejmij', 'p-czytam', 'm-20', 'm-razy', 'm-dziel', 'm-ulamki', 'm-zegar', 'm-orto', 's-ulskr', 's-ujemne', 's-rownania'];

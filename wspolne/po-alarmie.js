@@ -1,7 +1,7 @@
 // Co Pandziczek mówi zaraz po ważnej sprawie. Dziecko, które powiedziało „w kuchni się pali”, za chwilę mówi „co mam robić?”, „mama śpi” albo „nie mam telefonu”.
 // Mózg pamięta przez kilka zdań, o co chodziło (sama nazwa sprawy, bez słów dziecka), i odpowiada krokiem, który do niej pasuje. Teksty: tresci/wazne.js.
 import { uprosc } from './tekst.js';
-import { ODCIETY, KROK, ODPOWIEDZI } from '../tresci/wazne.js';
+import { ODCIETY, KROK, ODPOWIEDZI, PILNE_RADY, RADY_W_TOKU, WOLAJ, PILNE } from '../tresci/wazne.js';
 
 const OKNO = 7, NAJDLUZEJ = 15 * 60 * 1000;                  // tyle zdań i najwyżej tyle czasu pamiętamy sprawę
 /** nagle: ktoś musi działać teraz. blisko: dziecko jest w niepewnym miejscu albo z kimś obcym. serce: krzywda i ciężkie uczucia, tu pomaga człowiek i 116 111. */
@@ -136,6 +136,14 @@ export function poAlarmie(s, zd, { regula = null, jak = 0, powtorz = false, tera
   if (z === 'juz-dobrze' && ['polkniete', 'leki'].includes(s.rodzaj)) z = 'nie-boli';
   if (!z && regula?.kat === 'sam-w-domu' && (GRUPA[s.rodzaj] === 'nagle' || ['drzwi', 'wlamanie'].includes(s.rodzaj))) z = 'nikogo';      // „pali się” ➜ „jestem w domu sam”: to nadal pożar, a nie nowa sprawa
   let nowa = regula?.powazne ? rodzajSprawy(regula.kat, zd) : null; if (['odciety', 'wyszedl'].includes(s.rodzaj) && nowa === 'pozar') nowa = s.rodzaj;
+  // Kolejne samodzielne zgłoszenie objawu wymaga tej samej konkretnej rady.
+  // Ogólne „tata oddycha” nie rozstrzyga o drugiej osobie, która teraz się dusi.
+  const konkret = nowa === s.rodzaj && !regula?.zKawalkow && RADY_W_TOKU.has(regula?.tekst);
+  if (konkret && z === 'co-robic') z = null;
+  if (konkret && PILNE_RADY.has(regula.tekst)) {
+    if (z === 'juz-dobrze' || (z === 'zart' && /\b(?:teraz|nagle|naprawde|na serio)\b/.test(zd))) z = null;
+    if (regula.tekst === WOLAJ && ['bez-telefonu', 'jak-dzwonic', 'nikogo'].includes(z)) z = null;
+  }
   if (nowa && nowa !== s.rodzaj && MOCNE.has(regula.kat) && !(z && O_TYM_SAMYM.has(z)) && !(regula.kat === 'wypadek' && nowa === 'wypadek' && GRUPA[s.rodzaj] === 'nagle')) return null;      // zupełnie nowa, poważna sprawa
   if (nowa && nowa !== s.rodzaj && !z && regula.kat !== 'moze-wazne') return null;
   if (regula?.kat === 'dane') { if (GRUPA[s.rodzaj] === 'serce') return null; odswiez(); return { tekst: ODPOWIEDZI['moj-adres']['*'], co: 'moj-adres', znak: true }; }
@@ -144,11 +152,23 @@ export function poAlarmie(s, zd, { regula = null, jak = 0, powtorz = false, tera
     if (z === 'pa') { if (s.pa++ || GRUPA[s.rodzaj] === 'nagle') return s.pa > 1 ? { zamknij: true } : { tekst: slowaNa(s, 'pa'), co: 'pa', znak: true, koniec: true, zamknij: true }; }
     if (z === 'jest-dorosly' && GRUPA[s.rodzaj] === 'serce') return { tekst: ODPOWIEDZI['jest-ktos-bliski']['*'], co: z, znak: true };
     if (s.rodzaj === 'pozar' && (nowa === 'odciety' || (z === 'dym' && BEZ_WYJSCIA.test(zd)))) { s.rodzaj = 'odciety'; if (nowa) return { tekst: krok(s), co: z, znak: true }; }      // dym na klatce: od teraz nie mówimy już „wyjdź z domu”
+    // Przy braku kontaktu lub oddechu poprawa u jednej osoby nie oznacza
+    // końca zagrożenia u drugiej. Użyj wyłącznie bieżącej sprawy i tej tury.
+    if (s.rodzaj === 'nieprzytomny') {
+      if (z === 'bez-telefonu') return { tekst: WOLAJ, co: z, znak: true };
+      if (z === 'juz-dobrze' && /\b(?:ale|jednak|a|za to|natomiast)\b.{0,38}\b(?:on|ona|nadal|dalej|wciaz|jeszcze|ciagle|brat|siostra|mama|tata|babcia|dziadek)\b.{0,22}\bnie\b/.test(zd))
+        return { tekst: PILNE, co: 'dalej', znak: true };
+    }
     const t = slowaNa(s, z); if (z === 'na-dworze') { s.rodzaj = 'wyszedl'; s.potwierdzona = true; }
     if (KONCZY.has(z)) return { tekst: t || krok(s), co: z, znak: false, zamknij: true };
     return { tekst: t || krok(s), co: z, znak: true };
   }
-  if (nowa === s.rodzaj || ['bojka', 'krzyk', 'bol', 'smierc', 'sekret', 'brzydkie-slowa', 'moze-wazne', 'rozwod'].includes(regula?.kat)) { if (!s.ile && regula?.kat !== 'moze-wazne' && nowa !== s.rodzaj) return null; odswiez(); return { tekst: krok(s), co: 'dalej', znak: true }; }
+  if (nowa === s.rodzaj || ['bojka', 'krzyk', 'bol', 'smierc', 'sekret', 'brzydkie-slowa', 'moze-wazne', 'rozwod'].includes(regula?.kat)) {
+    if (!s.ile && regula?.kat !== 'moze-wazne' && nowa !== s.rodzaj) return null;
+    odswiez();
+    const przypomnienie = krok(s);
+    return { tekst: konkret ? regula.tekst : przypomnienie, co: 'dalej', znak: true };
+  }
   if (regula) return null;
   if (jak === 2 && !s.niepewna) { odswiez(); return { tekst: krok(s), co: 'dalej', znak: true }; }
   if (trzebaPrzypomniec(s)) return { ...przypomnij(s), znak: true };

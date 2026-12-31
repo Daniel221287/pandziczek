@@ -3,6 +3,7 @@
 import { uprosc, slownie, odmien, odmowa } from './tekst.js';
 import { ciag, szyfr, trzyLiczby } from './lamiglowki.js';
 import { MISJE, SZKOLA, KLOCKI } from '../tresci/szkola.js';
+import { RAZEM } from './zabawa-razem.js';
 import { PRAWDA, LAMIGLOWKI, WYZWANIA } from '../tresci/glowka.js';
 import { ZRODLA, SKAD } from '../tresci/zrodla.js';
 import { TEMAT } from '../tresci/program.js';
@@ -78,6 +79,8 @@ export function szkolaWToku(m, c, tekst, dotyk) {
     if (c.doModelu && (dotyk ? dotyk.wyslij : /\b(wyslij|zrob to|sprawdz to|sprobuj|do ai)\b/.test(u))) { m.zamiast = c.doModelu; return null; }                 // serwer zapyta model tą prośbą zamiast słów z przycisku
     if (dotyk ? dotyk.nie : nie) return dosc(); return dotyk?.tak || /\b(tak|chce|nastepn|dalej|jeszcze|dawaj|jasne|kolejn)/.test(u) ? szkola(m) : null; }
   if (c.krok === 'prosba') { if (!dotyk && (nie || PYTA.test(tekst.toLowerCase()))) return nie ? dosc() : przerwana(); if (!dotyk && NIE_WIEM.test(u)) return prosba(m, x, c, '', { przyklad: 1 }); return prosba(m, x, c, tekst, dotyk); }
+  // Półka przekazuje tytuł jako zdanie. Nie traktuj prośby o bajkę jak odpowiedzi w misji.
+  if (!dotyk && c.krok === 'misja' && /^opowiedz bajke o /.test(u)) return przerwana();
   const o = !dotyk && NIE_WIEM.test(u) ? null : ktora(c.wybor, u, dotyk);                 // „nie wiem” to nie wybór odpowiedzi „Nie…”
   if (c.krok === 'menu') { const w = o || ktora(misjeDla(m).map((y) => ({ n: y.tytul, id: y.id })), u); if (w) return krokMisji(m, MISJE.find((y) => y.id === w.id), w.i || 0); return nie ? dosc() : null; }
   if (o) return reakcjaI(m, x, c.i, o); if (NIE_WIEM.test(u)) { const d = c.wybor.find((w) => w.ok); return reakcjaI(m, x, c.i, { ok: false, po: `Nic nie szkodzi, podpowiem! ${d.n.replace(/\s*\p{Extended_Pictographic}.*$/u, '')}. ${d.po}` }); }
@@ -116,7 +119,7 @@ export function tajnySzyfr(m) {
   return m.pyta('szyfr', s.opis, s.wybor, s.haslo, { ekran: t, wzor: '=' + uprosc(s.haslo), po: `Hasło to: ${s.haslo.toLowerCase()}!`, ekranPo: tablica([['duze', `${s.haslo} ${s.znak}`], ['male', s.zapis]]), podpowiedz: s.h, gest: 'glowka' });
 }
 export function wyzwanie(m) {
-  const g = literaDla(m), x = m.zWorka('wyzwania', WYZWANIA.filter((y) => y.gr.includes(g)));
+  const g = literaDla(m), x = m.zWorka('wyzwania', [...WYZWANIA, ...RAZEM].filter((y) => y.gr.includes(g)));
   return m.mow(`Zadanie od Pandziczka! ${x.t}`, { zrodlo: 'wyzwanie', nastroj: 'radosc', gest: 'podskok', obrazek: x.o, zadanie: true, czeka: { typ: 'wyzwanie', wybor: [{ n: 'Biorę to! 💪', tak: 1 }, { n: 'Inne zadanie 🔁', inne: 1 }] } });
 }
 export function wyzwanieWToku(m, c, tekst, dotyk) {

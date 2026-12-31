@@ -6,7 +6,7 @@ import { czysteImie } from './dzieci.js';
 import { RODZAJE, swiezeDrobiazgi } from './drobiazgi.js';
 import { sprawdzWejscie } from './straznik.js';
 import { WIERSZE } from './codzienne.js';
-import { BEZ_IMIENIA, IMION_LUDZI, NIE_ZNAM_IMIENIA, NOWE_IMIE, PAMIETAM_IMIE, WRACA, WSTEP } from '../tresci/kolega.js';
+import { BEZ_IMIENIA, IMION_LUDZI, NIE_ZNAM_IMIENIA, NOWE_IMIE, PAMIETAM_IMIE, WRACA, WSTEP, WYMIANY } from '../tresci/kolega.js';
 
 const zbior = (t) => new Set(t.split(' '));
 /** Zwierzak domowy: [jak go nazywa dziecko, odmiana do podstawienia: kto, kogo, z kim, komu]. */
@@ -36,7 +36,7 @@ const nazwaZ = (x) => { const [kat, id] = x.klucz.split(':'), w = WIERSZ.get(x.k
 /** „piesek Burek”, „lubi: pierogi”: dla rodzica. */
 export function opisDrobiazgu(x) { const n = nazwaZ(x); return { zwierzak: `Zwierzak: ${n}${x.mian || x.dop ? `, imię: ${x.mian || x.dop}` : ''}`, jedzonko: `Lubi jeść: ${n}`, zajecie: `Lubi: ${n}`, zabawka: `Zabawa: ${n}` }[x.rodz] || n; }
 /** Na dłużej zostaje tylko to, co się szybko nie zestarzeje (drobiazgi.js). Wyprawa i obiad to sprawa jednego dnia. */
-const NIE_IMIE = /^(?:nie|tak|no|nic|nikt|wiem|jeszcze|zapomnial\w*|pamietam|on|ona|ono|ma|jest|to|co|kto|jak|bo|ale|a|i|maly|mala|duzy|duza|nowy|nowa|czarny|czarna|bialy|biala|rudy|ruda|szary|szara|ladny|ladna|fajny|fajna|piesek|pies|kot|kotek|chomik|krolik|mama|mamy|tata|taty|babcia|babci|dziadek|brat|siostra|dzisiaj|wczoraj|teraz|bardzo|juz|domu|od|dla|z|w|na|u|chory|chora|umarl\w*|zdechl\w*|zyje|uciekl\w*|zgubil\w*|glodny|zmeczony|smutny|super|tez|tylko|dwa|dwie|trzy)$/;
+const NIE_IMIE = /^(?:nie|tak|no|nic|nikt|wiem|jeszcze|zapomnial\w*|pamietam|on|ona|ono|ma|jest|to|co|kto|jak|bo|ale|a|i|maly|mala|duzy|duza|nowy|nowa|czarny|czarna|bialy|biala|rudy|ruda|szary|szara|ladny|ladna|fajny|fajna|piesek|pies|kot|kotek|chomik|krolik|mama|mamy|tata|taty|babcia|babci|dziadek|brat|siostra|dzisiaj|wczoraj|teraz|bardzo|juz|domu|od|dla|z|w|na|u|chory|chora|umarl\w*|zdechl\w*|zyje|uciekl\w*|zgubil\w*|glodny|zmeczony|smutny|super|tez|tylko|dwa|dwie|trzy|stop|dosc|koniec|starczy|przestan|cicho|czekaj|poczekaj|pomoc|pomocy|ratunku|czesc|hej|pa|siku|zagadka|bajka|gra|dalej)$/;
 const imieZwierzaka = (s) => { const i = czysteImie(s); return i && !/[ -]/.test(i) && i.length <= 14 && !NIE_IMIE.test(uprosc(i)) && !sprawdzWejscie(i) ? i : ''; };
 const L = '\\p{L}+', SKAD = new RegExp(`^(?:(?:a|no|bo|wiesz|mamo|tato|pandziczku|ja|moj|moja|nasz|nasza|ten|ta|maly|mala|nowy|nowa|mam|mamy|to|jest|swojego|mojego|malego|mala) )*(${ZWIERZ})(?: i| ktory| ktora| on| ona)* (?:(?:ma na imie|nazywa sie|wabi sie|wola sie) )(${'[a-z]+'})$`);
 const BEZ_ZWIERZAKA = /^(?:(?:a|no|bo|i|on|ona|ten|ta|to|moj|moja) )*(?:ma na imie|nazywa sie|wabi sie|nazwalem go|nazwalam go|nazwalem ja|nazwalam ja|nazwalismy go|nazwalismy ja) ([a-z]+)$/;
@@ -49,6 +49,22 @@ const zOgonkami = (tekst, goly) => [...tekst.matchAll(new RegExp(L, 'gu'))].map(
 
 /** Zwierzaka już nie ma w domu. */
 const NIE_MA_GO = /\b(umar\w*|umrz\w*|zdech\w*|nie zyje|uspi\w*|zgin\w*|zagin\w*|uciek\w*|zgubil\w*|przejech\w*|potraci\w*|odda(?:l|la|li|lismy)|oddac|nie ma (?:juz|go|jej))\b/, SMUTNE = new RegExp(NIE_MA_GO.source + '|\\b(?:chor\\w*|zachorowal\\w*|weterynarz\\w*|boli|krwawi|zlamal\\w*|kuleje|wymiotuje|nie (?:rusza|wstaje|oddycha|je)|wpad(?:l|la) pod|bij[ae]\\w*|bil\\w*|kopi[ea]\\w*|kopn\\w*|krzywdz\\w*|dusi\\w*|smutn\\w*)\\b');
+
+// Krótkie odpowiedzi, które bez kontekstu zaczynają odrębny temat.
+// Całe zdanie musi pasować do pytania. Pytania o fakty i zmiana tematu pozostają dostępne.
+const KROTKO = {
+  jablko: /^(?:chrup(?: chrup){0,2}|o (?:chrupaniu|jablkach|jablku|sadzie)|(?:odglosy|dzwieki) chrupania)$/,
+  kukurydza: /^o (?:kosmosie|planetach|rakietach|gwiazdach)$/,
+  wycinanie: /^(?:piracki skarb|skarb(?: piratow| pirata)?|zloto piratow)$/,
+  lyzwy: /^(?:(?:male|duze|wielkie|czerwone) )?(?:serce|serduszko)$/,
+  smok: /^(?:(?:mydlane|kolorowe) )?banki(?: mydlane)?$/,
+  trampolina: /^(?:plum|plusk|chlup|kap)(?: (?:plum|plusk|chlup|kap)){0,2}$/,
+  gory: /^(?:halo|czesc|hej)(?: pando| pandziu| pandziczku| misiek)?$/,
+  lodowisko: /^(?:mis|niedzwiedz)(?: polarny| bialy)?$/,
+  slimak: /^(?:(?:male|malutkie|wielkie|cieple) )?(?:kapcie|buty|kalosze)$/,
+  wrona: /^o (?:(?:wielkim|malym|zoltym) )?(?:serze|chlebie|ziarnie)$/,
+  bocian: /^(?:rozowy )?flaming(?:i)?$/,
+};
 
 export class Kolega {
   constructor(m) { this.m = m; this.lista = swiezeDrobiazgi(m.dziecko?.drobiazgi ? m.dziecko.wie : [], m.teraz()).filter((x) => WIERSZ.has(x.klucz)).map((x) => ({ ...x, stare: true })); }
@@ -107,15 +123,28 @@ export class Kolega {
 
   /** Rozmowa stanęła: Pandziczek sam wraca do czegoś, o czym dziecko opowiadało. null: nie ma do czego albo nie pora na to. */
   wroc(skad) {
-    const m = this.m; if (m.de || m.obcy || m.niepewne || m.sprawa || m.przerwane || !m.wolnoPytac() || m.nrZdania - (this.ostatnio ?? -9) < 4) return null;
+    const m = this.m; if (skad === 'nuda') m.pytanPodRzad = Math.min(m.pytanPodRzad, 2);                 // „nudno” to prośba o temat, więc wolno zapytać jeszcze raz
+    if (m.de || m.obcy || m.niepewne || m.sprawa || m.przerwane || !m.wolnoPytac() || m.nrZdania - (this.ostatnio ?? -9) < 4) return null;
     const x = this.lista.filter((y) => y.uzyte === undefined || (y.rodz === 'zwierzak' && m.nrZdania - y.uzyte > 12)).filter((y) => y.stare || m.nrZdania - y.nr >= 2 || skad === 'nuda')
       .sort((a, b) => (skad === 'nuda' ? (b.rodz === 'zajecie') - (a.rodz === 'zajecie') : 0) || !!b.mian + !!b.dop - !!a.mian - !!a.dop || (b.nr || 0) - (a.nr || 0))[0]; if (!x) return null;
     this.ostatnio = m.nrZdania; const w = WSTEP[skad], o = m.grupa === 'duze' ? 'd' : 't'; return this.#powrot(x, m.zWorka('kolega-w-' + skad, w[o]));
+  }
+  dopowiedz(zdanie) {
+    const m = this.m, c = m.czeka;
+    if (c?.typ !== 'rozmowka' || !c.tematWymiany || !KROTKO[c.tematWymiany]?.test(zdanie)) return null;
+    return m.mow(c.r[0], { zrodlo: 'echo', nastroj: 'radosc', gest: 'kiwnij' });
   }
   #powrot(x, wstep) {
     x.uzyte = this.m.nrZdania; const o = this.m.grupa === 'duze' ? 'd' : 't', [kat, id] = x.klucz.split(':'), zlacz = (t) => [wstep, t].filter(Boolean).join(' '), znak = WIERSZ.get(x.klucz)?.o;
     if (x.rodz === 'zwierzak' && !x.mian && !x.dop) return this.#zapytaj(zlacz(this.m.zWorka('kolega-zwierzak', WRACA.zwierzak[o])), id);
     const nazwa = x.rodz !== 'zwierzak' ? x.rodz : x.mian ? 'imieM' : 'imieD', W = WRACA[nazwa], n = nazwaZ(x);
+    // Nie wracamy tu do danych ze starszych sesji ani do imion. Oddzielny temat dla każdej riposty.
+    const para = !x.stare && WYMIANY[nazwa + ':' + id];
+    if (para) {
+      const [tekst, p, riposta] = para, zrodlo = 'kolega:' + nazwa;
+      return this.m.mow(tekst, { zrodlo, nastroj: 'radosc', gest: 'przechyl', p, obrazek: kat === 'czynnosci' ? undefined : znak,
+        czeka: { typ: 'rozmowka', temat: zrodlo + ':' + id, tematWymiany: id, r: [riposta], zPytaniem: 1 } });
+    }
     return this.#mow(nazwa, W[o].map(zlacz), W.p, W.r, (t) => t.replaceAll('{n}', n).replaceAll('{M}', x.mian || '').replaceAll('{D}', x.dop || ''), { obrazek: kat === 'czynnosci' ? undefined : znak, ...(x.mian || x.dop ? { prywatne: true } : {}) });
   }
   /** Na powitanie następnego dnia: samo pytanie o zwierzaka, którego imię Pandziczek zna. */

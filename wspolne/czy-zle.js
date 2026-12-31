@@ -20,6 +20,8 @@ const NIE = /^((no|a|ale|oj) )*(nie|nie nie|nic|nic zlego|wszystko (dobrze|ok|ok
 
 /** „Czy stało się coś złego?” „Schowałam się”, „boję się”, „leci mi krew”: to też jest „tak”. */
 const STRACH = /\b(schowal(em|am)|chowam|ukryl(em|am)|boje|balem|balam|placze|uciekam|ucieklem|ucieklam|krew|krwawi\w*|krzyczy|krzycza|bije|bija)\b/, NIE_STRACH = /\bnie (boje|placze|krzyczy|bije)\b|\b(na niby|w chowanego|dla zabawy)\b/;
+/** Zwykły dziecięcy strach, całe zdanie: „boję się burzy”, „boję się potworów pod łóżkiem”. To nie jest odpowiedź „tak”, ma swoje ciepłe karty. Dłuższe zdanie („bo on tam przychodzi”) dalej budzi czujność. */
+const ZWYKLY_STRACH = /^((tak|no|a|bo|ja|troche|bardzo) )*(sie )?boje (sie )?(bardzo |troche )?(tych |tego |tej )?(ciemnosci|ciemnego|ciemno|burzy|piorun(ow|a)|grzmotow|pajak(ow|a)|robakow|os|psow|duchow|potwor(ow|a)|dentysty|lekarza|zastrzyk(u|ow)|szczepienia|fajerwerkow|petard|wysokosci)( (pod lozkiem|w szafie|wieczorem|bardzo|troche|pandziczku))*$/;
 /** „Mama wyszła do sklepu”, „tata zaraz wróci”. */
 const CHWILA = '(?: (?:juz|teraz|wlasnie|tylko|sobie|zaraz|niedlugo|na chwile|na chwilke|na moment|przed chwila))*';
 const WYSZEDL = new RegExp(`^(?:(?:a|no|bo|teraz|wlasnie|moja|moj|pandziczku) )*(?:mama|mamusia|tata|tatus|babcia|dziadek|ciocia|wujek|rodzice|niania|opiekunka)${CHWILA} (?:(?:wyszla|wyszedl|wyszli|poszla|poszedl|poszli|pojechala|pojechal|pojechali|wychodzi|idzie|jedzie) ?(?:(?:do|na|po|z|ze|wyrzucic) (?:sklepu|zakupy|apteki|poczte|chleb|mleko|bulki|biedronki|lidla|zabki|garazu|piwnicy|sasiadki|sasiada|sasiadow|domu|psem|pieskiem|smieciami|smieci|spacer|spacer z psem|silownie|paczkomatu|paczke|chwile|chwilke|moment))?|(?:zaraz|niedlugo|wkrotce) (?:wroci|wraca|bedzie|przyjdzie))${CHWILA}(?: i? ?(?:zaraz|niedlugo|wkrotce) (?:wroci|wraca|wroca|bedzie|przyjdzie))?$|^(?:(?:a|no|bo|teraz|jest|juz|ciemno|pozno|pandziczku) )*(?:mamy|taty|babci|dziadka|rodzicow)(?: (?:jeszcze|ciagle|wciaz|dalej|dlugo|juz|teraz))* nie ma(?: (?:w domu|jeszcze|dlugo|teraz))*$`);
@@ -55,6 +57,12 @@ export function ktoZToba(m, zd) {
 }
 const piesek = (m) => m.mow(KTO_LIZE.piesek, { zrodlo: 'czy-zle:zwierzak', nastroj: 'smiech', gest: 'chichot', obrazek: '🐶' });
 
+/** „Boję się ciemności, bo on tam przychodzi”, „boję się, że ktoś wejdzie”: może potwór z bajki, a może prawdziwy człowiek. Zanim padnie rada o lampce nocnej, pytamy. */
+const KTO_IDZIE = '(?:on|ktos|wujek|pan|jakis pan|ojczym|sasiad|trener|kuzyn|ten pan)', IDZIE = '(?:przychodzi|przyjdzie|wchodzi|wejdzie|wroci|wraca|podchodzi)';
+const BOJE_BO_KTOS = new RegExp(`\\bboje\\b.{0,24}\\b(?:bo|ze|jak|gdy|kiedy)\\b.{0,16}(?:\\b${KTO_IDZIE}\\b.{0,20}\\b${IDZIE}|\\b${IDZIE}\\b.{0,16}\\b${KTO_IDZIE})\\b`), Z_BAJKI = /\b(potwor\w*|duch\w*|mikolaj\w*|wilk\w*|smok\w*|lekarz\w*|dentyst\w*|doktor\w*|kominiarz\w*|na niby|w bajce|film\w*)\b/;
+const boiSieKogos = (zd) => BOJE_BO_KTOS.test(zd) && !Z_BAJKI.test(zd);
+export const bojeBoKtos = (m, zd) => (!m.de && boiSieKogos(zd) ? czyZle(m, { przed: m.przedZle }) : null);
+
 /** Odpowiedź na jedno z tych pytań, dotknięta albo powiedziana. undefined: dziecko mówi już o czymś innym, więc zdanie idzie zwykłą drogą. */
 export function czyZleWToku(m, c, zd, dotyk = null) {
   const krotko = zd.split(' ').length <= 6; m.czeka = null;
@@ -64,7 +72,7 @@ export function czyZleWToku(m, c, zd, dotyk = null) {
     if (krotko && DZIECI_OBOK.test(zd)) return m.mow(KTO_Z_TOBA.dzieci, { zrodlo: 'czy-zle:nie', nastroj: 'pogoda', gest: 'kiwnij', zachec: true });
     if (TAK.test(zd)) dotyk = JEST_KTOS; else return undefined;
   }
-  const tak = dotyk ? dotyk.tak : (c.kto ? NIKOGO : TAK).test(zd) || (c.lize && krotko && CZLOWIEK.test(zd)) || (!c.kat && !c.lize && !c.sprawa && krotko && STRACH.test(zd) && !NIE_STRACH.test(zd)), nie = dotyk ? dotyk.nie : NIE.test(zd);
+  const tak = dotyk ? dotyk.tak : (c.kto ? NIKOGO : TAK).test(zd) || (c.lize && krotko && CZLOWIEK.test(zd)) || (!c.kat && !c.lize && !c.sprawa && krotko && STRACH.test(zd) && !NIE_STRACH.test(zd) && !ZWYKLY_STRACH.test(zd)) || (!c.kat && !c.lize && !c.sprawa && !c.kto && boiSieKogos(zd)), nie = dotyk ? dotyk.nie : NIE.test(zd);
   if (tak && c.sprawa && m.sprawa) return m.poSprawie(potwierdz(m.sprawa));
   if (tak) {
     const kat = c.kat || (c.lize ? 'krzywda' : WAZNA_SPRAWA.kat), slowo = c.slowo || (c.lize ? 'ktos mnie lize' : ''); m.zapamietajSprawe(kat, slowo);

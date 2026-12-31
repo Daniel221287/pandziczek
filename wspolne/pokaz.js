@@ -44,7 +44,7 @@ export function pokaz(m, tekst, smialo = false) {
   if (p.zwierz || (p.cokolwiek && m.de)) p.co = [ZE_SLOWNICZKA.get(m.zWorka('pokaz-zwierze', ZWIERZAKI))];
   const zwierz = smialo && pokazZwierze(m, uprosc(tekst).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(Boolean), !p.co.length); if (zwierz) return zwierz;                    // „pokaż mi kapibarę”: takiego obrazka nie mamy
   if (!p.co.length || (p.obce.length && !smialo)) return null;
-  const n = p.co.map((x) => x[0]), wstep = `${p.rysuj ? 'Rysować łapkami nie umiem, ale mam obrazek. Oto' : 'Proszę, oto'} ${n.length > 1 ? n.slice(0, -1).join(', ') + ' i ' + n.at(-1) : n[0]}!`, de = m.de && n.map((x) => PO_NIEMIECKU.get(x)).filter(Boolean).join(', '), tlum = de ? { j: 'de', t: de } : null;
+  const n = p.co.map((x) => x[0]), wstep = `${p.rysuj ? 'Tego jeszcze nie umiem narysować, ale mam obrazek. Oto' : 'Proszę, oto'} ${n.length > 1 ? n.slice(0, -1).join(', ') + ' i ' + n.at(-1) : n[0]}!`, de = m.de && n.map((x) => PO_NIEMIECKU.get(x)).filter(Boolean).join(', '), tlum = de ? { j: 'de', t: de } : null;
   if (n.length > 1) return m.mow(wstep, { zrodlo: 'pokaz', nastroj: 'radosc', gest: 'podskok', obrazek: p.co.map((x) => x[1]), tlum });
   if (n[0] === 'panda') return m.mow(`${wstep} Zupełnie jak ja, tylko bez słuchawek. Hihihi!`, { zrodlo: 'pokaz', nastroj: 'smiech', gest: 'podskok', obrazek: '🐼', ekran: { typ: 'obrazek' }, tlum });
   const slowniczek = slowko(uprosc(n[0])), dodatek = de ? `Powiedz głośno: ${n[0]}!` : slowniczek && uprosc(slowniczek[0]) === uprosc(n[0]) ? `Po angielsku to [[${slowniczek[1]}|${slowniczek[2]}]].` : '';

@@ -33,7 +33,7 @@ const opisz = (e) => KOMUNIKAT[e.kod]?.(e.dane || {}) || (e.kod ? `Nie udało si
 /** Znak z innego dnia ma przy sobie datę i inną radę: tamta chwila już minęła. */
 const oZnaku = (w) => { if (!w) return ''; const d = w.kiedy && new Date(w.kiedy); return !d || d.toDateString() === new Date().toDateString() ? w.tekst : `${d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })}: ${w.tekst.replace(/^O /, 'o ').replace(/Podejdź teraz do dziecka i spokojnie zapytaj, co się dzieje\./, 'Zapytaj dziecko spokojnie, co się wtedy działo i jak jest teraz.')}`; };
 export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasnij, schowajPowazne, zamkniete, wstazka, glos, zegar, WYDANIE, IOS, zIkonki, Sam, start, poprosZabawe, wyjrzyj }) {
-  const okno = $('okno-dorosly'), zgoda = $('okno-zgody'), lacz = $('okno-laczenia'); let pin = '', nowy = null, zaproszenie = null, minuty = 10, wyjscie = null;
+  const okno = $('okno-dorosly'), zgoda = $('okno-zgody'), lacz = $('okno-laczenia'); let pin = '', nowy = null, zaproszenie = null, minuty = null, wyjscie = null;
 
   const WIDOKI = ['dor-pin', 'dor-panel', 'dor-dziecko'], widok = (x) => { for (const w of WIDOKI) $(w).hidden = w !== x; okno.classList.toggle('szeroka', x !== 'dor-pin'); okno.scrollTop = 0; if (okno.open) wyjrzyj(x === 'dor-pin' ? null : okno); };
 
@@ -128,7 +128,7 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
     $('dor-dzis').innerHTML = bambus(reszta * 60, lim * 60).svg; $('dor-dzis').append(el('span', { textContent: !bylo ? `Na dziś ${lim} min` : reszta ? `Na dziś jeszcze ${reszta} z ${lim} min` : 'Na dziś wystarczy' }));
   }
   function panel(odswiezony = false) {
-    odswiezony = odswiezony === true; widok('dor-panel'); $('dor-wersja').textContent = `Co nowego (${PODPIS_WERSJI})`; const jest = dzieci(), d = kto(), bez = S.pol.zapas; const u = S.pol.stan.ust, trwa = S.pol.stan.stan === 'aktywna', dom = S.pol.rodzaj === 'dom', sam = !dom && !bez; if (!odswiezony) minuty = [5, 10, 15, 20].includes(u.limitMin) ? u.limitMin : 10;
+    odswiezony = odswiezony === true; widok('dor-panel'); $('dor-wersja').textContent = `Co nowego (${PODPIS_WERSJI})`; const jest = dzieci(), d = kto(), bez = S.pol.zapas; const u = S.pol.stan.ust, trwa = S.pol.stan.stan === 'aktywna', dom = S.pol.rodzaj === 'dom', sam = !dom && !bez; if (minuty == null) minuty = [5, 10, 15, 20].includes(u.limitMin) ? u.limitMin : 10;
     pola('dor-czas', 'czas', [[5, '5 min'], [10, '10 min'], [15, '15 min'], [20, '20 min']], minuty, (m) => { minuty = m; });
     glowa(d, sam); $('dor-kto').replaceChildren(...(jest.length > 1 && !trwa ? [wybierak('Kto się bawi?', 'kto', jest.map((x) => [x.id, nazwaDziecka(x)]), d?.id, (id) => S.pol.dziecko('wybierz', { id }).then(panel).catch((e) => { $('dor-info').textContent = opisz(e); }))] : [])); $('dor-profil').hidden = bez || trwa; $('dor-postepy').hidden = bez || !d; if (d) { const w = Object.values(tydzien(d.cwiczyl)).reduce((a, [i]) => a + i, 0); $('dor-postepy-opis').textContent = d.pamiec && w ? `W tym tygodniu ${ileZadan(w)}` : 'Umiejętności krok po kroku'; $('dor-postepy-kto').textContent = d.imie ? `Czego uczy się ${d.imie}` : 'Czego uczy się dziecko'; } $('dor-zmien').hidden = $('dor-dni').hidden = !d;
     const gra = S.gry[0]; $('dor-gra').hidden = !gra; if (gra) { $('dor-gra-opis').textContent = twarde(tytul(gra)); import('./wyslij-gre.js').then(({ obrazekGry }) => obrazekGry(gra, 108, 84, { okno: 200, maly: true })).then((c) => { if (c) $('dor-gra-obraz').replaceChildren(c); }).catch(() => {}); }
@@ -149,7 +149,7 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
   okno.addEventListener('close', async () => { wyjrzyj(null); if (!$('dor-wazne').hidden) { $('dor-wazne').hidden = true; await S.pol.przeczytane(); } sluch.schowaj(); ai.schowaj(); tel.schowaj(); wyjscie?.abort(); S.pol.wyjdz(); zamkniete(); });
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); zaproszenie = e; }); $('dor-zainstaluj').addEventListener('click', async () => { await zaproszenie?.prompt(); zaproszenie = null; $('dor-zainstaluj').hidden = true; });
 
-  function otworz() { if (okno.open) return; schowajPowazne(); if (S.pol.bezPinu) { okno.showModal(); return poWejsciu(); } pokazPin(); okno.showModal(); }
+  function otworz() { if (okno.open) return; minuty = null; schowajPowazne(); if (S.pol.bezPinu) { okno.showModal(); return poWejsciu(); } pokazPin(); okno.showModal(); }
   const przycisk = $('dorosly'); let t = 0;
   const pusc = () => { clearTimeout(t); przycisk.classList.remove('trzymane'); };
   przycisk.addEventListener('pointerdown', () => { przycisk.classList.add('trzymane'); t = setTimeout(() => { pusc(); otworz(); }, 1000); }); for (const z of ['pointerup', 'pointerleave', 'pointercancel']) przycisk.addEventListener(z, pusc);

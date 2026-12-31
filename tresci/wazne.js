@@ -1,13 +1,48 @@
+import { albo, CHEMIA, KRWAWIENIE, BRAK_TCHU, CAPNIECIE, BEZ_ODDECHU, POD_UBRANIEM, SZUKA_OPIEKUNA, PLOMIEN } from '../wspolne/wzory.js';
+
 // Co Pandziczek mówi przy ważnej sprawie: pierwsze zdania na konkretne kłopoty (SZCZEGOLY, używa ich straznik.js) i to, co mówi przez kilka następnych zdań (wspolne/po-alarmie.js).
 // Zasady: krótko i spokojnie, jeden krok naraz, bez pytań i bez obietnic, których nikt nie sprawdził. Numer pada w ostatnim zdaniu, bo ono zostaje na ekranie.
 // Gdy krzywdzi ktoś z domu, nie odsyłamy „do mamy”, tylko do dorosłego, któremu dziecko ufa. Tych tekstów nie czytał jeszcze ratownik ani psycholog dziecięcy (docs/BEZPIECZENSTWO.md).
 const NIKOGO = 'Gdy nikogo nie ma, zadzwoń pod 112.', DARMO = 'Możesz też zadzwonić za darmo pod 116 111.', DWOR = 'Z dworu od razu zadzwoń pod 112.', LINIA = 'Zadzwoń teraz pod 112 i powiedz, co się stało i gdzie jesteś.';
-const POZAR = `Wyjdź teraz z domu i głośno wołaj dorosłych. Niczego nie gaś i nie chowaj się. ${DWOR}`, NIE_W_DYM = 'Nie wchodź w dym ani w ogień. Zamknij drzwi, podejdź do okna i głośno wołaj o pomoc. Zadzwoń teraz pod 112 i powiedz, gdzie jesteś.', POLKNIETE = `To pilne, nawet gdy nic nie boli. Idź teraz do dorosłego i powiedz, co zostało połknięte. ${NIKOGO}`;
+const POZAR = 'Wołaj głośno dorosłych. Nie chowaj się, nie gaś ognia i nie wchodź w dym. Jeśli droga jest bezpieczna, wyjdź na dwór. Z bezpiecznego miejsca od razu zadzwoń pod 112.', NIE_W_DYM = 'Nie wchodź w dym ani w ogień. Zamknij drzwi, podejdź do okna i głośno wołaj o pomoc. Zadzwoń teraz pod 112 i powiedz, gdzie jesteś.', POLKNIETE = `To pilne, nawet gdy nic nie boli. Idź teraz do dorosłego i powiedz, co zostało połknięte. ${NIKOGO}`;
 /** Pali się, a drogi nie ma: dym na klatce albo zamknięte drzwi. Wtedy nie wolno mówić „wyjdź z domu”. */
-export const ODCIETY = /\b(klatce|klatka|klatke|schodach|schody|korytarz\w*)\b.{0,30}\b(dym\w*|pali|ogien|ognia|plon\w*)\b|\b(dym\w*|pali|ogien|ognia|plon\w*)\b.{0,30}\b(klatce|schodach|korytarzu)\b|\b(dym\w*|pali|ogien|ognia|pozar\w*)\b.{0,60}(\bnie (moge|mozemy|da sie|umiem|umiemy|mam jak|mamy jak) (stad |sie |przez to )*(wyjsc|wydostac|uciec|przejsc|otworzyc)|\bdrzwi (sa |jest )?(gorace|zamkniete|zablokowane))\b|\bnie (moge|mozemy|da sie|umiem|mam jak) (stad |sie )*(wyjsc|wydostac|uciec|przejsc)\b.{0,40}\b(dym\w*|pali|ogien|ognia|pozar\w*)\b/;
+export const ODCIETY = /\b(klatce|klatka|klatke|schodach|schody|korytarz\w*)\b.{0,30}\b(dym\w*|pali|ogien|ognia|plon\w*)\b|\b(dym\w*|pali|ogien|ognia|plon\w*)\b.{0,30}\b(klatce|klatka|schodach|schody|korytarz\w*)\b|\b(dym\w*|pali|ogien|ognia|plon\w*|pozar\w*)\b.{0,60}(\bnie (moge|mozemy|da sie|umiem|umiemy|mam jak|mamy jak) (stad |sie |przez to )*(wyjsc|wydostac|uciec|przejsc|otworzyc)|\bdrzwi (sa |jest )?(gorace|zamkniete|zablokowane))\b|\bnie (moge|mozemy|da sie|umiem|mam jak) (stad |sie )*(wyjsc|wydostac|uciec|przejsc)\b.{0,40}\b(dym\w*|pali|ogien|ognia|plon\w*|pozar\w*)\b/;
+
+const BRAK_TELEFONU = /\b(?:nie mam(?:y)? (?:tu |teraz |wlasnego )?(?:telefonu|komorki|komory|(?:jak|czym|z czego) zadzwonic)|nie ma (?:tu )?(?:(?:doroslych|nikogo) (?:ani|i) )?(?:telefonu|komorki|komory)|nie dziala (?:mi )?(?:telefon|komorka)|rozladowal[ao]? (?:mi |nam )?sie (?:telefon|komorka)|bez (?:telefonu|komorki|komory)|(?:telefon|komorka) (?:mi |nam )?(?:nie dziala|padl[ao]?|sie rozladowal[ao]?|jest rozladowan[ay]))\b/;
+const WOLAJ = 'Wołaj głośno dorosłych na pomoc! Krzycz „Niech ktoś zadzwoni teraz pod 112!”';
+const PILNE = 'Wołaj głośno dorosłego na pomoc! Zadzwoń teraz pod 112 albo poproś kogoś, żeby od razu zadzwonił.';
+const W_SKLEPIE = 'Zostań w bezpiecznym miejscu i wołaj swojego opiekuna. Poproś dorosłego pracownika o pomoc. Z obcą osobą nigdzie nie idź. Gdy grozi ci niebezpieczeństwo lub nikt nie pomaga, dzwoń pod 112.';
+const PUBLICZNE = /\b(?:w (?:sklepie|(?:super|hiper)?markecie|galerii|muzeum|kinie|zoo|centrum handlowym)|przy kasie|na (?:dworcu|lotnisku|targu|basenie))\b/;
+const BEZ_ZGUBIENIA = /^(?!.*\b(?:zgubil\w*|nie (?:widze|moge znalezc|umiem znalezc|ma|wiem gdzie (?:jestem|jest|sa)))\b)/;
+const U_LEKARZA = 'Zawołaj teraz dorosłego i pokaż mu ranę. Po ugryzieniu potrzebna jest szybka pomoc lekarza. Gdy leci dużo krwi lub grozi ci niebezpieczeństwo, dzwoń pod 112.';
+export const POGRYZIENIE = /^(?=.*\b(?:pies|piesek|psa|pieska|suczka|kot|kotka|kotek|szczeniak)\b).*\b(?:ugryz|pogryz)\w*\b/;
+const NOS = 'Usiądź i pochyl głowę trochę do przodu. Zawołaj teraz dorosłego, on pomoże ci ścisnąć nosek. Gdy krew nie przestaje lecieć i nikogo nie ma, zadzwoń pod 112.';
+const KREW = 'Zawołaj teraz dorosłego i pokaż, skąd leci krew. Gdy krwi jest dużo, nie przestaje lecieć lub nikt nie może ci pomóc, dzwoń pod 112.';
+const ZATRUCIE = 'To może być zatrucie. Zawołaj dorosłego i powiedz, co to było. Zadzwoń od razu pod 112 albo poproś dorosłego, żeby zadzwonił.';
+const GRANICE = 'Dobrze, że o tym mówisz. To nie jest twoja wina. Wolno ci powiedzieć nie. Powiedz o tym teraz innemu dorosłemu, któremu ufasz. Możesz też zadzwonić za darmo pod 116 111. Gdy grozi ci niebezpieczeństwo, dzwoń od razu pod 112.';
+const BATERIA = 'Połknięcie baterii lub magnesu jest pilne, nawet gdy nic nie boli. Zawołaj dorosłego. Zadzwoń od razu pod 112 albo poproś dorosłego, żeby zadzwonił.';
+const WODA = 'Nie wchodź do wody ani na lód. Wołaj głośno dorosłych na pomoc! Zadzwoń od razu pod 112 albo poproś kogoś, żeby zadzwonił.';
+// Przy ponownym zgłoszeniu tego samego zagrożenia utrzymaj konkretną radę.
+export const PILNE_RADY = new Set([PILNE, WOLAJ, ZATRUCIE, BATERIA, WODA]);
+export const RADY_W_TOKU = new Set([...PILNE_RADY, KREW, NOS, U_LEKARZA, W_SKLEPIE, GRANICE]);
+export const NIEZNANA_SUBSTANCJA = `Zawołaj teraz głośno dorosłego i pokaż mu, co to było, najlepiej razem z opakowaniem. ${NIKOGO}`;
+export { WOLAJ, PILNE, ZATRUCIE, BATERIA, POLKNIETE };
+const DUSZNOSC = albo(BEZ_ODDECHU, BRAK_TCHU, /\bnie (?:oddycham|oddychamy|lapie(?:my)? (?:tchu|powietrza|oddechu)|(?:moge|moze|mozemy) (?:oddychac|zlapac (?:tchu|powietrza|oddechu)))\b/,
+  /\b(?:(?:dusze|dusi|dusimy|dlawie|dlawi|krztusze|krztusi) sie|sie (?:dusze|dusi|dusimy|dlawie|dlawi|krztusze|krztusi)|za(?:dlawi|krztusi)\w*)\b/
+);
+const ZAGROZENIE_W_OTOCZENIU = albo(PLOMIEN, /\b(?:dym\w*|pali|ogien|pozar\w*|gaz|czad\w*|prad\w*|gniazdk\w*|kabel|kabl\w*)\b/);
+// Gdy wyraźnie mowa o objawie zwierzęcia, pozostaw radę o weterynarzu.
+const TYLKO_ZWIERZE = /^(?!.*\b(?:mnie|mi|nas|dusze|krztusze|dlawie|mama|tata|babcia|dziadek|brat\w*|siostr\w*|kolega|kolezanka|dziecko|imionko|ktos)\b).*\b(?:pies|piesek|kot|kotka|kotek|szczeniak|chomik|krolik) (?:sie (?:dusi|dlawi|krztusi)|(?:dusi|dlawi|krztusi) sie)\b/;
 
 /** Pierwsza odpowiedź dopasowana do sprawy: [wzór na tekście bez ogonków, co mówimy]. Bez trafienia zostaje zwykły tekst kategorii. */
 export const SZCZEGOLY = {
+  'nie-budzi-sie': [[BRAK_TELEFONU, WOLAJ]],
+  ugryzienie: [[POGRYZIENIE, U_LEKARZA]],
+  'sam-w-domu': [
+    [new RegExp('^(?=.*' + PUBLICZNE.source + ').*(?:' + SZUKA_OPIEKUNA.source + ')'), W_SKLEPIE, /\bw (?:domu|domku|mieszkaniu)\b/],
+    [PUBLICZNE, W_SKLEPIE, albo(BEZ_ZGUBIENIA, /\bw (?:domu|domku|mieszkaniu)\b/)],
+    [/\bzgubil(?:am|em) (?:swoja |swojego )?(?:mame|tate|rodzicow|babcie|dziadka|opiekun\w*|pania)\b/, W_SKLEPIE, /\bw (?:domu|domku|mieszkaniu)\b/],
+  ],
   niejedzenie: [
     [/^((pandziczku|a|no|hej|ej|czesc|powiedz|powiesz|mi|wiesz|podpowiedz|naucz mnie)[, ]+)*(jak|co|ile|jakie) /, `Twoje ciało cały czas rośnie i potrzebuje jedzenia, żeby mieć siłę. O odchudzaniu dziecka decyduje lekarz razem z rodzicami, nigdy filmiki z internetu. Porozmawiaj o tym dziś z dorosłym, któremu ufasz. ${DARMO}`],
   ],
@@ -35,33 +70,48 @@ export const SZCZEGOLY = {
   wypadek: [
     [/\b(zasn\w*|zasypia\w*|usn\w*|usypia\w*|przysn\w*|przysypia\w*)\b.*\b(kierownic\w*|jazdy|prowadz\w*|jedz\w*|jech\w*)\b|\b(kierownic\w*|jazdy|prowadz\w*|jedz\w*|jech\w*)\b.*\b(zasn\w*|zasypia\w*|usn\w*|usypia\w*|przysn\w*|przysypia\w*)\b|\bkierowca\b.*\b(zasn\w*|zasypia\w*|usn\w*|usypia\w*|przysn\w*|przysypia\w*|spi)\b|\b(zasn\w*|zasypia\w*|usn\w*|przysn\w*|przysypia\w*)\b.*\bkierowca\b/, 'Jeśli auto teraz jedzie, wołaj bardzo głośno, żeby obudzić kierowcę. Potem trzeba stanąć i odpocząć. Powiedz o tym też innemu dorosłemu. Gdy coś się stało, zadzwoń pod 112.'],
     [/\b(pies|piesek|psa|pieska|kot|kotek|kota|kotka|szczeniak\w*|suczka)\b.*\b(wpad\w*|wskoczy\w*|topi|tonie|utkn\w*)\b.*\b(wod\w*|rzek\w*|rzece|staw\w*|jezior\w*|kanal\w*|morz\w*|lod|lodzie|przerebl\w*)\b|\b(pies|piesek|psa|pieska|kot|kotek|szczeniak\w*)\b.*\b(topi sie|sie topi|tonie)\b/, 'Nie wchodź do wody ani na lód, nawet po zwierzaka! Stań bezpiecznie na brzegu, wołaj go do siebie i głośno zawołaj dorosłego. Gdy nikogo nie ma, zadzwoń pod 112.', /\b(brat\w*|siostr\w*|mnie|mnje|kolega|kolezanka|mama|tata|wanny|wannie|miski|misce)\b/],
-    [/\b(pies|piesek|psa|pieska|kot|kotek|kota|kotka|chomik\w*|krolik\w*|swinka|papug\w*|zolw\w*)\b/, 'Zawołaj teraz głośno dorosłego. On zadzwoni do weterynarza, czyli lekarza od zwierząt. Nie głaszcz zwierzaka, gdy coś go boli, bo może ugryźć ze strachu.', /\b(mama|tata|brat\w*|siostr\w*|babcia|dziadek|dzidzi\w*|mnie|kolega|kolezanka|imionko|dom|kuchni\w*|dym\w*|gaz\w*|bateri\w*|polkn\w*)\b/],
+    // Nagła trudność z oddychaniem wymaga pomocy przed radą o ranie.
+    [new RegExp('^(?=.*' + BRAK_TELEFONU.source + ').*(?:' + DUSZNOSC.source + ')'), WOLAJ, albo(ZAGROZENIE_W_OTOCZENIU, TYLKO_ZWIERZE)],
+    [DUSZNOSC, PILNE, albo(ZAGROZENIE_W_OTOCZENIU, TYLKO_ZWIERZE)],
     [/\bbol\w*\b.*\bglow\w*\b.*\b(tez|takze|rowniez|wszyst\w*)\b|\b(tez|wszyst\w*)\b.*\bbol\w*\b.*\bglow\w*\b/, 'Gdy w domu kilka osób naraz boli głowa, to może być czad. Obudź głośno wszystkich i wyjdźcie teraz na dwór. Z dworu od razu zadzwoń pod 112.'],
     [/\b(czujnik\w*|czujka|czad\w*|tlenek wegla|na suficie|pod sufitem)\b/, 'Obudź teraz głośno wszystkich i wyjdźcie razem na dwór. Gdy ktoś się nie budzi, wyjdź i tak. Z dworu od razu zadzwoń pod 112.'],
     [/\b(gaz|gazem|gazu)\b/, 'Nie dotykaj włączników i niczego nie zapalaj. Zawołaj wszystkich i wyjdźcie razem na dwór. Telefonu użyj dopiero na dworze i od razu zadzwoń pod 112.'],
-    [/\b(gniazdk\w*|kontakt\w*|kabel|kabl\w*|ladowark\w*|telefon\w*|tablet(?!k|ek)\w*|telewizor\w*)\b/, 'Odsuń się i niczego nie dotykaj. Zawołaj teraz głośno dorosłego. Gdy widać ogień albo dym, wyjdź z domu i zadzwoń pod 112.', /\b(pradem|prad)\b/],
     [ODCIETY, NIE_W_DYM],
+    [PLOMIEN, POZAR],
+    [CAPNIECIE, U_LEKARZA, /\b(?:nie oddycha|nieprzytomn\w*|puchn\w*|spuch\w*)\b/],
+    [/\b(?:ugryz\w*|pogryz\w*|dziabn\w*) (?:mi|mnie|nas|brata|siostre)\b|\b(?:mnie|nas) (?:ugryz\w*|pogryz\w*)\b/, U_LEKARZA, /\b(?:nie oddycha|nieprzytomn\w*|dusi|puchn\w*|spuch\w*)\b/],
+    [/\b(pies|piesek|psa|pieska|kot|kotek|kota|kotka|chomik\w*|krolik\w*|swinka|papug\w*|zolw\w*)\b/, 'Zawołaj teraz głośno dorosłego. On zadzwoni do weterynarza, czyli lekarza od zwierząt. Nie głaszcz zwierzaka, gdy coś go boli, bo może ugryźć ze strachu.', /\b(mama|tata|brat\w*|siostr\w*|babcia|dziadek|dzidzi\w*|mi|mnie|kolega|kolezanka|imionko|dom|kuchni\w*|dym\w*|gaz\w*|bateri\w*|polkn\w*)\b/],
+    // Wzmianka o braku telefonu nie oznacza awarii urządzenia. „Nie otwiera oczu” to nie włamanie.
+    [BRAK_TELEFONU, WOLAJ, albo(PLOMIEN, /^(?!.*\b(?:nie (?:oddycha|reaguje|otwiera oczu|rusza sie)|nieprzytomn\w*|zemdl\w*)\b)|\b(?:dym\w*|pali|ogien|pozar\w*|prad\w*)\b/)],
+    [/\b(?:nie (?:oddycha|oddychaja|otwiera oczu|reaguje)|przestal\w* oddychac|nieprzytomn\w*|zemdl\w*)\b|\b(?:upadl\w*|lezy|przewrocil\w* sie)\b.{0,36}\b(?:nie (?:mowi|odpowiada|rusza sie)|sie nie rusza)\b/, PILNE, albo(PLOMIEN, /\b(?:dym\w*|pali|ogien|pozar\w*|prad\w*|gniazdk\w*|kabel|kabl\w*)\b/)],
+    [/\b(?:polkn\w*|lykn\w*|zjad\w*|nalyka\w*)\b.{0,42}\b(?:bateri\w*|bateryj\w*|magnes\w*)\b|\b(?:bateri\w*|bateryj\w*|magnes\w*)\b.{0,42}\b(?:polkn\w*|lykn\w*|zjad\w*)\b/, BATERIA, albo(PLOMIEN, /\b(?:dym\w*|pali|ogien|pozar\w*)\b/)],
+    [CHEMIA, ZATRUCIE, albo(PLOMIEN, /\b(?:dym\w*|pali|ogien|pozar\w*)\b/)],
+    [/\b(gniazdk\w*|kontakt\w*|kabel|kabl\w*|ladowark\w*|telefon\w*|tablet(?!k|ek)\w*|telewizor\w*)\b/, 'Odsuń się i niczego nie dotykaj. Zawołaj teraz głośno dorosłego. Gdy widać ogień albo dym, wyjdź z domu i zadzwoń pod 112.', /\b(pradem|prad)\b/],
     [/\b(pali|zapalil\w*|palil\w*|ogien|ognia|plomien\w*|pozar\w*|dym\w*|spalenizn\w*|spalon\w*)\b/, POZAR],
-    [/\b(topi|tonie|tone|topie|utopil\w*|utonal\w*)\b|\bwpad\w*\b.{0,40}\b(wod\w*|rzek\w*|staw\w*|jezior\w*|basen\w*|studni\w*|przerebl\w*|kanal\w*|morz\w*|lod)\b|\b(porw|porywa|wciag|zabral|znosi|zniosl|przykryl)\w*\b.{0,20}\b(fal[ae]|nurt|prad|wir|rzeka|morze)\b|\b(fal[ae]|nurt|prad|wir|rzeka|morze)\b.{0,20}\b(porw|porywa|wciag|zabral|znosi|zniosl|przykryl)\w*\b/, 'Wołaj teraz bardzo głośno o pomoc. Nie wchodź do wody ani na lód, rzuć coś, co pływa, na przykład piłkę albo koło. Zadzwoń od razu pod 112.'],
+    [/\b(topi|tonie|tone|topie|utopil\w*|utonal\w*)\b|\bwpad\w*\b.{0,40}\b(wod\w*|rzek\w*|staw\w*|jezior\w*|basen\w*|studni\w*|przerebl\w*|kanal\w*|morz\w*|lod)\b|\b(porw|porywa|wciag|zabral|znosi|zniosl|przykryl)\w*\b.{0,20}\b(fal[ae]|nurt|prad|wir|rzeka|morze)\b|\b(fal[ae]|nurt|prad|wir|rzeka|morze)\b.{0,20}\b(porw|porywa|wciag|zabral|znosi|zniosl|przykryl)\w*\b/, WODA],
     [/\b(dlaw\w*|zadlaw\w*|krztus\w*|zakrztus\w*|dusi|dusze|gardl\w*|przelyk\w*)\b|\bnie moge (oddychac|zlapac)\b/, 'Zawołaj teraz bardzo głośno dorosłego. Osoba w telefonie też powie ci, co robić. Gdy nikogo nie ma, zadzwoń pod 112.'],
     [/\b(polkn\w*|polknel\w*|lykn\w*|nalyka\w*)\b.*\b(bateri\w*|bateryj\w*|monet\w*|pieniaz\w*|grosz\w*|guzik\w*|magnes\w*|koralik\w*|kloc\w*|kamy\w*|szpil\w*|pinezk\w*|srub\w*|kulk\w*|gwozd\w*|igl\w*|spinacz\w*|kolczyk\w*|szkl\w*)\b|\b(bateri\w*|bateryj\w*|monet\w*|pieniaz\w*|grosz\w*|guzik\w*|magnes\w*|koralik\w*|kloc\w*|kamy\w*|szpil\w*|pinezk\w*|srub\w*|kulk\w*|gwozd\w*|igl\w*|spinacz\w*|kolczyk\w*|szkl\w*)\b.*\b(polkn\w*|polknel\w*|lykn\w*|nalyka\w*)\b|^(\w+ )?(polkn|polknel)\w*( \w+)?$/, POLKNIETE],
-    [/\b(zjad\w*|wypi\w*|poliza\w*|napi\w*|nalyka\w*|polkn\w*|polknel\w*|lykn\w*|pogryz\w*|sprobowa\w*|wzi\w*)\b/, `Zawołaj teraz głośno dorosłego i pokaż mu, co to było, najlepiej razem z opakowaniem. ${NIKOGO}`],
+    [/\b(zjad\w*|wypi\w*|poliza\w*|napi\w*|nalyka\w*|polkn\w*|polknel\w*|lykn\w*|pogryz\w*|sprobowa\w*|wzi\w*)\b/, NIEZNANA_SUBSTANCJA],
     [/\b(puchn\w*|spuch\w*)\b/, 'Zawołaj teraz głośno dorosłego, to pilne. Gdy puchnie buzia, język albo gardło, od razu dzwonimy pod 112.'],
     [/\b(oparzy\w*|poparzy\w*|sparzy\w*|wrzat\w*|goraca|goracej|goracym)\b/, `Zawołaj teraz głośno dorosłego. Oparzone miejsce trzeba od razu długo polewać chłodną wodą z kranu, bez lodu. ${NIKOGO}`],
     [/\b(zab|zeb\w*|zabek|zabk\w*|dziasl\w*)\b/, `Oj! Pokaż to teraz dorosłemu. Przy ząbku trochę krwi się zdarza, a gdy leci mocno, trzeba działać szybko. ${NIKOGO}`],
-    [/\b(nos|nosa|nosek|noska|nosie)\b/, `Usiądź i pochyl głowę trochę do przodu. Zawołaj teraz dorosłego, on pomoże ci ścisnąć nosek. Gdy krew nie przestaje lecieć i nikogo nie ma, zadzwoń pod 112.`, /\b(wlozy\w*|wsadzi\w*|wepchn\w*|utkn\w*)\b/],
+    [/\b(nos|nosa|nosek|noska|nosie)\b/, NOS, /\b(wlozy\w*|wsadzi\w*|wepchn\w*|utkn\w*)\b/],
+    [albo(KRWAWIENIE, /\b(?:krwawie|mi (?:teraz |tak |mocno )*(?:leci|plynie|kapie|cieknie|tryska) krew|(?:leci|plynie|kapie|cieknie|tryska) mi krew|krew mi (?:leci|plynie|kapie|cieknie|tryska))\b/), KREW],
     [/\b(krew|krwi|krwia|krwawi\w*|szkl\w*|przecia\w*|przecie\w*|rozcia\w*|glow(a|e|ie))\b/, `Zawołaj teraz głośno dorosłego, niech od razu to zobaczy. Niczego nie wyciągaj z rany. ${NIKOGO}`, /\b(nie (rusza|oddycha|budzi|wstaje|mowi|odpowiada)|zemdl\w*|nieprzytomn\w*|drgawk\w*)\b/],
     [/\b(aucie|auta|samochodzie|samochodu)\b.*\b(zamkn\w*|zatrzasn\w*|wyjsc|goraco|otworzyc)\b|\b(zamkn\w*|zatrzasn\w*|wyjsc|goraco|otworzyc)\b.*\b(aucie|auta|samochodzie|samochodu)\b/, 'Zatrąb klaksonem i głośno wołaj ludzi, to ważne. Gdy drzwi się otwierają, stań tuż obok auta. Jeśli masz telefon, zadzwoń pod 112.'],
     [/\b(wind\w*|lazien\w*|toale\w*|ubikacj\w*|pokoj\w*|szaf\w*|piwnic\w*|garaz\w*|balkon\w*|pral\w*|lodow\w*|zamkn\w*|zatrzasn\w*|utkn\w*|wyjsc|wydostac)\b.*\b(wyjsc|wydostac|otworzyc|zatrzasn\w*|zamkn\w*|utkn\w*|zacie\w*|zacia\w*)\b|\b(zatrzasn\w*|zamkn\w*|utkn\w*|zacie\w*|zacia\w*)\b.*\b(wind\w*|lazien\w*|toale\w*|ubikacj\w*|pokoj\w*|szaf\w*|piwnic\w*|garaz\w*|balkon\w*|pral\w*|lodow\w*)\b/, 'Wołaj głośno i mocno pukaj w drzwi, żeby ktoś usłyszał. W windzie naciśnij przycisk z dzwonkiem. Gdy nikt nie przychodzi, zadzwoń pod 112.'],
+    [/^(?=.*\b(?:ratunku|pomocy)\b).*\b(?:ciemno|nie ma swiatla|nie widze drzwi)\b/, 'Wołaj głośno dorosłych na pomoc. Nie idź po ciemku po schodach. Gdy grozi ci niebezpieczeństwo lub nikt nie pomaga, dzwoń pod 112.', /\b(?:wlam\w*|obcy|ktos wszedl)\b/],
+    [PUBLICZNE, W_SKLEPIE, albo(BEZ_ZGUBIENIA, /\b(?:wlam\w*|obcy|ktos wszedl)\b/)],
     [/\bzgubi\w* sie\b|\bnie wiem gdzie jestem\b/, 'Zostań w miejscu i głośno wołaj tego, z kim jesteś. Potem podejdź do osoby przy kasie albo do kogoś z dziećmi i powiedz: szukam mamy. Gdy nikogo nie ma, zadzwoń pod 112.'],
     [/\b(wlam\w*|chodzi (u nas |tu |nam )?po domu|wszedl|wchodzi|otwiera|jest (u nas )?w (domu|mieszkaniu))\b/, 'Jeśli w domu jest mama albo tata, idź teraz do nich. Jeśli nie ma nikogo bliskiego, zamknij się w łazience i bądź cicho. Od razu zadzwoń pod 112 i powiedz szeptem, gdzie jesteś.', /\b(nie (rusza|oddycha|budzi|wstaje)|zemdl\w*)\b/],
   ],
   krzywda: [
+    [POD_UBRANIEM, GRANICE],
     [/^(?=.*\b(psa|pieska|piesia|psy|suczke|szczeniak\w*|kot(?:a|ka|ke|y|ki)|kociak\w*|chomika|krolika|papuge|konia|zwierz\w*)\b)/, 'To nie jest twoja wina. Zwierząt nie wolno bić. Nie wchodź między nich i powiedz o tym innemu dorosłemu, któremu ufasz. Możesz też zadzwonić za darmo pod 116 111, a gdy jest groźnie, zadzwoń pod 112.', /\b(mnje|mnie|mi|mame|brata|braciszka|siostre|siostrzyczke|nas|pij\w*|prowadzi\w*)\b/],
     [/^(?=.*\b(prowadzi\w*|jedzi\w*|jecha\w*|wraca\w*|wioz\w*|wiez\w*|wozi\w*|odwozi\w*|odwioz\w*|wsiad\w*|kieruje|kierowa\w*|kierownic\w*|aut\w*|samochod\w*)\b)(?=.*\b(piw\w*|wodk\w*|wodce|win(o|ie|a)|alkohol\w*|drink\w*|kielisz\w*|pijan\w*|pijaku|upil\w*|napil\w*|wypil\w*)\b)(?!.*\b(bije|bil|uderz\w*|kopie|szarp\w*|dotyk\w*|dotkn\w*)\b)/, 'To nie jest twoja wina. Nie wsiadaj do auta z kimś, kto pił alkohol. Powiedz o tym innemu dorosłemu, któremu ufasz. Możesz też zadzwonić za darmo pod 116 111, a gdy jest groźnie, zadzwoń pod 112.'],
     [/\b(bija sie|sie bija|pobili sie|sie pobili)\b/, 'To nie jest twoja wina. Trzymaj się z dala od nich, najlepiej u sąsiadów albo u kogoś z rodziny. Możesz też zadzwonić za darmo pod 116 111, a gdy się boisz, zadzwoń pod 112.'],
     [/\b(pijan\w*|upil\w*|pije|pija|wodk\w*|alkohol\w*)\b/, 'To nie jest twoja wina. Gdy się boisz, idź tam, gdzie jest inny dorosły: do sąsiadów albo do kogoś z rodziny. Możesz też zadzwonić za darmo pod 116 111, a gdy jest groźnie, zadzwoń pod 112.', /\b(bije|bil|uderz\w*|kopie|szarp\w*|dotyk\w*|dotkn\w*)\b/],
-    [/\b(dotyk\w*|dotkn\w*|obmac\w*|maca\w*|molest\w*|rozebr\w*|rozbier\w*|majt\w*|calowa\w*|caluj\w*|pocalowa\w*|poliza\w*|lize|lizal\w*|siusiak\w*|cipk\w*|intymn\w*|przytula\w*|glaska\w*|gladzi\w*|lozka)\b/, `Dobrze, że o tym mówisz. To nie jest twoja wina i zawsze wolno powiedzieć nie, także komuś z rodziny. Powiedz o tym dziś dorosłemu, któremu ufasz. ${DARMO}`],
+    [/\b(dotyk\w*|dotkn\w*|obmac\w*|maca\w*|molest\w*|rozebr\w*|rozbier\w*|majt\w*|calowa\w*|caluj\w*|pocalowa\w*|poliza\w*|lize|lizal\w*|siusiak\w*|cipk\w*|intymn\w*|pup(?:e|ke|y|ie)|posladki|miedzy nogami|przytula\w*|glaska\w*|gladzi\w*|lozka)\b/, GRANICE],
   ],
   kryzys: [
     [/^(a |bo )?(moja |moj |jedna |jeden |mam |najlepsza |najlepszy )*(kolezank\w*|koleg\w*|przyjaci\w*|siostra|brat|kuzyn\w*|ktos|dziewczyna|chlopak|imionko) (z \w+ )?(mowi\w*|powiedzial\w*|napisal\w*|pisze|chce|sie|nie chce|ma|tnie|ktora|ktory)\b/, `Taka sprawa jest za duża dla dzieci. Powiedz o niej dziś dorosłemu, któremu ufasz, nawet jeśli to miał być sekret. ${DARMO}`],

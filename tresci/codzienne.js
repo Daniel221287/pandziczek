@@ -496,7 +496,7 @@ export const DOPOWIADA = {
   byl: { m: { przed: ['Ale fajnie!', 'Ooo, to był dobry dzień!'], po: ['Dobrze, że mi o tym mówisz.', 'Też bym się tam wybrał.'] }, d: { przed: ['Fajnie!', 'Dobry plan na dzień!'], po: ['Takie dni dobrze się pamięta.', 'Też bym się wybrał.'] } },
   jest: { m: { przed: ['Ooo!', 'Ale fajnie!'], po: ['To miłej zabawy!', 'Pomachaj ode mnie łapką!'] }, d: { przed: ['O, fajnie!', 'Nieźle!'], po: ['Miłego dnia!', 'To korzystaj.'] } },
   idzie: { m: { przed: ['Hurra, wyprawa!', 'Ooo!'], po: ['Miłej zabawy!', 'Baw się dobrze, ja popilnuję pokoiku.'] }, d: { przed: ['Dobry plan!', 'O, fajnie!'], po: ['Miłej wyprawy!', 'Udanego dnia!'] } },
-  robi: { m: { przed: ['Super!', 'Ale fajnie!', 'Ooo!'], po: ['Ja kibicuję zza szybki.', 'Brawo ode mnie!'] }, d: { przed: ['O, super!', 'Fajnie!'], po: ['Tak trzymaj!', 'Szacun.'] } },
+  robi: { m: { przed: ['Super!', 'Ale fajnie!', 'Ooo!'], po: ['Trzymam łapki!', 'Brawo ode mnie!'] }, d: { przed: ['O, super!', 'Fajnie!'], po: ['Tak trzymaj!', 'Szacun.'] } },
   lekcja: { m: { przed: ['Ooo!', 'O, fajnie!'], po: ['Opowiesz potem w domu, jak było.'] }, d: { przed: ['O, nieźle!', 'Jasne!'], po: ['Brzmi ciekawie.'] } },
   swiat: { m: { przed: ['O, faktycznie!', 'Ooo!', 'No proszę!'], po: [] }, d: { przed: ['Faktycznie!', 'O, tak!'], po: [] } },
   bliski: { m: { przed: ['Aha!', 'Ooo!', 'O, fajnie!'], po: ['Pozdrów ode mnie całą rodzinę!'] }, d: { przed: ['Aha!', 'Jasne!'], po: ['Pozdrów ode mnie!'] } },

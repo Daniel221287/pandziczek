@@ -5,6 +5,7 @@ import { NAZWY_LITER } from '../tresci/zabawy.js';
 import { DO_SLOW, SZLACZKI, ZNAKI } from '../tresci/pismo.js';
 import { biernik, CYFRA, obrazekZnaku, poNapisaniu, PULE, rodzaj, TEMAT_ZNAKU, wielka } from './uklada-palcem.js';
 import { FARBY, KOLOROWANKI } from '../tresci/kolorowanki.js';
+import { dodajKogos, dotknietyKafelek, jaki, jeszczeRaz, malunek, WYMYSL, wymyslaj, wymyslaWToku, zmienRysunek } from './wymysl-rysunek.js';
 
 const JAK = 'Połóż paluszek na zielonej kropce i jedź po śladzie.', JAK_DUZE = 'Zacznij od zielonej kropki i jedź palcem po śladzie.', l = (s) => s.split(' ');
 
@@ -34,14 +35,14 @@ function napisane(m, c, zjazdy) {
 const doMalowania = (m) => { const mies = m.teraz().getMonth(), zima = mies === 11 || mies < 2; return KOLOROWANKI.filter((x) => (m.wiek >= 9 ? x.od >= 5 || x.id === 'pandziczek' : x.od <= Math.max(3, m.wiek)) && (!x.zima || zima)); };
 function koloruj(m, id) {
   const wybrana = KOLOROWANKI.some((x) => x.id === id) ? id : m.zWorka('kolorowanki', doMalowania(m).map((x) => x.id)), o = KOLOROWANKI.find((x) => x.id === wybrana);
-  return m.mow(m.grupa === 'duze' ? `Mam dla ciebie ${o.b} do pokolorowania. Wybierz farbę i dotykaj pól.` : `Pokolorujmy ${o.b}! Wybierz farbę i dotknij obrazka.`, { zrodlo: 'koloruj', nastroj: 'radosc', gest: 'pokaz', zadanie: true, ekran: malunek(o, m), czeka: { typ: 'rysuje', robi: 'koloruj', co: 'koloruj', id: o.id, wybor: [{ n: 'Gotowe ✅', gotowe: 1 }, { n: 'Inny obrazek 🔁', inne: 1 }] } });
+  return m.mow(m.grupa === 'duze' ? `Mam dla ciebie ${o.b} do pokolorowania. Wybierz farbę i dotykaj pól.` : `Pokolorujmy ${o.b}! Wybierz farbę i dotknij obrazka.`, { zrodlo: 'koloruj', nastroj: 'radosc', gest: 'pokaz', zadanie: true, ekran: malunek(o, m), czeka: { typ: 'rysuje', robi: 'koloruj', co: 'koloruj', id: o.id, wybor: [{ n: 'Gotowe ✅', gotowe: 1 }, { n: 'Inny obrazek 🔁', inne: 1 }, WYMYSL] } });
 }
-const malunek = (o, m) => ({ typ: 'kolorowanka', id: o.id, ...(m.wiek <= 6 ? { mowi: 1 } : {}), opis: 'Kolorowanka: ' + o.n });
 /** Małe dziecko bierze farbę i słyszy, jak się nazywa ten kolor. Ekran pyta o każdą farbę raz na obrazek. */
-function barwa(m, c, id) { const f = FARBY[id] || FARBY.czerwony, o = c && KOLOROWANKI.find((x) => x.id === c.id); return m.mow(`${wielka(f[1])}, ${f[2]}!`, { zrodlo: 'koloruj', nastroj: 'radosc', gest: 'kiwnij', ...(o ? { zadanie: true, ekran: malunek(o, m), czeka: c } : {}) }); }
+function barwa(m, c, id) { const f = FARBY[id] || FARBY.czerwony, o = c && jaki(c.id); return m.mow(`${wielka(f[1])}, ${f[2]}!`, { zrodlo: 'koloruj', nastroj: 'radosc', gest: 'kiwnij', ...(o ? { zadanie: true, ekran: malunek(o, m), czeka: c } : {}) }); }
 function pomalowane(m, c) {
-  const o = KOLOROWANKI.find((x) => x.id === c.id);
-  return m.mow(`${m.zWorka('malunek-po', ['Ale kolorowo!', 'Piękne kolory!', 'Oj, jak ładnie!'])} ${m.zWorka('malunek-po2', ['Drugi taki obrazek nie istnieje na świecie.', 'Pokaż ten obrazek komuś w domu.', 'Takiego obrazka jeszcze nie było!'])}`, { zrodlo: 'koloruj', nastroj: 'duma', gest: 'brawo', dobrze: true, ekran: malunek(o, m), ...m.jeszcze('koloruj') });
+  const o = jaki(c.id);
+  // Farby zostają na urządzeniu. Rozmowa nie wie, ile pól dziecko pomalowało.
+  return m.mow('Odkładamy farby. Dziękuję za wspólną chwilę!', { zrodlo: 'koloruj', nastroj: 'pogoda', gest: 'kiwnij', ekran: malunek(o, m), ...m.jeszcze('koloruj') });
 }
 
 // ------------------------------------------------------------------ zabawa w kolory
@@ -54,8 +55,24 @@ function kolory(m) {
     const inne = m.mieszaj(['czerwony', 'zolty', 'niebieski', 'zielony', 'rozowy', 'pomaranczowy', 'fioletowy'].filter((x) => x !== cel && !bliskie.includes(x))).slice(0, naj - 1), lista = m.mieszaj([cel, ...inne]);
     return m.mow(`Znajdź ${FARBY[cel][1]} balonik i dotknij go!`, { zrodlo: 'kolory', nastroj: 'radosc', gest: 'glowka', zadanie: true, ekran: { typ: 'balony', lista, opis: 'Kolorowe baloniki' }, czeka: { typ: 'rysuje', robi: 'balon', co: 'kolory', cel, lista, proby: 0 } });
   }
-  const [a, b, w] = m.zWorka('kolory-farby', MIESZANKI), zle = m.mieszaj(['zielony', 'pomaranczowy', 'fioletowy', 'brazowy'].filter((x) => x !== w)).slice(0, 2), n = (x) => wielka(FARBY[x][1]);
-  return m.pyta('kolory', `Mam farbę ${farbe(a)} i ${farbe(b)}. Jaki kolor powstanie, gdy je wymieszam?`, m.mieszaj([w, ...zle]).map(n), n(w), { ekran: { typ: 'farby', a, b, opis: 'Dwie farby do wymieszania' }, ekranPo: { typ: 'farby', a, b, w, opis: 'Wymieszane farby' }, wz: Object.fromEntries([w, ...zle].map((x) => [n(x), [WZ[x]]])), po: `${wielka(FARBY[a][1])} i ${FARBY[b][1]} dają ${FARBY[w][1]}. Możesz to sprawdzić farbami na kartce!`, podpowiedz: `Ten kolor jest ${FARBY[w][2]}.` });
+  // Te same trzy receptury z karty „kolory-mieszanie”. Po pełnym obrocie
+  // po jednym pytaniu o każdy składnik i wynik każdej receptury.
+  const [a, b, w] = m.zWorka('kolory-farby', MIESZANKI);
+  const cel = m.zWorka('brak-' + w, [w, a, b]);
+  const [motyw, rzecz] = m.zWorka('co-malujemy', [['auto', 'auto'], ['latawiec', 'latawiec'], ['lodka', 'żaglówka']]);
+  const nazwa = id => wielka(FARBY[id][1]);
+  const pula = cel === w ? ['zielony', 'pomaranczowy', 'fioletowy'] : ['zolty', 'niebieski', 'czerwony'];
+  const skladnik = cel === a ? b : a;
+  const pytanie = cel === w ? 'Jaki kolor dostanie ' + rzecz + '?'
+    : 'Mam farbę ' + farbe(skladnik) + '. Którą dodać, żeby uzyskać ' + FARBY[w][1] + '?';
+  const ekran = { typ: 'farby', a, b, motyw };
+  return m.pyta('kolory', pytanie, m.mieszaj(pula).map(nazwa), nazwa(cel), {
+    ekran: { ...ekran, zamowienie: cel === w ? null : w, brak: cel === w ? 'wynik' : cel === a ? 'lewa' : 'prawa', opis: 'Mieszanie farb' },
+    ekranPo: { ...ekran, w, opis: 'Gotowy rysunek' },
+    wz: Object.fromEntries(pula.map(x => [nazwa(x), [WZ[x]]])),
+    po: nazwa(a) + ' i ' + FARBY[b][1] + ' dają ' + FARBY[w][1] + '.',
+    podpowiedz: 'Szukamy koloru ' + FARBY[cel][2] + '.',
+  });
 }
 function balon(m, c, id) {
   const e = { typ: 'balony', lista: c.lista, opis: 'Kolorowe baloniki' }, f = FARBY[c.cel]; if (!FARBY[id]) return kolory(m);
@@ -68,9 +85,9 @@ function balon(m, c, id) {
 
 /** Nazwa zabawy albo zdarzenie z ekranu. undefined: to nie nasze. */
 export function rysowanie(m, co) {
-  if (co === 'slad') return slad(m, doPisania(m)); if (co === 'koloruj') return koloruj(m); if (co === 'kolory') return kolory(m);
+  if (co === 'slad') return slad(m, doPisania(m)); if (co === 'koloruj') return koloruj(m); if (co === 'kolory') return kolory(m); if (co === 'wymysl') return wymyslaj(m);
   const [a, b, d] = co.split(':'), c = m.czeka?.typ === 'rysuje' ? m.czeka : null; if (!b) return undefined;
-  if (a === 'slad' && (SZLACZKI[b] || [...b].every((z) => ZNAKI[z]))) return slad(m, b); if (a === 'koloruj') return koloruj(m, b);
+  if (a === 'slad' && (SZLACZKI[b] || [...b].every((z) => ZNAKI[z]))) return slad(m, b); if (a === 'koloruj') return koloruj(m, b); if (a === 'wymysl') return dotknietyKafelek(m, b, d);
   if (a === 'gotowe') return c?.robi === 'slad' ? napisane(m, c, Math.min(99, +d || 0)) : m.mow(m.pochwala(), { zrodlo: 'slad', nastroj: 'duma', gest: 'brawo', ...m.jeszcze('slad') });      // spóźniona wiadomość z ekranu: rozmowa poszła już dalej
   if (a === 'barwa') return barwa(m, c?.robi === 'koloruj' ? c : null, b); if (a === 'balon') return c?.robi === 'balon' ? balon(m, c, b) : kolory(m); return undefined;
 }
@@ -91,16 +108,18 @@ export function prosbaORysowanie(m, tekst, u, tok) {
 }
 /** Dziecko rysuje, a w tym czasie coś mówi albo dotyka przycisku. Null: to już inny temat. */
 export function rysujeWToku(m, c, tekst, tok, dotyk) {
-  const u = uprosc(tekst), krotko = tok.length <= 5, nie = !dotyk && krotko && (odmowa(tok) || /\b(koniec|konczymy|wystarczy|stop|dosc)\b/.test(u));
+  const u = uprosc(tekst), krotko = tok.length <= 5, nie = !dotyk && krotko && c.robi !== 'wymysl' && (odmowa(tok) || /\b(koniec|konczymy|wystarczy|stop|dosc)\b/.test(u));
   if (c.robi === 'balon') {
     const k = !dotyk && Object.keys(WZ).find((x) => tok.some((s) => s.startsWith(WZ[x]))); if (k && c.lista.includes(k)) return balon(m, c, k);
     if (nie) return m.mow('Dobrze, baloniki odlatują. Fajnie się z tobą bawiło!', { zrodlo: 'kolory', nastroj: 'radosc', gest: 'kiwnij' });
     return !dotyk && krotko && /\b(gdzie|jak|jaki|ktory|nie wiem|nie umiem|trudne|pomoz|co (mam )?(teraz )?(mam )?(robic|zrobic))\b/.test(u) && !/\bjak sie (masz|nazywasz|czujesz)\b/.test(u) ? m.mow(`Szukamy balonika: ${FARBY[c.cel][1]}, ${FARBY[c.cel][2]}. Dotknij go!`, { zrodlo: 'kolory', nastroj: 'pogoda', gest: 'pokaz', zadanie: true, ekran: { typ: 'balony', lista: c.lista, opis: 'Kolorowe baloniki' }, czeka: c }) : null;
   }
+  if (c.robi === 'wymysl') return wymyslaWToku(m, c, tekst, tok, dotyk);
   if (nie) return c.robi === 'koloruj' ? (/\bnie\b/.test(u) ? m.mow('Dobrze, odkładamy farbki. Fajnie się z tobą malowało!', { zrodlo: 'koloruj', nastroj: 'radosc', gest: 'kiwnij' }) : pomalowane(m, c)) : m.mow('Dobrze, odkładamy pisanie. Fajnie się z tobą rysowało!', { zrodlo: c.co, nastroj: 'radosc', gest: 'kiwnij' });
-  if (dotyk?.inne || (krotko && /\b(inn[aeyo]|nastepn\w*|kolejn\w*|cos innego)\b/.test(u))) return c.robi === 'koloruj' ? koloruj(m) : inny(m, c);
-  if (c.robi === 'koloruj' && !dotyk && krotko && /\b(jak (to|sie|mam)|nie umiem|nie wiem|nie potrafie|trudne|pomoz|pomocy|co (mam )?(teraz )?(mam )?(robic|zrobic))\b/.test(u)) return m.mow('To proste! Dotknij farbki, a potem miejsca na obrazku. Nie da się tu pomylić!', { zrodlo: 'koloruj', nastroj: 'pogoda', gest: 'pokaz', zadanie: true, ekran: malunek(KOLOROWANKI.find((x) => x.id === c.id), m), czeka: c });
-  if (c.robi === 'koloruj') { if (dotyk?.gotowe || (krotko && /\b(gotowe|juz|skonczone|zrobione|patrz|zobacz)\b/.test(u))) return pomalowane(m, c); return null; }
+  if (dotyk?.inne || (krotko && /\b(inn[aeyo]|nastepn\w*|kolejn\w*|cos innego)\b/.test(u))) return c.robi === 'koloruj' ? (c.id.startsWith('moja~') ? jeszczeRaz(m, c) : koloruj(m)) : inny(m, c);
+  if (c.robi === 'koloruj' && dotyk?.wymysl) return wymyslaj(m); if (c.robi === 'koloruj' && dotyk?.kogos) return dodajKogos(m, c);
+  if (c.robi === 'koloruj' && !dotyk && krotko && /\b(jak (to|sie|mam)|nie umiem|nie wiem|nie potrafie|trudne|pomoz|pomocy|co (mam )?(teraz )?(mam )?(robic|zrobic))\b/.test(u)) return m.mow('To proste! Dotknij farbki, a potem miejsca na obrazku. Nie da się tu pomylić!', { zrodlo: 'koloruj', nastroj: 'pogoda', gest: 'pokaz', zadanie: true, ekran: malunek(jaki(c.id), m), czeka: c });
+  if (c.robi === 'koloruj') { if (dotyk?.gotowe || (krotko && /\b(gotowe|juz|skonczone|zrobione|patrz|zobacz)\b/.test(u))) return pomalowane(m, c); if (dotyk) return null; return c.id.startsWith('moja~') && krotko && /\b(jeszcze raz|od nowa|inaczej)\b/.test(u) ? jeszczeRaz(m, c) : zmienRysunek(m, c, tekst, tok); }
   if (!dotyk && krotko && /^((no|i|o|patrz|zobacz|pandziczku) )*(juz|gotowe|skonczone|skonczyl(em|am)|zrobione|zrobil(em|am)|napisal(em|am)|narysowal(em|am)|mam)( (juz|gotowe|to|patrz|zobacz|pandziczku))*$/.test(u)) return napisane(m, c, 0);
   if (dotyk?.pokaz || (krotko && /\b(pokaz|jak( to| sie| mam| pisac| napisac| narysowac| trzeba|$)|co (mam )?(teraz )?(mam )?(robic|zrobic)|nie wiem|nie umiem|nie potrafie|trudne|trudna|trudny|pomoz|pomocy)\b/.test(u) && !/\bjak sie (masz|nazywasz|czujesz|bawisz)\b/.test(u))) return m.mow(m.zWorka('slad-patrz', ['Patrz, jak jedzie moja łapka. Potem twoja kolej!', 'Najpierw ja, a potem ty. Patrz na łapkę!']), { zrodlo: c.co, nastroj: 'pogoda', gest: 'pokaz', zadanie: true, ekran: { typ: 'slad', znak: c.znak, szeroko: m.wiek <= 5, pomoc: true, opis: 'Pandziczek pokazuje, jak pisać' }, czeka: c });
   const z = !dotyk && ZNAKOW.test(u) && ktoryZnak(m, tekst, tok); return z ? slad(m, z, c.co) : null;

@@ -39,6 +39,7 @@ export class Dom extends EventTarget {
     for (;;) { const { done, value } = await cz.read(); if (done) break; b += dek.decode(value, { stream: true }); for (let i; (i = b.indexOf('\n')) >= 0;) { const l = b.slice(0, i); b = b.slice(i + 1); if (l.trim()) odbierz(JSON.parse(l)); } }
   }
   async sluch(wav) { const o = await fetch('api/sluch', { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: wav, signal: limit(30000) }), d = await o.json().catch(() => ({})); if (!o.ok) throw new BladApi(d.blad || 'blad', o.status); return d.tekst; }
+  mowaPolany(klucz) { return api('api/polana', { klucz }); }
   async glos(id) { if (!id || !['dziala', 'startuje'].includes(this.stan.mozliwosci.glos)) return null; try { const o = await fetch('api/glos/' + id, { signal: limit(30000), cache: 'no-store' }); return o.ok ? await o.arrayBuffer() : null; } catch { return null; } }
   przerwij() { api('api/przerwij', {}).catch(() => {}); }
   koniec() { return api('api/koniec', {}).catch(() => {}); }
@@ -100,7 +101,7 @@ export class Sam extends EventTarget {
   powazneSlowa(tekst) { const o = sprawdzWejscie(tekst); if (!o?.powazne) return null; this.#znak(dlaRodzica(o)); return this.#porcje(o); }
   /** Znak dla dorosłego zostaje w telefonie, dopóki dorosły go nie przeczyta, także po zamknięciu strony. Jest w nim tylko dzień i godzina, bez słów dziecka. */
   #znak(w) { this.wazne = w; this.#zapisz({ wazne: w || undefined }); if (w) this.#nadaj('wazne', w); this.#nadaj('znak'); }
-  async przedstawienie() { return przedstawienie(true).map((o) => this.#porcje(o)); }
+  async przedstawienie() { return przedstawienie(true, (o) => this.#porcje(o)); }
   #dzis() { return new Date().toDateString(); }
   #zuzyte() { return this.z.dzien === this.#dzis() ? this.z.sekundy || 0 : 0; }
   /** Ile sekund zabawy zostało na dziś. Rodzic może ze swojego telefonu dołożyć coś ponad limit, tylko na ten jeden dzień. */
@@ -121,7 +122,7 @@ export class Sam extends EventTarget {
   #porcje(o) { if (!o) return o; const obcy = o.powazne && o.tlum ? this.#mow(porcje(o.tlum.t), o.tlum.j) : []; return { ...o, porcje: this.#mow(porcje(o.tekst)), ...(o.ekran?.mow ? { ekran: { ...o.ekran, mow: this.#mow(o.ekran.mow) } } : {}), ...(obcy[0]?.g ? { tlum: { ...o.tlum, porcje: obcy } } : {}), ...(o.potem ? { potem: this.#porcje(o.potem) } : {}) }; }
   async tura(d, odbierz, signal = null) {
     if (this.stan.stan !== 'aktywna') return odbierz({ typ: 'spi' }); const m = this.mozg, moze = d.tekst ? this.moze : null, t0 = performance.now(); this.moze = null; m.zatwierdza = this.maAI(); m.maModel = m.zatwierdza && this.poAI; this.poAI = false;       // „A dlaczego?” zaraz po odpowiedzi AI też należy do AI
-    let o = d.co === 'start' ? m.przywitanie(d.nazwa) : d.co === 'zabawa' ? m.zacznij(d.nazwa) : d.co === 'cisza' ? m.nieSlysze() : d.co === 'minuta' ? m.zarazKoniec() : Number.isInteger(d.wybor) ? m.wybierz(d.wybor) : m.odpowiedz(d.tekst || '', moze) || m.awaryjnie(d.tekst || '');
+    let o = d.co === 'start' ? m.przywitanie(d.nazwa) : d.co === 'zabawa' ? m.zacznij(d.nazwa) : d.co === 'cisza' ? m.nieSlysze() : d.co === 'minuta' ? m.zarazKoniec() : Number.isInteger(d.wybor) ? m.wybierz(d.wybor) : m.odpowiedz(d.tekst || '', moze, d.nazwa) || m.awaryjnie(d.tekst || '');
     if (o.ogolna && d.tekst && this.maAI() && !(o = await this.#zAI(d.tekst, o, odbierz, signal))) return odbierz({ typ: 'przerwane' });
     m.maModel = false; m.powiedziane(o); this.poAI = o.zrodlo === 'model'; const w = dlaRodzica(o); if (w) this.#znak(w); odbierz({ typ: 'odpowiedz', odp: this.#porcje(o), czasy: { razemMs: performance.now() - t0 } }); if (o.koniec) this.#usnij('pozegnanie');
     this.rozmawiali = d.tekst && !o.prywatne && !o.powazne && !o.czyscKontekst && !m.byloPowazne ? [d.tekst.slice(0, 200), o.tekst.replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, '$1').slice(0, 200)] : null;

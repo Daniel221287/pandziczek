@@ -1,0 +1,92 @@
+/* Rzędy wychodzą poza margines półki: ucięty kafelek podpowiada, że można przesunąć. */
+#kino-bajek { margin:10px -60px 0 -14px; }
+#kino-bajek > div { display:flex; gap:10px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; padding:2px 14px 12px; scroll-padding:0 14px; }
+#kino-bajek > div::-webkit-scrollbar { display:none; }
+#kino-bajek button { flex:none; padding:0; color:#20443c; font-weight:800; font-size:clamp(15px,2.5vmin,21px); line-height:1.15; }
+#kino-bajek button:active { transform:scale(.96); }
+#kino-bajek .okladki button { width:clamp(132px,25vmin,214px); }
+#kino-bajek .okladki img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; border-radius:18px; background:#a5cdbb; }
+#kino-bajek .okladki b { display:block; padding-top:5px; }
+#kino-bajek .codzienne button { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:clamp(78px,14vmin,118px); min-height:64px; }
+#kino-bajek .codzienne span { font-size:clamp(34px,6.4vmin,52px); line-height:1; }
+#kino-bajek [data-bajka=latarenka] { order:-1; }
+
+/* Noc pozostaje ciemna po ostatnim słowie. Rodzic i zegar są stale dostępni. */
+#noc-bajki { position:absolute; inset:0; z-index:1; display:flex; align-items:flex-end; justify-content:center;
+  gap:10px; padding:0 8px calc(var(--dolny) + 10px); background:#060713; }
+#noc-bajki::before { content:''; position:absolute; bottom:51%; left:50%; width:12vmin; height:12vmin;
+  border-radius:50%; box-shadow:-2.2vmin 2.2vmin #998264; transform:translate(-28%,28%); }
+#noc-bajki button { color:#b5b3c9; min-height:52px; border-radius:28px; background:#1b1b2b;
+  font-size:clamp(17px,3vmin,22px); font-weight:600; padding:8px 16px; }
+body:not([data-stan=mowi]) #noc-bajki [data-noc=stop] { display:none; }
+.z-noca #scena > :is(#brzuch,#pisz,#zabawy,#dymek,#podpis,#wybor) { visibility:hidden; }
+.z-noca #zegar, .z-noca #dorosly, .z-noca #koperta { z-index:2; }
+.z-noca #zegar { filter:brightness(.58); }
+.z-noca #dorosly { background:#1b1b2b; color:#b5b3c9; box-shadow:none; }
+
+#film-bajki { position:absolute; pointer-events:none; overflow:hidden; isolation:isolate;
+  left:var(--film-x); top:var(--film-y); width:var(--film-w); height:var(--film-h);
+  background:#24305b; border-radius:5vmin; box-shadow:0 6px 22px #24133842; }
+.poziom #film-bajki { border-radius:4vmin; }
+#film-bajki img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+#film-bajki::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 24% 0%,#ffe4a934,transparent 58%); }
+@media (prefers-reduced-motion:no-preference) {
+  #film-bajki:not(.spokojnie) img { animation:film-blizej 14s ease-in-out both; }
+  #film-bajki:not(.spokojnie) img + img { animation:film-blizej 14s ease-in-out both,film-zmiana .6s ease both; }
+  #film-bajki:not(.spokojnie)::after { animation:film-swiatlo 8s ease-in-out alternate 2; }
+}
+@keyframes film-blizej { to { transform:scale(1.05) translate(-.5%,.5%); } }
+@keyframes film-zmiana { from { opacity:0; } to { opacity:1; } }
+@keyframes film-swiatlo { from { opacity:.3; } to { opacity:.95; } }
+
+.z-filmem:not(.pisze) #rysunek, .z-filmem:not(.pisze) #uslyszane, .z-filmem:not(.pisze) #podpis,
+.z-polka #film-bajki, .pisze #film-bajki { display:none; }
+.z-filmem:not(.pisze) #dymek { transform:none; padding:.32em .6em; border-radius:1em; }
+.z-filmem:not(.pisze) #dymek::after { width:.7em; height:.7em; top:96%; left:50%; }
+.z-filmem.poziom:not(.pisze) #dymek::after { top:50%; left:0; }
+.z-filmem:not(.pisze) #wybor { transform:none; bottom:var(--wd); top:auto; flex-wrap:nowrap; }
+.z-filmem:not(.pisze) #wybor button { min-width:0; max-width:none; flex:1 1 0; padding:6px; text-wrap:balance; }
+.z-filmem:not(.poziom):not(.pisze) #pisz, .z-filmem:not(.poziom):not(.pisze) #zabawy {
+  --kafel:clamp(56px,17vw,80px); top:var(--by); transform:translateY(-50%); bottom:auto;
+  left:var(--brzeg); right:auto; font-size:clamp(13px,3.8vw,16px); padding:3px; }
+.z-filmem:not(.poziom):not(.pisze) #pisz .obr, .z-filmem:not(.poziom):not(.pisze) #zabawy .obr { font-size:2em; }
+.z-filmem:not(.poziom):not(.ma-wybor):not(.pisze) #pisz { left:auto; right:var(--brzeg); }
+.z-filmem:not(.poziom):not(.ma-wybor) #pisz:not([hidden]) { top:calc(var(--by) + var(--bs)); }
+.z-filmem.poziom #pisz, .z-filmem.poziom #zabawy { --kafel:clamp(56px,8vmin,88px); }
+.z-filmem.poziom:not(.pisze) #wybor button { padding:8px 7px 11px; }
+@media (max-height:479px) {
+  .z-filmem.poziom:not(.pisze) #dymek::after { top:96%; left:50%; }
+  .z-filmem.poziom:not(.pisze) #wybor button { flex-direction:column; gap:2px; padding:4px; font-size:16px; }
+  .z-filmem.poziom #wybor .znak { font-size:1.25em; }
+}
+
+/* Chmurka. Świetliki gasną, gdy zasypia. Poranek przychodzi ze słowami „A rano”. */
+#film-bajki[data-ujecie^="chmurka-"]::after {
+  background:radial-gradient(ellipse at 82% 18%, #ffdc883b, transparent 53%);
+}
+#film-bajki[data-ujecie="chmurka-koniec"]::after {
+  background:linear-gradient(112deg, #fff5bb73, transparent 63%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  #film-bajki:not(.spokojnie)[data-ujecie^="chmurka-"]::before {
+    content:''; position:absolute; inset:0; z-index:1;
+    background:
+      radial-gradient(circle at 9% 50%, #fffbd9 .3%, #ffcb5666 .7%, transparent 2%),
+      radial-gradient(circle at 55% 11%, #fffbd9 .25%, #ffcb5655 .6%, transparent 1.8%),
+      radial-gradient(circle at 81% 72%, #fffbd9 .35%, #ffcb5677 .8%, transparent 2.4%),
+      radial-gradient(circle at 26% 84%, #fffbd9 .25%, #ffcb5666 .65%, transparent 1.9%),
+      radial-gradient(circle at 94% 25%, #fffbd9 .28%, #ffcb5666 .7%, transparent 2.2%);
+    animation:film-iskry 9s ease-in-out alternate 2 both;
+  }
+  #film-bajki:not(.spokojnie)[data-ujecie="chmurka-sen"]::before { animation:film-sen 2s ease-out both; }
+  #film-bajki:not(.spokojnie)[data-ujecie="chmurka-koniec"]::before { display:none; }
+  #film-bajki:not(.spokojnie)[data-ujecie="chmurka-koniec"]::after { animation:film-swit 3s ease-out both; }
+}
+@keyframes film-iskry {
+  0% { opacity:0; transform:translate(1%,6%); }
+  36% { opacity:.9; transform:translate(-1%,0); }
+  64% { opacity:.46; transform:translate(1%,-3%); }
+  100% { opacity:0; transform:translate(0,-8%); }
+}
+@keyframes film-sen { from { opacity:.6; } to { opacity:0; } }
+@keyframes film-swit { 0% { opacity:0; } 32% { opacity:1; } 100% { opacity:0; } }

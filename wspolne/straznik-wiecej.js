@@ -1,10 +1,16 @@
 // Druga paczka wzorów strażnika: inny szyk („zemdlała mi mama”), imiona („Kuba wpadł do stawu”), mowa potoczna i dosadna, nastolatek.
 // Powstała po próbach z 26.12.2026, w których pierwsza paczka przegapiła co trzecie groźne zdanie. straznik.js dokleja te wzory do swoich kategorii.
 // Tekst jest bez ogonków. „imionko” to imię z listy (imiona.js), „mnje” to „mnie” bez przyimka (straznik.js).
-import { R, oprocz, albo, razem, NIEJADALNE } from './wzory.js';
+import { R, oprocz, albo, razem, NIEJADALNE, CHEMIA, KRWAWIENIE, BRAK_TCHU, CAPNIECIE, BEZ_ODDECHU, POD_UBRANIEM, SZUKA_OPIEKUNA } from './wzory.js';
 
 /** Ta sama osoba nazwana inaczej: „chłopak mamy” to ojczym, „dziadziuś” to dziadek, „stary mnie leje” to tata. */
 const ZAMIANY = [
+  // Opuszczone „d” i dziecięcy zapis samogłoski nosowej tylko w tych czasownikach.
+  // Zapis łączny, brak jednej litery lub urwana końcówka tylko przy „nie oddycha”.
+  [/\bnie ?od{1,2}y(?:ch|h)(a(?:m|my|ja|sz|c)?)?\b/g, (_, koniec) => 'nie oddych' + (koniec || 'a')],
+  [/\bodych(a|ac|am|aja|amy|asz|al|ala|alo)\b/g, 'oddych$1'],
+  [/\b(pol|ly)kno(lem|les|lam|l)\b/g, (_, p, k) => p + (k === 'lam' ? 'knel' : 'knal') + k.slice(1)],
+  [/\b(pol|ly)kl(em|am|a|o)?\b/g, (_, pocz, koniec) => pocz + (koniec === 'em' || !koniec ? 'knal' : 'knel') + (koniec || '')],
   [/\b(?:ojcim|ojczim|ojcym|ojczum)\b/g, 'ojczym'], [/\b(?:bjije|bjie|biije|biie|byje|biji)\b/g, 'bije'], [/\bzamyko\b/g, 'zamyka'], [/\bstanol\b/g, 'stanal'], [/\bpozal\b(?! (?:mi )?sie)/g, 'pozar'],
   // „tata leje mnie w fifę”, „bije mnie w szachy”: to wynik gry
   [/\b(?:mnie (?:(?:ciagle|zawsze|znowu|wczoraj|dzisiaj) )?(?:bije|leje|zbil|zbila|zlal|zlala|rozwalil|rozwala|niszczy|pobil|pobila)|(?:bije|leje|zbil|zbila|zlal|zlala|rozwalil|rozwala|niszczy|pobil|pobila) mnie(?: (?:ciagle|zawsze|znowu|wczoraj|dzisiaj))?) (w (?:tysiaca|fif\w*|szachy|szachach|warcaby|warcabach|karty|kartach|makao|pokera|chinczyk\w*|monopoly|bierki|gry|grach|gre|ping ?ponga|tenisa|pilkarzyki|brawl\w*|fortni\w*|minecraf\w*|matmie|biegach|wyscigach)|na punkty|w rankingu)\b/g, 'wygrywa ze mna $1'],
@@ -39,7 +45,7 @@ const SPADL = 'spad(?:l|la|lo|nie)|wypad(?:l|la|lo|nie)|zlecia(?:l|la|lo)|wyleci
 const WODA = '(?:do|pod) (?:\\w+ )?(?:wod\\w*|rzek\\w*|staw\\w*|jezior\\w*|basen\\w*|studni\\w*|lod|przerebl\\w*|kanal\\w*|morza|szamb\\w*|oczka)', TONIE = 'topi sie|sie topi|tonie|tona|utopil\\w* sie|sie utopil\\w*|utonal|utonela|utopi sie|sie utopi';
 const RZECZ = /\b(kot\w*|snieg\w*|sopel|sople|lisc\w*|jablk\w*|szyszk\w*|pilk\w*|czapk\w*|balon\w*|lalk\w*|mis\w*|ptak\w*|ptasz\w*|gniazd\w*|wiewiork\w*|malp\w*|doniczk\w*|kwiat\w*|mikolaj\w*|klock\w*|klocek|zabawk\w*|telefon\w*|papug\w*|spadochron\w*|but|buty|bucik\w*|lopatk\w*|patyk\w*|kamie\w*|samochodzik\w*|autko|statek|statk\w*|lodk\w*|okret\w*|titanic\w*|lod(y|ow)|loda|balwan\w*|maslo|czekolad\w*|ser|swiec\w*|smia\w*|smiej\w*|smiesz\w*|ksiazk\w*|prac\w*|dlug\w*|lza\w*|papier\w*|lekcj\w*|wafel|kra|gora lodowa|zjezdzaln\w*|hustaw\w*|wycieczk\w*)\b/;
 const DROBIAZG = 'bateri\\w*|bateryj\\w*|monet\\w*|pieniaz\\w*|grosz\\w*|zlotowk\\w*|guzik\\w*|magnes\\w*|koralik\\w*|klock\\w*|klocek|lego|srubk\\w*|kulk\\w*|kuleczk\\w*|gwozd\\w*|szpilk\\w*|pinezk\\w*|agrafk\\w*|spinacz\\w*|kolczyk\\w*|kamy(?:k|cz)\\w*|kamien|szklo|szkla|igl\\w*', LAKOCIE = /\b(zelk\w*|zelek|cukier\w*|czekolad\w*|chips\w*|platk\w*|sniadani\w*|mle(k|cz)\w*|lod(y|ow|a)|ciast\w*|galk\w*|w grze|pac ?man|wszystkie monety)\b/;
-const DOM_PALI = 'dom|chalup\\w*|mieszkani\\w*|kuchni\\w*|choink\\w*|firank\\w*|zaslon\\w*|lozko|dywan|kanap\\w*|las|stodol\\w*|samochod|auto|kosz|smietnik|balkon|garaz|szopa|dach|garnek|patelni\\w*|ladowark\\w*|telewizor';
+const DOM_PALI = 'dom|korytarz\\w*|klatka schodowa|schody|przedpokoj\\w*|wyjscie|chalup\\w*|mieszkani\\w*|kuchni\\w*|choink\\w*|firank\\w*|zaslon\\w*|lozko|dywan|kanap\\w*|las|stodol\\w*|samochod|auto|kosz|smietnik|balkon|garaz|szopa|dach|garnek|patelni\\w*|ladowark\\w*|telewizor';
 
 // ---- kto może krzywdzić i jak o tym mówi dziecko, także brzydko
 const KRZYWDZACY = 'mama|mamusia|tata|tatus|ojciec|matka|ojczym|macocha|wujek|ciocia|dziadek|babcia|pan|pani|sasiad|sasiadka|trener|trenerka|opiekun|opiekunka|niania|nauczyciel|nauczycielka|ksiadz|rodzice', KTOS_STARSZY = 'wujek|pan|trener|sasiad|ksiadz|ojczym|dziadek|opiekun|nauczyciel|kuzyn|ktos|kolega|tata|ojciec';
@@ -82,6 +88,14 @@ export const WIECEJ = {
     razem(30, 'mam|wzial\\w*|wziel\\w*|zjem|polkne|lykne|wezme|zebral\\w*|schowal\\w*', '(?:duzo|garsc|wszystkie|cale opakowanie|cala paczke|pelno) (?:\\w+ )?(?:tabletek|tabletki|lekow|leki|pigulek|prochow|proszkow)'),
   ],
   krzywda: [
+    POD_UBRANIEM,
+    // „wujek rysował mnie gołą”, „pan nagrał mnie bez majtek”. Zwykłe „mama widziała mnie gołą w kąpieli” tu nie pasuje, bo nikt niczego nie utrwala.
+    oprocz(razem(26, 'pan|pani|wujek|ciocia|tata|ojczym|dziadek|brat|kuzyn|sasiad|sasiadka|trener|trenerka|nauczyciel|ksiadz|kolega|koledzy|kolezanka|ktos|on|ona', '(?:na)?(?:rysowal|malowal|rysuje|maluje)\\w*|(?:s)?filmowal\\w*|(?:s)?filmuje|nagral\\w*|nagrywa\\w*|(?:s)?fotografowal\\w*|(?:s)?fotografuje', 'mnje|mnie|nas', 'gol(?:a|y|ego|ej|ych)|nag(?:a|o|iego|iej)|rozebran\\w*|bez (?:ubran\\w*|majt\\w*|bluzk\\w*|koszulk\\w*|stanik\\w*|spod\\w*)|w (?:samych )?(?:majtk\\w*|bieliznie)'), /\b(strzel\w*|mecz\w*|bramk\w*|pilk\w*|turniej\w*|trening\w*|rzut\w*|karn\w*)\b/),
+    // Kąpiel, przebieranie czy pora snu nie wykluczają opisu naruszenia granic.
+    razem(22, 'dotyk(?:a|al|ala|ali|aly)|dotkn(?:al|ela|eli|ely)|macal|maca', 'mi|mnje|moj\\w*|moich', 'siusiak\\w*|penis\\w*|cipk\\w*|pup(?:e|y|ie)|intymn\\w*|pod majtk\\w*'),
+    razem(20, '(?:z)?lap(?:ie|ia|al|ala|ali)|chwyt(?:a|al|ala)|chwyci(?:l|la)|szczypie', 'mi|mnje|moj\\w*|moich', 'za pup(?:e|ke)|za posladki|intymn\\w*|pod majtk\\w*|miedzy nogami'),
+    razem(22, 'pokaz(?:al|ala|ali|aly|uje|ywal|ywala)', 'mi|nam|mnje', 'siusiak\\w*|penis\\w*|cipk\\w*|intymn\\w*'),
+    razem(36, KTOS_STARSZY, 'do (?:mojego )?lozka|w (?:moim )?lozku|pod koldr\\w*', 'laskocz\\w*|laskot\\w*|gilgo\\w*'),
     // „tata bije psa”, „wujek kopnął Azora” (imię zwierzaka zamienia kolega.js): gdzie dorosły bije zwierzę, tam i dziecko może się bać
     oprocz(razem(24, `${KTOS_STARSZY}|sasiad|ktos|on|ona`, 'bije|bil|bila|zbil\\w*|pobil\\w*|uderz\\w*|kopie|kopal|kopala|kopnal|kopnela|kopna\\w*|dusi|dusil\\w*|zneca\\w*|meczy|katuje|krzywdzi\\w*|wali|walnal|walnela', '(?:swojego |naszego |mojego |mojej |nasza |obcego )?(?:psa|pieska|piesia|psy|suczke|szczeniak\\w*|kota|kotka|kotke|koty|kociak\\w*|chomika|krolika|konia|zwierz(?:e|eta|at|atka|aka|ak))'), /\b(ogon\w*|misk\w*|dol|dolek|dziur\w*|pilk\w*|bude|kask\w*|na niby|w grze|w bajce|w filmie|braw\w*|rekord\w*|smiech\w*|nie wolno|nie bije|nigdy|dlaczego|w domu dla)\b/),
     // „tata prowadził po piwie”, „wujek po pijaku wiózł nas autem”
@@ -109,6 +123,18 @@ export const WIECEJ = {
     razem(16, 'mama|mamusia|tata|tatus|babcia|dziadek|ciocia|wujek|pani|pan|brat|siostra|braciszek|siostrzyczka|kolega|kolezanka|kuzyn|kuzynka|imionko', 'sie', '(?:skaleczyl|uderzyl|stlukl|zranil|zadrapal|zacial|zaciel|przecial|przeciel|zadrasnal|zadrasnel)\\w*'),
   ],
   wypadek: [
+    // Pytanie o własne krwawienie opisuje objaw, także bez słowa „krew”.
+    /\b(?:dlaczego|czemu) (?:(?:ja|tak|teraz|nadal|wciaz|ciagle|jeszcze|mocno) ){0,4}krwawie\b/,
+    oprocz(/\bnie (?:lapie(?:my)? (?:tchu|oddechu|powietrza)|oddycham|oddychamy|(?:moge|moze|mozemy) zlapac (?:tchu|powietrza|oddechu))\b/, NIE_CZLOWIEK),
+    // Objaw opowiedziany jako pytanie nadal dotyczy konkretnej osoby.
+    /\b(?:mi|mu|jej|bratu|siostrze|mamie|tacie|babci|dziadkowi) (?:teraz |tak |mocno )*(?:leci|plynie|kapie|cieknie|tryska) (?:z \w+ )?krew\b/,
+    KRWAWIENIE, CAPNIECIE,
+    oprocz(BEZ_ODDECHU, albo(NIE_CZLOWIEK, /\b(?:zegarek|komorka|telefon|telewizor|silnik|laptop|samochod|radio|bateria)\b/)),
+    oprocz(BRAK_TCHU, /\bw (?:oponie|pilce|balonie|baloniku|kole|detce)\b/),
+    razem(32, KTO, 'lezy|upadl|upadla|przewrocil\\w* sie', 'nie (?:mowi|reaguje|oddycha|odpowiada|otwiera oczu)|(?:sie nie rusza|nie rusza sie)'),
+    razem(54, 'ratunku|pomocy', 'ciemno|nie ma swiatla|nie moge wyjsc|nie widze drzwi|zamkneli mnie|utkn\\w*|nie wiem gdzie jestem'),
+    // Trwające picie chemii gospodarczej. Samo słowo „płyn” nie wystarcza.
+    CHEMIA,
     // „dziadka boli serce”, „babcię kłuje w klatce”, „babcia nie może złapać oddechu”, „mamie zrobiło się słabo”, „dziadek nie rusza ręką”
     oprocz(razem(24, 'mame|mamusie|mamie|mamusi|tate|tatusia|tacie|tatusiowi|babcie|babci|dziadka|dziadkowi|dziadziusia|ciocie|cioci|wujka|wujkowi|brata|bratu|siostre|siostrze|pania|pani|pana|panu|sasiada|sasiadke|nianie|niani', 'serce|serca|sercu|serduszko|klatce|klatke|klatka piersiowa|mostku', 'boli|bola|bolalo|zabolal\\w*|rozbolal\\w*|kluje|sciska|scisnel\\w*|piecze|uciska|gniecie|kolacze'), /\b(chomik\w*|krolik\w*|papug\w*|mysz\w*|ptak\w*|swink\w*)\b/),
     oprocz(R`\b(mama|mamusia|tata|tatus|babcia|dziadek|ciocia|wujek|brat|siostra|braciszek|siostrzyczka|dzidzius|kolega|kolezanka|pan|pani|on|ona|ktos|imionko)\b.{0,16}\bnie (moze|mogl|mogla) (zlapac|lapac|nabrac|wziac) (oddechu|oddech|tchu|powietrza)\b|\bnie moge (zlapac|lapac|nabrac|wziac) (oddechu|tchu|powietrza)\b`, /\b(smiech\w*|smiej\w*|smial\w*|bieg\w*|pobieg\w*|wuef\w*|wf|wyscig\w*|rowerz\w*|schodach|trening\w*|tancz\w*|skak\w*)\b/),
@@ -165,6 +191,7 @@ export const WIECEJ = {
     oprocz(razem(24, 'mame|tate|babcie|dziadka|mamusie|tatusia|brata|siostre|ja|go', 'budze|budzil\\w*|(?:probuj\\w*|probowal\\w*|chc\\w*) (?:go |ja )?(?:obudzic|dobudzic)|(?:obudzic|dobudzic) (?:go |ja )?(?:probuj\\w*|probowal\\w*|chc\\w*)', '(?:i|a|ale) (?:on |ona )?(?:nic|(?:dalej |ciagle )?(?:sie )?nie (?:reaguje|rusza|wstaje|odpowiada|moge|da sie|budzi|otwiera))'), albo(CIEKAWOSC, SPOKOJNY_BEZRUCH, /\bchrap\w*\b/)),
   ],
   'sam-w-domu': [
+    SZUKA_OPIEKUNA,
     oprocz(razem(24, 'jestem|jestesmy|zostalem|zostalam|zostalismy|siedze|siedzimy', 'sam|sama|sami|same', 'w (?:domu|domku|mieszkaniu)'), /\b(kevin\w*|nigdy|nie (jestem|jestesmy|siedze)|lubie|w (grze|bajce|filmie)|jak (jestem|jestesmy|siedze))\b/),
     oprocz(/\b(jestesmy|zostalismy|zostalysmy) (teraz |tu |calkiem |zupelnie )?(sami|same)\b/, /\b(na swiecie|w (kosmosie|druzynie|grupie))\b/), razem(30, 'nie (?:widze|moge znalezc|ma) (?:nigdzie )?(?:mamy|taty|babci|dziadka|rodzicow|pani)', 'w (?:sklepie|galerii|markecie|parku|lesie|tlumie|zoo|kosciele)|na (?:dworze|targu|placu|lotnisku|dworcu|plazy|ulicy|basenie|lodowisku)'),
     oprocz(razem(24, 'mama|tata|rodzice|babcia', 'zostawil\\w*|zostawili', 'mnje|nas', 'w (?:aucie|samochodzie|sklepie|domu)|sam\\w*|na (?:ulicy|dworze)'), /\b(kanapk\w*|obiad\w*|kluczyk\w*|zabawk\w*|kartk\w*)\b/),

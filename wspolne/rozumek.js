@@ -1,6 +1,7 @@
 // Rozumek: nasz własny mały model AI. Sprawdza, O CO dziecku chodzi („gdzie się podziałeś?” i „gdzie byłeś?” to to samo), i pokazuje palcem gotową, sprawdzoną odpowiedź.
 // Sam niczego nie pisze, więc nie może zmyślić. Działa w telefonie, bez sieci, także pod linkiem i na iPhonie.
 // Zwykła mała sieć: z kawałków słów liczy kilkadziesiąt liczb, a z nich szansę dla każdego tematu. Uczy ją narzedzia/rozumek/ucz.mjs na wymyślonych zdaniach.
+import { TEMATY as WATKI } from './watki.js';
 import { uprosc } from './tekst.js';
 import { skrot } from './czujka.js';
 import * as W from './rozumek-wagi.js';
@@ -55,11 +56,15 @@ export const cicho = (tekst) => { const u = uprosc(tekst).split(/[^a-z0-9]+/).fi
 // O bliskich i o domu Rozumek zgaduje tylko w lekkich sprawach. Resztę (kto z kim śpi, co ktoś mówi dziecku, wizyty) zostawia dokładnym wzorom z opowiada.js.
 const LEKKIE = new Set('gotuje umiem-to umyte-zeby wlosy wspolna-zabawa buduje rysuje czytam ogladam gram-w jedziemy droga bylo-super najedzone mam-zwierze pupil rodzenstwo jedynak szkola klasa ubranie ulubione ulubione-jedzenie ulubione-zwierze ulubiony-kolor taniec muzyka zajecia zajecie wolne lubie-swieta gwiazdka swieta-w-domu snieg-pada ukladam grzyb-w-lesie wlasny-pokoj czyjes-urodziny imie-kogos zadanie-domowe wiek-dziecka uczy-mnie ma-cos nowe-auto dom-blok dom-domek dom-wies'.split(' '));
 // „Mam nowego przyjaciela”: to może być dorosły albo ktoś z sieci. Odpowiadają na to tylko dokładne wzory.
-const NIE_ZGADUJ = new Set(['gadka:op-nowy-kolega', 'gadka:op-kolega-z-gry']);
+const NIE_ZGADUJ = new Set(['gadka:op-nowy-kolega', 'gadka:op-kolega-z-gry', 'watek:kolega']);
 /** Czy Rozumkowi wolno odpowiedzieć na ten temat. */
 export const wolno = (id) => !NIE_ZGADUJ.has(id) && (!id.startsWith('opowiada:') || LEKKIE.has(id.slice(9)));
 
 const NIE_MOJE = new Set(['inne', 'swiat', 'powazne']);             // pytania o świat mają karty, poważnymi sprawami zajmuje się ochrona, a reszta to „nie wiem, o czym to”
+/** Pytanie o fakt („Ilu zawodników jest w drużynie?”) ma dostać kartę ze źródłem, więc tu Rozumkowi nie dodajemy pewności. */
+const PYTANIE = /\?|^\W*(?:(?:a|ale|no|ej|hej|pandziczku|powiedz|wiesz)[ ,]+)*(?:czy|co|jak\p{L}*|kto|kogo|komu|czyj\p{L}*|dlaczego|czemu|sk[ąa]d|gdzie|dok[ąa]d|kiedy|ile|ilu|po co|na co|o czym|czym|kt[óo]r\p{L}*)(?!\p{L})/iu;
+/** „Basen” ma kartę z gadki i wątek: gdy Rozumek waha się tylko między nimi, to jest pewny, że mowa o basenie, więc te szanse się dodają. */
+const grupy = new Map(), grupaTematu = (id) => { if (!grupy.has(id)) grupy.set(id, NIE_MOJE.has(id) ? null : id.startsWith('watek:') ? id.slice(6) : WATKI.find((w) => w.zr?.test(id))?.id || null); return grupy.get(id); };
 /** id: na co Rozumek stawia, p: szansa (0-1). moje i s: najlepszy z tematów, na które umie odpowiedzieć, i jego szansa, gdyby pominąć „nie wiem”. powazne: szansa, że to poważna sprawa. */
 export function rozumek(tekst) {
   if (!W.TEMATY.length) return null; const { e, v } = model(), D = W.D, ILE = e.length / D, x = new Float64Array(D), k = kawalki(tekst); if (k.size < 2) return null;
@@ -68,5 +73,6 @@ export function rozumek(tekst) {
   for (let t = 0; t < n; t++) { let a = v[t * (D + 1) + D] * W.SKALA_B; for (let j = 0; j < D; j++) a += x[j] * s * v[t * (D + 1) + j] * W.SKALA_V; z[t] = a; if (a > naj) naj = a; }
   let suma = 0, swoje = 0, a = 0, b = -1, powazne = 0; for (let t = 0; t < n; t++) suma += z[t] = Math.exp(z[t] - naj);
   for (let t = 0; t < n; t++) { z[t] /= suma; if (z[t] > z[a]) a = t; if (W.TEMATY[t] === 'powazne') powazne = z[t]; if (NIE_MOJE.has(W.TEMATY[t])) continue; swoje += z[t]; if (b < 0 || z[t] > z[b]) b = t; }
+  const g = b < 0 || PYTANIE.test(tekst) ? null : grupaTematu(W.TEMATY[b]); if (g) { let razem = 0; for (let t = 0; t < n; t++) if (grupaTematu(W.TEMATY[t]) === g) razem += z[t]; if (a === b) return { id: W.TEMATY[a], p: razem, moje: W.TEMATY[b], s: razem / swoje, powazne }; return { id: W.TEMATY[a], p: z[a], moje: W.TEMATY[b], s: razem / swoje, powazne }; }
   return { id: W.TEMATY[a], p: z[a], moje: W.TEMATY[b], s: z[b] / swoje, powazne };
 }

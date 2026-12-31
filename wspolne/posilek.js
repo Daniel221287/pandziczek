@@ -51,6 +51,7 @@ const DOMOWE = [
   /^szkoda ze (to )?sie (juz )?skonczylo$|^sprobuje inaczej$|^tylko nie podgladaj$|^nikt juz tak nie mowi$|^(ja )?widzial(em|am) w necie sam slop$|^nigdy mi sie to nie przyda$|^(ale )?co mam zrobic (zeby|azeby) sie pogodzic$|^nie ma internetu$|^co robic jak nie ma internetu$|^siedze w domu i nie wiem co robic$/,
   /^((moja|moj|dzisiaj|dzis|teraz|znowu|a|bo) )*(mame|mamusie|tate|tatusia|babcie|dziadka|ciocie|wujka|brata|braciszka|siostre|siostrzyczke|pania) ((dzisiaj|dzis|teraz|troche|bardzo|tez|znowu) )*(boli|bola|rozbolal[ao]?) ((troche|bardzo) )*(glowa|brzuch|brzuszek|gardlo|zab|zeby|ucho|noga|nogi|reka|plecy|kolano|kregoslup|palec|stopa|szyja)$/,
   /^((moja|moj|dzisiaj|dzis|teraz|a|bo) )*(mama|mamusia|tata|tatus|babcia|dziadek|ciocia|wujek|brat|braciszek|siostra|siostrzyczka) (dzisiaj |dzis )?((zle sie|sie zle) ((dzis|dzisiaj|teraz|troche|bardzo|od rana) )?czuje)( (dzis|dzisiaj|od rana|od wczoraj))?$/,
+  /^((a|i|no|ale|potem|pozniej|juz|balwan|snieg|lod) )*(sie )?(calkiem |caly |szybko )?(stopil|stopila|stopilo|roztopil|roztopila|roztopilo)( sie)?$/,
   ...ZGUBY.map((x) => new RegExp('^(?:' + x + ')$')),
 ];
 /** „Wypiłam wszystko”: nie wiadomo co, więc Pandziczek pyta, zamiast od razu wołać o pomoc. */

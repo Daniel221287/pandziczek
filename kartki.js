@@ -3,10 +3,11 @@ import { KOLOROWANKI, FARBY } from './tresci/kolorowanki.js';
 import { TEMAT } from './tresci/program.js';
 import { POLA_KOLORY } from './tresci/kartki.js';
 import { ksztalt, SLOWA_LITER, SZLACZKI } from './tresci/pismo.js';
-import { coPisac, doPisania, labirynt, LITERY, miesz, naWeekend, naWiek, rachunki, RODZAJE, rysunki, rysunkiZLiczbami, rzedy, szlaczki, szyfr, zadania } from './wspolne/kartki.js';
+import { coPisac, doPisania, labirynt, LITERY, miesz, naWeekend, naWiek, naZyczenie, rachunki, RODZAJE, rysunki, rysunkiZLiczbami, rzedy, szlaczki, szyfr, zadania } from './wspolne/kartki.js';
 import { A4, czcionki, czysta, naStrone, obrazkiZ, pioro, wczytaj, wydaj } from './druk.js';
 import { figura } from './figury.js';
 import { ozdob } from './obrazki3d.js';
+import { zloz } from './wspolne/sklada-rysunek.js';
 import { odmien } from './wspolne/tekst.js';
 
 const el = (t, w = {}, ...d) => { const e = Object.assign(document.createElement(t), w); e.append(...d); return e; }, [W, H] = A4, M = 112;
@@ -53,8 +54,9 @@ async function szlaczek(d) {
 
 const sciezki = new Map(), droga = (d) => sciezki.get(d) || sciezki.set(d, new Path2D(d)).get(d);
 function rysuj(x, o, X, Y, s, gruba) {
-  x.save(); x.translate(X, Y); x.scale(s, s); x.lineWidth = gruba; x.strokeStyle = TUSZ; for (const q of o.p) { x.fillStyle = '#fff'; x.fill(droga(q)); x.stroke(droga(q)); }
-  for (const k of o.k) if (k.o) { x.fillStyle = TUSZ; x.beginPath(); x.arc(k.o[0], k.o[1], k.o[2], 0, 7); x.fill(); } else x.stroke(droga(k)); x.restore(); x.fillStyle = TUSZ;
+  const kolko = (a, b, r, f) => { x.fillStyle = f; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }, { tlo = 0, tk = 0, bl = 99 } = o;                          // tło wymyślonej kolorowanki ma cieńszą kreskę, a oczy błysk
+  x.save(); x.translate(X, Y); x.scale(s, s); x.strokeStyle = TUSZ; o.p.forEach((q, i) => { x.lineWidth = i < tlo ? gruba * .7 : gruba; x.fillStyle = '#fff'; x.fill(droga(q)); x.stroke(droga(q)); });
+  o.k.forEach((k, i) => { x.lineWidth = i < tk ? gruba * .7 : gruba; if (k.o) { const [a, b, r] = k.o; kolko(a, b, r, TUSZ); if (r > bl) kolko(a - r * .3, b - r * .35, r * .34, '#fff'); } else x.stroke(droga(k)); }); x.restore(); x.fillStyle = TUSZ;
 }
 /** Gdzie postawić liczbę: dla każdego widocznego kawałka pola środek największego koła, które się w nim mieści. [{ pole, x, y, r }] w jednostkach obrazka. */
 export function miejsca(o, gruba = 1.5) {
@@ -70,6 +72,10 @@ async function koloruj(d, o) {
   const l = rysunki(d.wiek), r = KOLOROWANKI.find((x) => x.id === o.rysunek) || l[Math.floor(Math.random() * l.length)], podpis = d.wiek <= 8 && ksztalt(r.n) && r.n.length < 11; o.jest = r.id;
   const { c, x, P, od } = await naglowek(r.id === 'pandziczek' ? 'To ja, Pandziczek!' : r.n[0].toLocaleUpperCase('pl') + r.n.slice(1), 'Pokoloruj tak, jak ci się podoba. Dorysuj też, co jest dookoła.', d.obraz), s = Math.min((W - 2 * M) / 200, (H - od - (podpis ? 330 : 120)) / 200); rysuj(x, r, (W - 200 * s) / 2, od - 6, s, d.wiek <= 4 ? 2 : d.wiek <= 7 ? 1.5 : 1.1);
   if (podpis) { const k = calosc([r.n]), z = Math.min(1.5, (W - 2 * M) / k.szer); znak(x, P, k.kreski, (W - k.szer * z) / 2, H - 290, z, 'slad'); } return c;
+}
+/** Kolorowanka na życzenie: składa ją ten sam program co na ekranie dziecka. */
+async function moja(d, o) {
+  const r = zloz(o.moja), dlugi = r.n.length > 34, { c, x, od } = await naglowek(dlugi ? 'Moja kolorowanka' : r.n[0].toLocaleUpperCase('pl') + r.n.slice(1), 'Pokoloruj tak, jak ci się podoba. Dorysuj też, co tylko chcesz.', d.obraz), s = Math.min((W - 2 * M) / 200, (H - od - 120) / 200); rysuj(x, r, (W - 200 * s) / 2, od, s, r.gr * .75); return c;
 }
 async function liczby(d, o) {
   const l = rysunkiZLiczbami(d.wiek), r = l.find((x) => x.id === o.rysunek) || l[Math.floor(Math.random() * l.length)], kolory = Object.keys(POLA_KOLORY[r.id]), dz = rachunki(d.wiek, kolory.length); o.jest = r.id;
@@ -127,14 +133,14 @@ async function tajna(d) {
   return c;
 }
 
-export const RYSUJE = { zadania: zadanka, labirynt: labiryncik, liczby, koloruj, pisanie, szlaczki: szlaczek, szyfr: tajna };
+export const RYSUJE = { zadania: zadanka, labirynt: labiryncik, liczby, koloruj, moja, pisanie, szlaczki: szlaczek, szyfr: tajna };
 
 // ------------------------------------------------------------------ ekran
 
 /** dziecko: { wiek, imie, plan, tematy }. obraz: Pandziczek na kartkę. naGore(): przewija okno do początku. */
 export function kartki({ dziecko = {}, naGore = () => {}, obraz }) {
   const k = el('div', { className: 'program' }), pas = (klasa, ...x) => el('section', { className: 'pasek ' + klasa }, ...x), wstaw = (...x) => { k.replaceChildren(...x); ozdob(k); }, d = { imie: '', plan: [], tematy: {}, ...dziecko, wiek: dziecko.wiek || 6, obraz }; let nr = 0;
-  const wroc = (id) => guzik('Wszystkie kartki', () => lista(id), 'wroc'), jakaNazwa = (r) => ({ zadania: 'zadania', labirynt: 'labirynt', liczby: 'kolory-z-liczb', koloruj: 'kolorowanka', pisanie: 'pisanie', szlaczki: 'szlaczki', szyfr: 'tajna-wiadomosc' })[r];
+  const wroc = (id) => guzik('Wszystkie kartki', () => lista(id), 'wroc'), jakaNazwa = (r) => ({ zadania: 'zadania', labirynt: 'labirynt', liczby: 'kolory-z-liczb', koloruj: 'kolorowanka', moja: 'kolorowanka-na-zyczenie', pisanie: 'pisanie', szlaczki: 'szlaczki', szyfr: 'tajna-wiadomosc' })[r];
 
   function lista(wrocDo = '') {
     const w = el('select', { className: 'wiek' }, ...Array.from({ length: 10 }, (_, i) => el('option', { value: i + 3, textContent: `${i + 3} ${odmien(i + 3, ['rok', 'lata', 'lat'])}`, selected: i + 3 === d.wiek }))); w.addEventListener('change', () => { d.wiek = +w.value; lista('wiek'); });
@@ -155,6 +161,12 @@ export function kartki({ dziecko = {}, naGore = () => {}, obraz }) {
       const pisz = (t) => { pole.value = t; const { slowa, brak } = t === '0–9' ? { slowa: [t], brak: [] } : doPisania(t); blad.textContent = brak.length ? `Nie umiem jeszcze narysować: ${brak.join(' ')}` : slowa.length ? '' : 'Wpisz imię, literę albo słowo.'; if (blad.textContent) return m.replaceChildren(); o.pisz = slowa.join(' '); rob(m, [[r, o]], () => pisz(pole.value)); };
       const f = el('form', { className: 'pytam' }, pole, el('button', { textContent: 'Zrób' })); f.addEventListener('submit', (e) => { e.preventDefault(); pole.blur(); pisz(pole.value); }); const l = LITERY[Math.floor(Math.random() * LITERY.length)];
       wybor.push(p('Wpisz imię, literę, cyfrę albo krótkie słowo.'), f, el('div', { className: 'pytania' }, ...[...(doPisania(d.imie).slowa.length && !doPisania(d.imie).brak.length ? [d.imie] : []), 'A', 'B', l, 'mama', '0–9'].filter((x, i, a) => a.indexOf(x) === i).map((t) => guzik(t === '0–9' ? 'Cyfry' : t, () => pisz(t)))), blad); zrob = () => pisz(pole.value);
+    }
+    if (r === 'moja') {
+      const pole = el('input', { type: 'text', maxLength: 90, value: 'Pandziczek i dinozaur w kosmosie', autocomplete: 'off', spellcheck: false }), blad = p('', 'wiesc'); let ziarno = 1 + Math.floor(Math.random() * 900); pole.setAttribute('aria-label', 'Co ma być na kolorowance'); blad.setAttribute('role', 'status');
+      const zrobMoja = (t) => { pole.value = t; const w = naZyczenie(t, d.wiek, ziarno++); blad.textContent = w.brak || w.uwaga; if (w.brak) return m.replaceChildren(); o.moja = w.id; rob(m, [[r, o]], () => zrobMoja(pole.value)); };
+      const f = el('form', { className: 'pytam' }, pole, el('button', { textContent: 'Zrób' })); f.addEventListener('submit', (e) => { e.preventDefault(); pole.blur(); zrobMoja(pole.value); });
+      wybor.push(p('Napisz, kto ma być na obrazku, gdzie i w czym. Najwyżej trzy postacie.'), f, el('div', { className: 'pytania' }, ...['jednorożec w koronie w chmurach', 'kotek i piesek na plaży', 'rycerz i smok przy zamku', 'miś jedzie traktorem', 'mama i tata na urodzinach'].map((t) => guzik(t, () => zrobMoja(t)))), blad); zrob = () => zrobMoja(pole.value);
     }
     if (r === 'koloruj' || r === 'liczby') { const lista = (r === 'koloruj' ? rysunki : rysunkiZLiczbami)(d.wiek); wybor.push(el('div', { className: 'pytania' }, ...lista.map((x) => guzik(x.n, () => { o.rysunek = x.id; rob(m, [[r, o]], zrob); })))); const losowy = zrob; zrob = () => { const inne = lista.filter((x) => x.id !== o.jest); o.rysunek = (inne.length ? inne : lista)[Math.floor(Math.random() * (inne.length || lista.length))].id; losowy(); }; }
     wstaw(pas('opis glowa', w, el('h3', { textContent: RODZAJE[r][1] }), p(RODZAJE[r][2] + '.'), ...wybor), pas('jak', m)); naGore(); w.focus({ preventScroll: true }); zrob();
