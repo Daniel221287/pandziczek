@@ -146,10 +146,13 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
   });
   $('dor-koniec').addEventListener('click', async () => { try { await S.pol.sesja('koniec'); } catch (e) { $('dor-info').textContent = opisz(e); return; } zamknij(); });
   $('dor-wyczysc').addEventListener('click', () => { if ($('dor-wyczysc').dataset.pewne) return odNowa(); $('dor-wyczysc').dataset.pewne = 1; $('dor-wyczysc').textContent = 'Na pewno? Usunie PIN, profile i ważne dni'; });
-  okno.addEventListener('close', async () => { wyjrzyj(null); if (!$('dor-wazne').hidden) { $('dor-wazne').hidden = true; await S.pol.przeczytane(); } sluch.schowaj(); ai.schowaj(); tel.schowaj(); wyjscie?.abort(); S.pol.wyjdz(); zamkniete(); });
+  // 10 minut bez dotknięcia: okno samo się zamyka i następnym razem znowu prosi o PIN. Znak, którego nikt nie potwierdził, zostaje nieprzeczytany.
+  let ruch = 0, samo = false; const BEZ_RUCHU = 600e3, zyje = () => { ruch = Date.now(); }, sprawdzRuch = () => { if (okno.open && $('dor-pin').hidden && !S.pol.bezPinu && Date.now() - ruch >= BEZ_RUCHU) { samo = true; zamknij(); } };
+  for (const z of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) okno.addEventListener(z, zyje, { passive: true, capture: true }); setInterval(sprawdzRuch, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) sprawdzRuch(); });
+  okno.addEventListener('close', async () => { const bezLudzi = samo; samo = false; wyjrzyj(null); if (!$('dor-wazne').hidden) { $('dor-wazne').hidden = true; if (!bezLudzi) await S.pol.przeczytane(); } sluch.schowaj(); ai.schowaj(); tel.schowaj(); wyjscie?.abort(); S.pol.wyjdz(); zamkniete(); });
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); zaproszenie = e; }); $('dor-zainstaluj').addEventListener('click', async () => { await zaproszenie?.prompt(); zaproszenie = null; $('dor-zainstaluj').hidden = true; });
 
-  function otworz() { if (okno.open) return; minuty = null; schowajPowazne(); if (S.pol.bezPinu) { okno.showModal(); return poWejsciu(); } pokazPin(); okno.showModal(); }
+  function otworz() { if (okno.open) return; minuty = null; zyje(); schowajPowazne(); if (S.pol.bezPinu) { okno.showModal(); return poWejsciu(); } pokazPin(); okno.showModal(); }
   const przycisk = $('dorosly'); let t = 0;
   const pusc = () => { clearTimeout(t); przycisk.classList.remove('trzymane'); };
   przycisk.addEventListener('pointerdown', () => { przycisk.classList.add('trzymane'); t = setTimeout(() => { pusc(); otworz(); }, 1000); }); for (const z of ['pointerup', 'pointerleave', 'pointercancel']) przycisk.addEventListener(z, pusc);
@@ -169,5 +172,5 @@ export function podlaczDoroslego({ S, el, mikrofon, nazwaUrzadzenia, obudz, zasn
   });
   $('lacz-bez').addEventListener('click', () => { lacz.close(); if (S.stan === 'spi') zasnij(); });
 
-  return { otworz, wroc: () => sluch.wroc(() => { if (!okno.open) okno.showModal(); }), zgoda: pokazZgode, odswiez() { if (okno.open && !$('dor-panel').hidden) panel(true); }, laczenie(blad = '') { $('lacz-blad').textContent = blad; if (!lacz.open) lacz.showModal(); } };
+  return { otworz, wroc: () => sluch.wroc(() => { zyje(); if (!okno.open) okno.showModal(); }), zgoda: pokazZgode, odswiez() { if (okno.open && !$('dor-panel').hidden) panel(true); }, laczenie(blad = '') { $('lacz-blad').textContent = blad; if (!lacz.open) lacz.showModal(); } };
 }

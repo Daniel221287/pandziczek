@@ -24,11 +24,13 @@ export { swieta };
 export class Dom extends EventTarget {
   constructor(stan) { super(); this.rodzaj = 'dom'; this.#przyjmij(stan); this.jest = true; }
   static async znajdz() { try { const s = await api('api/stan', undefined, { ms: 3000 }); return s.wersja || s.niesparowane ? s : null; } catch { return null; } }
-  #przyjmij(s) { this.stan = { ...this.stan, ...s }; this.od = performance.now(); }
+  #przyjmij(s) { this.stan = { ...this.stan, ...s }; this.od = performance.now(); this.#znak(s); }
+  // Tablet wie tylko, że znak czeka. Godzinę i radę dostaje dopiero po PIN-ie.
+  #znak({ znak }) { if (znak === undefined || znak === !!this.wazne) return; this.wazne = znak ? { tekst: '' } : null; this.dispatchEvent(new Event('znak')); }
   zostaloS() { return this.stan.stan === 'aktywna' ? Math.max(0, this.stan.zostaloS - (performance.now() - this.od) / 1000) : 0; }
   polacz() {
     const z = (this.zr = new EventSource('api/zdarzenia')), nadaj = (n, d) => this.dispatchEvent(new CustomEvent(n, { detail: d }));
-    z.addEventListener('stan', (e) => { const d = JSON.parse(e.data); this.#przyjmij(d); nadaj('stan', d); }); z.addEventListener('minuta', () => nadaj('minuta'));
+    z.addEventListener('stan', (e) => { const d = JSON.parse(e.data); this.#przyjmij(d); nadaj('stan', d); }); z.addEventListener('minuta', () => nadaj('minuta')); z.addEventListener('znak', (e) => this.#znak(JSON.parse(e.data)));
     z.onopen = () => { if (!this.jest) { this.jest = true; nadaj('polaczenie', true); } };
     z.onerror = () => { if (this.jest) { this.jest = false; nadaj('polaczenie', false); } if (z.readyState === EventSource.CLOSED) setTimeout(() => this.polacz(), 5000); };
   }

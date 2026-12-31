@@ -1,9 +1,10 @@
 // Numer wydania widoczny dla testera. Ten sam co w package.json (pilnuje tego test).
-export const WERSJA = '1.0.0-test.29';
+export const WERSJA = '1.0.0-test.30';
 /** Krótko, na ekran: „wersja test.26”. */
 export const PODPIS_WERSJI = 'wersja ' + WERSJA.replace(/^1\.0\.0-/, '');
 /** Co nowego, od najnowszej wersji. Pierwszy punkt najnowszej pokazuje się raz na ekranie snu, reszta w panelu dla dorosłego. */
 export const NOWOSCI = [
+  ['test.30', ['Panel dla rodzica sam się zamyka po 10 minutach bez dotknięcia i znowu prosi o PIN.', 'Ważny znak dla rodzica czeka przy kłódce, dopóki naprawdę go nie przeczytasz.', 'Aplikacja rodzica na Androida: powiadomienie o trudnym temacie nie pokazuje już imienia dziecka ani tematu.']],
   ['test.29', ['„Pandziczek tłumaczy”: 13 lekcji, od przedszkola do klasy 6. Na końcu to dziecko uczy Pandziczka.', 'Kolorowanka na życzenie: dziecko mówi „narysuj dinozaura w koronie w kosmosie”, a Pandziczek ją rysuje. Można ją też wydrukować.', 'Pandziczek częściej dopytuje i dłużej trzyma się tematu, o którym opowiada dziecko.', 'Lekcję włączysz też z planu nauki, przyciskiem „Zacznijcie lekcję”.', 'Uważniejsza ochrona, gdy ktoś nagrywa albo rysuje dziecko bez ubrania.']],
   ['test.28', ['Dziesięć nowych bajek na cały rok: wiosna, wakacje, dożynki, Wigilia, Nowy Rok i inne.', '„Bez ekranu”: trzy zimowe zabawy, a w nich ślady na śniegu i grające sople. Zabawa sama dopasowuje trudność.', 'W każdej zabawie bez ekranu jest teraz duży STOP i „Dalej”. Gdy schowasz aplikację, Pandziczek od razu milknie.', 'Pandziczek ma więcej własnych tematów i po chwili sam zagaduje.', 'Uważniejsza ochrona i jaśniejsze rady w nagłych sprawach.']],
   ['test.27', ['Dwanaście bajek z dużymi obrazkami, które zmieniają się razem z opowieścią. Do tego dziesięć nowych, na przykład o przedszkolu, mleczaku i ciemności.', '„Polana świetlików”: gra w 3D, w której Pandziczek i Zajączek liczą i szukają gwiazdek.', '„Bez ekranu”: pięć minut zabawy, przy której dziecko nie patrzy w telefon. Są też teatr cieni, detektyw i zabawy we dwoje.', 'Pandziczek mówi spokojniej i robi przerwy na oddech.', 'Poprawki: wybrany czas zabawy już się sam nie zmienia, a szybki drugi dotyk nie otwiera przypadkowych rzeczy.']],
